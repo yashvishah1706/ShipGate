@@ -1,0 +1,185 @@
+"""ShipGate API and analyst console.
+
+Serves the review queue, runs the agent on demand, and records reviewer
+decisions to the hash-chained attestation log. Nothing here takes an
+irreversible action on its own: a hold is a proposal and a human either approves
+or rejects it, and both outcomes are attested.
+"""
+from __future__ import annotations
+
+import json
+import math
+import os
+from pathlib import Path
+
+import pandas as pd
+from fastapi import FastAPI, HTTPException
+from fastapi.responses import FileResponse, JSONResponse
+from fastapi.staticfiles import StaticFiles
+from pydantic import BaseModel
+
+from .agent import build_graph, clean_evidence
+from .attest import AttestationLog
+from .config import DATA, RESULTS, ROOT
+from .retrieval import PolicyIndex
+
+DEMO = DATA / "demo"
+STATIC = ROOT / "static"
+LOG_PATH = Path(os.environ.get("SHIPGATE_LOG", DATA / "attestation.jsonl"))
+
+app = FastAPI(title="ShipGate", version="1.0")
+_state: dict = {}
+
+
+def _clean(v):
+    if isinstance(v, float) and math.isnan(v):
+        return None
+    if hasattr(v, "item"):
+        return v.item()
+    return v
+
+
+def _load():
+    if _state:
+        return _state
+    chunks_path = DEMO / "chunks.jsonl"
+    sessions_path = DEMO / "sessions.parquet"
+    if not chunks_path.exists() or not sessions_path.exists():
+        raise RuntimeError(
+            "demo bundle missing: run `python -m shipgate.demo_bundle` first")
+    chunks = [json.loads(l) for l in open(chunks_path)]
+    index = PolicyIndex(chunks)
+    df = pd.read_parquet(sessions_path)
+    _state["index"] = index
+    _state["allowed"] = {c["chunk_id"] for c in chunks}
+    _state["app"] = build_graph(index, allowed_chunk_ids=_state["allowed"])
+    _state["df"] = df
+    _state["log"] = AttestationLog(LOG_PATH)
+    return _state
+
+
+def _run_session(sid: int) -> dict:
+    st = _load()
+    row = st["df"][st["df"]["session_id"] == sid]
+    if row.empty:
+        raise HTTPException(404, f"session {sid} not in the demo bundle")
+    r = {k: _clean(v) for k, v in row.iloc[0].to_dict().items()}
+    ev = clean_evidence(r)
+    out = st["app"].invoke({"evidence": ev, "transcript": r.get("transcript")})
+    return {
+        "session_id": sid,
+        "evidence": {k: _clean(v) for k, v in ev.items()},
+        "transcript": r.get("transcript"),
+        "decision": out["decision"],
+        "fired": out["fired"],
+        "route": out["route"],
+        "finding": out["finding"],
+        "grounded": out["grounded"],
+        "unsupported": out["unsupported"],
+        "stale_citation": out["stale_citation"],
+        "recovered_markers": out.get("recovered_markers", 0),
+        "thresholds_recovered": out["thresholds"],
+        "citations": [
+            {**c, "text": next(h["text"] for h in out["retrieved"]
+                               if h["chunk_id"] == c["chunk_id"])}
+            for c in out["citations"]],
+        "ground_truth": {"label_decision": r.get("label_decision"),
+                         "label_rules": r.get("label_rules"),
+                         "is_fraud": bool(r.get("is_fraud")),
+                         "fraud_type": r.get("fraud_type") or None},
+    }
+
+
+@app.get("/api/health")
+def health():
+    try:
+        st = _load()
+        return {"ok": True, "chunks": len(st["index"].chunks),
+                "sessions": int(len(st["df"])), "attestations": st["log"].n}
+    except Exception as e:  # surfaced rather than hidden behind a 500
+        return JSONResponse({"ok": False, "error": str(e)}, status_code=503)
+
+
+@app.get("/api/queue")
+def queue(limit: int = 40, only: str = "flagged"):
+    st = _load()
+    df = st["df"]
+    if only == "flagged":
+        df = df[df["label_decision"] != "ALLOW"]
+    # Holds first: an escalated partner transfer is a real queue item but it is
+    # not what a reviewer opens the console to look at.
+    order = {"HOLD": 0, "ABSTAIN": 1, "ALLOW": 2}
+    df = df.assign(_o=df["label_decision"].map(order)).sort_values(
+        ["_o", "day"], ascending=[True, False]).drop(columns="_o").head(limit)
+    return {"count": int(len(df)), "items": [
+        {"session_id": int(r.session_id), "day": int(r.day), "channel": r.channel,
+         "action_type": r.action_type,
+         "order_value_usd": _clean(r.order_value_usd),
+         "has_transcript": r.transcript is not None and r.transcript == r.transcript,
+         "expected": r.label_decision}
+        for r in df.itertuples()]}
+
+
+@app.get("/api/session/{sid}")
+def session(sid: int):
+    return _run_session(sid)
+
+
+class Review(BaseModel):
+    reviewer: str
+    action: str           # approve_hold | reject_hold
+    reason: str
+    cited_doc_id: str | None = None
+
+
+@app.post("/api/review/{sid}")
+def review(sid: int, body: Review):
+    if body.action not in ("approve_hold", "reject_hold"):
+        raise HTTPException(400, "action must be approve_hold or reject_hold")
+    if body.action == "reject_hold" and not body.cited_doc_id:
+        # Releasing a held action without naming the section relied upon is
+        # itself a control failure under the escalation section.
+        raise HTTPException(400, "a release must cite the section relied upon")
+    st = _load()
+    res = _run_session(sid)
+    rec = st["log"].append({
+        "session_id": sid, "reviewer": body.reviewer, "action": body.action,
+        "reason": body.reason, "cited_doc_id": body.cited_doc_id,
+        "agent_decision": res["decision"], "agent_rules": res["fired"],
+        "agent_citations": [c["chunk_id"] for c in res["citations"]],
+        "thresholds_recovered": res["thresholds_recovered"],
+    })
+    return {"attested": True, "seq": rec["seq"], "digest": rec["digest"]}
+
+
+@app.get("/api/attestation")
+def attestation(limit: int = 20):
+    st = _load()
+    intact, n = (st["log"].verify() if LOG_PATH.exists() else (True, 0))
+    recs = []
+    if LOG_PATH.exists():
+        with open(LOG_PATH) as f:
+            recs = [json.loads(l) for l in f][-limit:]
+    return {"chain_intact": intact, "records_checked": n, "recent": recs}
+
+
+@app.get("/api/metrics")
+def metrics():
+    out = {}
+    for name in ("eval_main.json", "attacks_ablations.json", "warehouse_analysis.json"):
+        p = RESULTS / name
+        if p.exists():
+            out[name.replace(".json", "")] = json.loads(p.read_text())
+    return out
+
+
+@app.get("/")
+def root():
+    f = STATIC / "index.html"
+    if not f.exists():
+        raise HTTPException(404, "console not built")
+    return FileResponse(f)
+
+
+if STATIC.exists():
+    app.mount("/static", StaticFiles(directory=STATIC), name="static")

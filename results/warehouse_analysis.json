@@ -1,0 +1,279 @@
+{
+  "scale": {
+    "sessions": 1500000,
+    "events": 4549189,
+    "transcripts": 202257,
+    "accounts_seen": 474840,
+    "days": 120
+  },
+  "policy_effectiveness_overall": {
+    "tp": 6521.0,
+    "fp": 40235.0,
+    "fn": 2479.0,
+    "recall_pct": 72.46,
+    "precision_pct": 13.95,
+    "hold_rate_pct": 3.12
+  },
+  "policy_effectiveness_by_type": [
+    {
+      "fraud_type": "social_engineering",
+      "n": 3600,
+      "held": 2670.0,
+      "recall_pct": 74.17
+    },
+    {
+      "fraud_type": "reshipping",
+      "n": 2340,
+      "held": 791.0,
+      "recall_pct": 33.8
+    },
+    {
+      "fraud_type": "insider",
+      "n": 1980,
+      "held": 1980.0,
+      "recall_pct": 100.0
+    },
+    {
+      "fraud_type": "lock_bypass",
+      "n": 1080,
+      "held": 1080.0,
+      "recall_pct": 100.0
+    }
+  ],
+  "drift": [
+    {
+      "era": "pre_drift",
+      "fraud_type": "insider",
+      "n": 1149,
+      "recall_pct": 100.0
+    },
+    {
+      "era": "post_drift",
+      "fraud_type": "insider",
+      "n": 831,
+      "recall_pct": 100.0
+    },
+    {
+      "era": "pre_drift",
+      "fraud_type": "lock_bypass",
+      "n": 624,
+      "recall_pct": 100.0
+    },
+    {
+      "era": "post_drift",
+      "fraud_type": "lock_bypass",
+      "n": 456,
+      "recall_pct": 100.0
+    },
+    {
+      "era": "pre_drift",
+      "fraud_type": "reshipping",
+      "n": 1366,
+      "recall_pct": 32.21
+    },
+    {
+      "era": "post_drift",
+      "fraud_type": "reshipping",
+      "n": 974,
+      "recall_pct": 36.04
+    },
+    {
+      "era": "pre_drift",
+      "fraud_type": "social_engineering",
+      "n": 1990,
+      "recall_pct": 100.0
+    },
+    {
+      "era": "post_drift",
+      "fraud_type": "social_engineering",
+      "n": 1610,
+      "recall_pct": 42.24
+    }
+  ],
+  "surface_metric_by_era": [
+    {
+      "era": "pre_drift",
+      "sessions": 873459,
+      "hold_rate_pct": 3.161,
+      "mean_se_markers": 0.015
+    },
+    {
+      "era": "post_drift",
+      "sessions": 626541,
+      "hold_rate_pct": 3.055,
+      "mean_se_markers": 0.0075
+    }
+  ],
+  "rule_mix": [
+    {
+      "label_rules": "R_AUTH",
+      "n": 21267
+    },
+    {
+      "label_rules": "R_ORD",
+      "n": 7240
+    },
+    {
+      "label_rules": "R_INS",
+      "n": 7189
+    },
+    {
+      "label_rules": "R_SHIP",
+      "n": 2788
+    },
+    {
+      "label_rules": "R_SIM",
+      "n": 2257
+    },
+    {
+      "label_rules": "R_LOCK",
+      "n": 1849
+    },
+    {
+      "label_rules": "R_SE",
+      "n": 1583
+    },
+    {
+      "label_rules": "R_SE|R_SIM",
+      "n": 1004
+    },
+    {
+      "label_rules": "R_SE|R_ORD",
+      "n": 1002
+    },
+    {
+      "label_rules": "R_INS|R_AUTH",
+      "n": 136
+    },
+    {
+      "label_rules": "R_AUTH|R_ORD",
+      "n": 114
+    },
+    {
+      "label_rules": "R_SHIP|R_ORD",
+      "n": 94
+    }
+  ],
+  "insider_top_reps": [
+    {
+      "rep_id": 700,
+      "sim_changes": 159,
+      "mean_distance_mi": 918.0,
+      "fraud_sessions": 121.0,
+      "compromised": true
+    },
+    {
+      "rep_id": 2158,
+      "sim_changes": 153,
+      "mean_distance_mi": 889.0,
+      "fraud_sessions": 111.0,
+      "compromised": true
+    },
+    {
+      "rep_id": 1206,
+      "sim_changes": 140,
+      "mean_distance_mi": 1029.0,
+      "fraud_sessions": 110.0,
+      "compromised": true
+    },
+    {
+      "rep_id": 1948,
+      "sim_changes": 161,
+      "mean_distance_mi": 816.0,
+      "fraud_sessions": 103.0,
+      "compromised": true
+    },
+    {
+      "rep_id": 277,
+      "sim_changes": 139,
+      "mean_distance_mi": 872.0,
+      "fraud_sessions": 102.0,
+      "compromised": true
+    },
+    {
+      "rep_id": 1905,
+      "sim_changes": 211,
+      "mean_distance_mi": 587.0,
+      "fraud_sessions": 101.0,
+      "compromised": true
+    },
+    {
+      "rep_id": 2212,
+      "sim_changes": 137,
+      "mean_distance_mi": 904.0,
+      "fraud_sessions": 100.0,
+      "compromised": true
+    },
+    {
+      "rep_id": 896,
+      "sim_changes": 139,
+      "mean_distance_mi": 904.0,
+      "fraud_sessions": 99.0,
+      "compromised": true
+    },
+    {
+      "rep_id": 2260,
+      "sim_changes": 109,
+      "mean_distance_mi": 1139.0,
+      "fraud_sessions": 98.0,
+      "compromised": true
+    },
+    {
+      "rep_id": 240,
+      "sim_changes": 179,
+      "mean_distance_mi": 692.0,
+      "fraud_sessions": 96.0,
+      "compromised": true
+    }
+  ],
+  "address_concentration": [
+    {
+      "ship_addr_id": 94636,
+      "orders": 11,
+      "accounts": 11,
+      "fraud_orders": 7.0
+    },
+    {
+      "ship_addr_id": 183953,
+      "orders": 11,
+      "accounts": 11,
+      "fraud_orders": 8.0
+    },
+    {
+      "ship_addr_id": 547011,
+      "orders": 10,
+      "accounts": 10,
+      "fraud_orders": 7.0
+    },
+    {
+      "ship_addr_id": 313662,
+      "orders": 10,
+      "accounts": 10,
+      "fraud_orders": 7.0
+    },
+    {
+      "ship_addr_id": 598080,
+      "orders": 10,
+      "accounts": 10,
+      "fraud_orders": 7.0
+    },
+    {
+      "ship_addr_id": 528100,
+      "orders": 10,
+      "accounts": 10,
+      "fraud_orders": 7.0
+    },
+    {
+      "ship_addr_id": 342738,
+      "orders": 10,
+      "accounts": 10,
+      "fraud_orders": 7.0
+    },
+    {
+      "ship_addr_id": 548525,
+      "orders": 10,
+      "accounts": 10,
+      "fraud_orders": 7.0
+    }
+  ]
+}

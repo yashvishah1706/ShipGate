@@ -1,0 +1,7 @@
+data/corpus
+data/warehouse
+data/warehouse_stats.json
+__pycache__
+.pytest_cache
+tests
+experiments

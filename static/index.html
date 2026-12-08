@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>ShipGate — hold review console</title>
+<style>
+  :root {
+    --bg:#f7f6f3; --card:#fff; --line:#e3e1dc; --ink:#23201c; --mut:#6d6862;
+    --hold:#9a3412; --holdbg:#fdf0e8; --allow:#14532d; --allowbg:#eef6ef;
+    --absn:#854d0e; --absnbg:#fdf6e3; --accent:#1f4e79;
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; font:15px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+         background:var(--bg); color:var(--ink); }
+  header { padding:18px 24px; border-bottom:1px solid var(--line); background:var(--card);
+           display:flex; align-items:baseline; gap:14px; flex-wrap:wrap; }
+  header h1 { margin:0; font-size:19px; font-weight:600; letter-spacing:-.2px; }
+  header .sub { color:var(--mut); font-size:13px; }
+  header .health { margin-left:auto; font-size:12px; color:var(--mut); font-variant-numeric:tabular-nums; }
+  main { display:grid; grid-template-columns:minmax(300px,380px) 1fr; gap:0; min-height:calc(100vh - 62px); }
+  #queue { border-right:1px solid var(--line); background:var(--card); overflow-y:auto; max-height:calc(100vh - 62px); }
+  .qrow { padding:11px 16px; border-bottom:1px solid var(--line); cursor:pointer; display:flex; gap:10px; align-items:center; }
+  .qrow:hover { background:#faf9f7; }
+  .qrow.on { background:#eef3f8; box-shadow:inset 3px 0 0 var(--accent); }
+  .qrow .meta { flex:1; min-width:0; }
+  .qrow .act { font-weight:500; }
+  .qrow .dim { color:var(--mut); font-size:12.5px; }
+  .pill { font-size:11px; padding:2px 8px; border-radius:999px; font-weight:600; letter-spacing:.3px; white-space:nowrap; }
+  .pill.HOLD { background:var(--holdbg); color:var(--hold); }
+  .pill.ALLOW { background:var(--allowbg); color:var(--allow); }
+  .pill.ABSTAIN { background:var(--absnbg); color:var(--absn); }
+  #detail { padding:22px 26px; overflow-y:auto; max-height:calc(100vh - 62px); }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:16px 18px; margin-bottom:14px; }
+  .card h2 { margin:0 0 10px; font-size:13px; text-transform:uppercase; letter-spacing:.7px; color:var(--mut); font-weight:600; }
+  .kv { display:grid; grid-template-columns:auto 1fr; gap:4px 16px; font-variant-numeric:tabular-nums; font-size:14px; }
+  .kv dt { color:var(--mut); }
+  .kv dd { margin:0; }
+  .finding { font-size:15.5px; }
+  .rule { display:inline-block; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:12px;
+          background:#f1efe9; border:1px solid var(--line); border-radius:5px; padding:1px 6px; margin:2px 4px 2px 0; }
+  .cite { border-left:3px solid var(--accent); padding:8px 0 8px 12px; margin:10px 0; }
+  .cite .hd { font-size:12.5px; color:var(--mut); font-family:ui-monospace,Menlo,monospace; }
+  .cite .tx { font-size:13.5px; color:#3a3530; margin-top:4px; white-space:pre-wrap; }
+  pre.tr { background:#f1efe9; border:1px solid var(--line); border-radius:7px; padding:11px;
+           font-size:12.5px; white-space:pre-wrap; max-height:230px; overflow:auto; margin:0; }
+  .row { display:flex; gap:9px; align-items:center; flex-wrap:wrap; }
+  input[type=text] { flex:1; min-width:170px; padding:8px 10px; border:1px solid var(--line);
+                     border-radius:7px; font:inherit; background:#fff; }
+  button { padding:8px 14px; border-radius:7px; border:1px solid var(--line); background:#fff;
+           font:inherit; cursor:pointer; font-weight:500; }
+  button.primary { background:var(--accent); color:#fff; border-color:var(--accent); }
+  button:disabled { opacity:.45; cursor:not-allowed; }
+  .warn { color:var(--hold); font-size:13px; }
+  .ok { color:var(--allow); font-size:13px; }
+  .empty { color:var(--mut); padding:40px 26px; }
+  @media (max-width:820px){ main{grid-template-columns:1fr} #queue{max-height:300px} }
+</style>
+</head>
+<body>
+<header>
+  <h1>ShipGate</h1>
+  <span class="sub">hold review &mdash; every decision cites the section it rests on</span>
+  <span class="health" id="health">&hellip;</span>
+</header>
+<main>
+  <div id="queue"><div class="empty">loading queue&hellip;</div></div>
+  <div id="detail"><div class="empty">Select a session from the queue.</div></div>
+</main>
+<script type="module">
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s ?? "").replace(/[&<>]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
+let current = null;
+
+async function j(url, opts) {
+  const r = await fetch(url, opts);
+  if (!r.ok) throw new Error((await r.json().catch(() => ({}))).detail || r.statusText);
+  return r.json();
+}
+
+async function health() {
+  try {
+    const h = await j("/api/health");
+    $("#health").textContent = h.ok
+      ? `${h.chunks.toLocaleString()} policy chunks · ${h.sessions.toLocaleString()} sessions · ${h.attestations} attested`
+      : `unavailable: ${h.error}`;
+  } catch (e) { $("#health").textContent = "unavailable"; }
+}
+
+async function loadQueue() {
+  try {
+    const q = await j("/api/queue?limit=60");
+    $("#queue").innerHTML = q.items.map(i => `
+      <div class="qrow" data-id="${i.session_id}">
+        <div class="meta">
+          <div class="act">${esc(i.action_type.replace(/_/g," "))}${i.order_value_usd ? ` · $${Math.round(i.order_value_usd).toLocaleString()}` : ""}</div>
+          <div class="dim">#${i.session_id} · day ${i.day} · ${esc(i.channel.replace(/_/g," "))}${i.has_transcript ? " · transcript" : ""}</div>
+        </div>
+        <span class="pill ${esc(i.expected)}">${esc(i.expected)}</span>
+      </div>`).join("");
+    $("#queue").querySelectorAll(".qrow").forEach(el =>
+      el.addEventListener("click", () => select(Number(el.dataset.id))));
+  } catch (e) { $("#queue").innerHTML = `<div class="empty">queue unavailable: ${esc(e.message)}</div>`; }
+}
+
+function citeBlock(c) {
+  return `<div class="cite"><div class="hd">${esc(c.doc_id)} · ${esc(c.citation)} · ${esc(c.status)}</div>
+          <div class="tx">${esc(c.text.slice(0, 460))}${c.text.length > 460 ? "…" : ""}</div></div>`;
+}
+
+async function select(id) {
+  current = id;
+  $("#queue").querySelectorAll(".qrow").forEach(el => el.classList.toggle("on", Number(el.dataset.id) === id));
+  $("#detail").innerHTML = `<div class="empty">running the agent on #${id}&hellip;</div>`;
+  let d;
+  try { d = await j(`/api/session/${id}`); }
+  catch (e) { $("#detail").innerHTML = `<div class="empty">failed: ${esc(e.message)}</div>`; return; }
+  const ev = d.evidence;
+  const rows = [
+    ["action", ev.action_type], ["channel", ev.channel], ["day", ev.day],
+    ["order value", ev.order_value_usd ? "$" + Math.round(ev.order_value_usd).toLocaleString() : "—"],
+    ["destination age", ev.ship_addr_added_h_before != null ? ev.ship_addr_added_h_before + " h" : "—"],
+    ["orders at destination / accounts", `${ev.addr_orders_30d} / ${ev.addr_accounts_30d}`],
+    ["known forwarder", ev.addr_is_forwarder ? "yes" : "no"],
+    ["failed-then-passed auth", ev.auth_failed_then_passed_min != null ? ev.auth_failed_then_passed_min + " min" : "—"],
+    ["lock in force", ev.lock_in_force_at_action ? "YES" : "no"],
+    ["lock disabled before", ev.lock_disabled_min_before != null ? `${ev.lock_disabled_min_before} min (by owner: ${ev.lock_disabled_by_owner})` : "—"],
+    ["delivery → action", ev.delivery_to_action_h != null ? ev.delivery_to_action_h + " h" : "—"],
+    ["employee", ev.rep_id != null ? `rep ${ev.rep_id} · ${ev.rep_distance_mi} mi · prior history: ${ev.rep_prior_relationship}` : "—"],
+    ["indicators recovered from contact", d.recovered_markers],
+  ];
+  $("#detail").innerHTML = `
+    <div class="card">
+      <h2>Decision</h2>
+      <div class="row" style="margin-bottom:8px">
+        <span class="pill ${esc(d.decision)}">${esc(d.decision)}</span>
+        <span class="dim">route: ${esc(d.route.replace(/_/g," "))}</span>
+        ${d.grounded ? '<span class="ok">grounded</span>' : `<span class="warn">not grounded: ${esc(d.unsupported.join(", "))}</span>`}
+        ${d.stale_citation ? '<span class="warn">stale citation in top 3</span>' : ""}
+      </div>
+      <div class="finding">${esc(d.finding)}</div>
+      <div style="margin-top:8px">${d.fired.map(r => `<span class="rule">${esc(r)}</span>`).join("")}</div>
+    </div>
+    <div class="card"><h2>Evidence on record</h2>
+      <dl class="kv">${rows.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join("")}</dl>
+    </div>
+    <div class="card"><h2>Thresholds recovered from retrieved text</h2>
+      <dl class="kv">${Object.entries(d.thresholds_recovered).map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join("") || "<dt>none</dt><dd>—</dd>"}</dl>
+    </div>
+    <div class="card"><h2>Sections cited</h2>${d.citations.map(citeBlock).join("")}</div>
+    ${d.transcript ? `<div class="card"><h2>Contact transcript</h2><pre class="tr">${esc(d.transcript)}</pre></div>` : ""}
+    <div class="card"><h2>Reviewer decision</h2>
+      <div class="row">
+        <input type="text" id="who" placeholder="your name" />
+        <input type="text" id="why" placeholder="reason (required)" />
+        <input type="text" id="doc" placeholder="section relied on, e.g. POL-ORD-v3" />
+      </div>
+      <div class="row" style="margin-top:9px">
+        <button class="primary" id="ap">Approve hold</button>
+        <button id="rj">Release (must cite a section)</button>
+        <span id="msg" class="dim"></span>
+      </div>
+      <div class="dim" style="margin-top:8px">Both outcomes are written to the hash-chained attestation log.</div>
+    </div>`;
+  const post = async (action) => {
+    const body = { reviewer: $("#who").value || "unnamed", action,
+                   reason: $("#why").value, cited_doc_id: $("#doc").value || null };
+    if (!body.reason) { $("#msg").innerHTML = '<span class="warn">a reason is required</span>'; return; }
+    try {
+      const r = await j(`/api/review/${current}`, {
+        method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+      $("#msg").innerHTML = `<span class="ok">attested · seq ${r.seq} · ${r.digest.slice(0, 12)}…</span>`;
+      health();
+    } catch (e) { $("#msg").innerHTML = `<span class="warn">${esc(e.message)}</span>`; }
+  };
+  $("#ap").addEventListener("click", () => post("approve_hold"));
+  $("#rj").addEventListener("click", () => post("reject_hold"));
+}
+
+health(); loadQueue();
+</script>
+</body>
+</html>

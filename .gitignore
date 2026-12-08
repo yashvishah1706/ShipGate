@@ -1,0 +1,14 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+
+# Generated locally and far too large to commit. Rebuild with:
+#   python -m shipgate.corpus
+#   python -m shipgate.generate
+data/corpus/
+data/warehouse/
+data/warehouse_stats.json
+data/attestation.jsonl
+
+# data/demo/ IS committed: it is the slice the deployed service runs on.
