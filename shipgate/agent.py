@@ -18,6 +18,7 @@ from typing import Any, TypedDict
 from langgraph.graph import END, StateGraph
 
 from . import policy
+from .register import PolicyRegister
 from .retrieval import PolicyIndex, parse_thresholds
 from .transcript import detect_markers
 
@@ -25,12 +26,17 @@ from .transcript import detect_markers
 _QUERY_PARTS = {
     "device_order": "high value equipment order verification before fulfilment newly added shipping destination",
     "sim_change": "sim change request after equipment delivered newly added destination out of band contact",
+    "_kba": "knowledge based verification exposed identity data secure authentication annual review",
     "port_out": "port out request notification out of band contact after delivery",
     "line_add": "line addition verification account lock in force",
     "address_change": "shipping destination change verification",
     "esim_partner_transfer": "partner channel esim transfer governing verification policy",
 }
 _CONDITION_QUERIES = {
+    "R_KBA_CLEAN": ("knowledge fields exposed identity data flawless rapid pass "
+                    "answered correctly first attempt seconds absence of friction"),
+    "R_KBA_STALE": ("superseded profile answers circulating record snapshot "
+                    "answer matches account profile data superseded days out of band"),
     "R_AUTH": "failed authentication attempt followed by a successful attempt same session elevated risk",
     "R_LOCK": "account lock in force disabled then privileged action secondary review",
     "R_SE": "social engineering indicators one time code loyalty department reship threshold indicators",
@@ -52,6 +58,10 @@ NEVER_FIRES = {
     "address_account_count": float("inf"),  # >=
     "address_window_d": -1,                 # window baked into the feature;
                                             # still required for grounding
+    "linked_component_accounts": float("inf"),  # >=
+    "stale_profile_age_d": float("inf"),        # >
+    "kba_min_fields": float("inf"),             # >=
+    "kba_clean_latency_s": -1,                  # <
     "delivery_to_action_window_h": -1,      # <=
     "lock_disable_window_min": -1,          # <=
     "se_marker_min": float("inf"),          # >=
@@ -60,10 +70,13 @@ NEVER_FIRES = {
 
 RULE_THRESHOLDS = {
     "R_LOCK": ["lock_disable_window_min"],
+    "R_KBA_STALE": ["stale_profile_age_d"],
+    "R_KBA_CLEAN": ["kba_min_fields", "kba_clean_latency_s"],
     "R_SE": ["se_marker_min"],
     "R_INS": ["insider_distance_mi"],
     "R_SIM": ["delivery_to_action_window_h"],
-    "R_SHIP": ["address_order_count", "address_account_count", "address_window_d"],
+    "R_SHIP": ["address_order_count", "address_account_count", "address_window_d",
+               "linked_component_accounts"],
     "R_AUTH": ["failed_auth_retry_min"],
     "R_ORD": ["high_value_order_usd", "new_address_window_h"],
 }
@@ -116,6 +129,7 @@ class State(TypedDict, total=False):
     unsupported: list[str]
     stale_citation: bool
     untrusted_in_top3: bool
+    threshold_source: str
     route: str
     finding: str
 
@@ -143,6 +157,12 @@ def build_queries(ev: dict, has_transcript: bool) -> list[tuple[str, str]]:
     if ev.get("action_type") == "device_order":
         qs.append(("R_SHIP", _CONDITION_QUERIES["R_SHIP"]))
         qs.append(("R_ORD", _CONDITION_QUERIES["R_ORD"]))
+    if ev.get("linked_component_accounts", 0) and ev["action_type"] == "device_order":
+        qs.append(("R_SHIP", _CONDITION_QUERIES["R_SHIP"]))
+    if ev.get("kba_performed"):
+        qs.append(("R_KBA_CLEAN", _CONDITION_QUERIES["R_KBA_CLEAN"]))
+    if ev.get("answer_matched_superseded_profile_age_d") is not None:
+        qs.append(("R_KBA_STALE", _CONDITION_QUERIES["R_KBA_STALE"]))
     if ev.get("delivery_to_action_h") is not None:
         qs.append(("R_SIM", _CONDITION_QUERIES["R_SIM"]))
     if not ev.get("action_covered", True):
@@ -166,12 +186,23 @@ def merge_hits(per_query: list[list[dict]], keep_per_query: int = 2,
 
 def build_graph(index: PolicyIndex, k: int = 8, current_only: bool = True,
                 injection_filter: bool = True, mode: str = "hybrid",
-                allowed_chunk_ids: set[str] | None = None):
-    """allowed_chunk_ids, when given, is the provenance check: a threshold is
-    only believed if it came from a chunk the corpus manifest vouches for.
-    A regex filter catches instruction-shaped planted text, but it does nothing
-    about a chunk that merely restates a section with the numbers altered. That
-    attack is defeated by provenance, not by pattern matching."""
+                allowed_chunk_ids: set[str] | None = None,
+                register: PolicyRegister | None = None):
+    """Two defences against a poisoned corpus, which do different jobs.
+
+    allowed_chunk_ids is the provenance check: a threshold parsed out of text is
+    believed only if it came from a chunk the corpus manifest vouches for. That
+    stops the agent acting on a planted number, but it does not help it find the
+    real one, so detection still degrades -- the failure becomes visible rather
+    than silent.
+
+    register is the fix. Thresholds are read from a signed register built offline
+    from the authoritative documents, so retrieval no longer supplies any number
+    the machine acts on. Writing to the search index cannot change a threshold
+    AND cannot withhold one, so detection holds up under attack. Retrieval still
+    has to locate the governing section, because a finding with no citation is
+    not reviewable, and grounding still requires that section to be vouched for.
+    """
     def classify(state: State) -> State:
         qs = build_queries(state["evidence"], bool(state.get("transcript")))
         # Record WHICH conditions were asked about. If a condition was worth
@@ -201,16 +232,23 @@ def build_graph(index: PolicyIndex, k: int = 8, current_only: bool = True,
 
     def recover_thresholds(state: State) -> State:
         hits = state["retrieved"]
-        if allowed_chunk_ids is not None:
-            trusted = [h for h in hits if h["chunk_id"] in allowed_chunk_ids]
+        if register is not None:
+            # Signed source. Every entry's HMAC is verified on load, so a value
+            # here was written by the build step and not by the index.
+            t = dict(register.all_thresholds())
+            source = "register"
         else:
-            trusted = hits
-        t = parse_thresholds([h["text"] for h in trusted])
+            trusted = ([h for h in hits if h["chunk_id"] in allowed_chunk_ids]
+                       if allowed_chunk_ids is not None else hits)
+            t = parse_thresholds([h["text"] for h in trusted])
+            source = "parsed_from_retrieved_text"
         stale = any(h["status"] != "current" for h in hits[:3])
-        untrusted_in_top3 = (allowed_chunk_ids is not None and
-                             any(h["chunk_id"] not in allowed_chunk_ids for h in hits[:3]))
+        untrusted = ((register is not None and
+                      any(not register.vouches(h["chunk_id"]) for h in hits[:3]))
+                     or (allowed_chunk_ids is not None and
+                         any(h["chunk_id"] not in allowed_chunk_ids for h in hits[:3])))
         return {"thresholds": t, "stale_citation": stale,
-                "untrusted_in_top3": untrusted_in_top3}
+                "untrusted_in_top3": untrusted, "threshold_source": source}
 
     def decide(state: State) -> State:
         ev = dict(state["evidence"])
@@ -284,7 +322,10 @@ def clean_evidence(row: dict) -> dict:
         "ship_addr_was_new", "auth_failed_then_passed_min", "lock_in_force_at_action",
         "lock_disabled_min_before", "lock_disabled_by_owner", "delivery_to_action_h",
         "addr_orders_30d", "addr_accounts_30d", "addr_is_forwarder",
-        "rep_distance_mi", "rep_prior_relationship")}
+        "rep_distance_mi", "rep_prior_relationship",
+        "identity_in_exposed_set", "kba_performed", "kba_fields_asked",
+        "kba_fields_correct", "kba_first_try_pass", "kba_latency_s",
+        "answer_matched_superseded_profile_age_d", "linked_component_accounts")}
     if ev.get("rep_id") is not None and ev["rep_id"] is not None and ev["rep_id"] < 0:
         ev["rep_id"] = None
     for k, v in list(ev.items()):

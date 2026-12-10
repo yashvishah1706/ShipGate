@@ -101,7 +101,9 @@ Concentration test. A destination is treated as a suspected reshipping point whe
 
 Why a residential address is not safe by default. Recruited parcel handlers receive equipment at ordinary residential addresses and forward it onward, so the destination clearing an address-validation check carries no assurance on its own. Concentration across unrelated accounts, not the address itself, is the signal.
 
-Recording. The destination test result must be written to the action record for every held or released high-value order."""
+Linkage test. Counting orders per destination misses a ring that spreads itself across many destinations while sharing a payment instrument, a device or a contact address between accounts. Where an order belongs to a linked component spanning {t['linked_component_accounts']} or more accounts within the same window, the order must be held before fulfilment regardless of the per-destination count.
+
+Recording. The destination test result and the linked component identifier must be written to the action record for every held or released high-value order."""
     ),
     "SIM": dict(
         title="SIM change and port-out following equipment delivery",
@@ -147,6 +149,23 @@ Indicators. The following are indicators: the contact states they are already sp
 Threshold. Where {t['se_marker_min']} or more indicators are present in a single contact and a privileged action is requested in that contact, the action must be held and the account holder contacted out of band.
 
 Handling. The employee must not complete the requested action in order to end a difficult contact."""
+    ),
+    "KBA": dict(
+        title="Knowledge-based verification where identity data is known to be exposed",
+        citation="47 CFR 64.2010(h)(1) secure authentication; 64.2010(h)(8) annual review",
+        body=lambda t: f"""{_PREAMBLE}
+
+Scope. This section governs the use of knowledge fields -- a government identification number or its final digits, a date of birth, a billing address, an account passcode or a contact email -- as evidence of identity, where the account's identity data appears in a set known to have been exposed.
+
+Why the method is withdrawn as sole evidence. A knowledge field is evidence of identity only while knowledge of it is restricted. Where a consolidated record containing an account holder's name, identification number, date of birth, address, telephone number and electronic mail address is in circulation, a correct answer demonstrates possession of that record and nothing further. The obligation to review authentication methods and withdraw any found ineffective applies directly.
+
+Flawless rapid pass. Where at least {t['kba_min_fields']} knowledge fields are put to a caller on an account within a known exposed set, every field is answered correctly at the first attempt, and the answers are given in under {t['kba_clean_latency_s']} seconds, the session must be held for secondary review rather than treated as verified. An account holder recalling details from memory hesitates and misremembers; a caller reading from a consolidated record does neither. The absence of friction is the signal.
+
+Superseded profile answers. A circulating record is a snapshot taken when the data was removed. Where an answer matches account profile data that was superseded more than {t['stale_profile_age_d']} days ago, and does not match the current profile, the session must be held and the account holder contacted out of band. The account holder knows that the detail changed; the record does not.
+
+Substitution prohibited. A failure of a possession-based or out-of-band method must not be resolved by falling back to knowledge fields at the employee's discretion.
+
+Recording. The number of fields put, the number answered correctly, the attempt count, the elapsed interval and the exposure status of the account must be written to the action record."""
     ),
     "INS": dict(
         title="Employee-attributed privileged actions",
@@ -237,6 +256,12 @@ _REGIONS = ["Northeast", "Mid-Atlantic", "Southeast", "Great Lakes", "Plains",
             "Gulf", "Mountain", "Southwest", "Northwest", "Pacific"]
 _SUBJECTS = [
     "counter handoff procedure", "queue management", "equipment staging",
+    "porting desk coordination", "credit decision referral", "deposit waiver review",
+    "number reservation", "bulk activation batch", "corporate liable ordering",
+    "device buyback appraisal", "insurance claim intake", "esim provisioning desk",
+    "roaming entitlement check", "accessory planogram reset", "tariff migration",
+    "network outage messaging", "appointment overflow routing", "interpreter booking",
+    "kiosk cash reconciliation", "courier manifest handover", "spare stock transfer",
     "returns intake", "trade-in appraisal", "accessory bundling",
     "prepaid replenishment", "business account servicing", "warranty exchange",
     "store opening checklist", "closing reconciliation", "inventory cycle count",
@@ -274,6 +299,19 @@ def distractor_docs(n: int = 9_000) -> list[Doc]:
                 f"Step {k+1}. "
                 + " ".join(rng.sample([
                     "Confirm the work order reference before proceeding.",
+                    "Reconcile the courier manifest against the staging shelf tally.",
+                    "Record the entitlement decision and the referring supervisor.",
+                    "Log the interpreter booking reference on the contact record.",
+                    "Annotate the tariff migration with the prior rate plan code.",
+                    "Capture the buyback appraisal grade and the serial number.",
+                    "Note the deposit waiver justification in the credit referral.",
+                    "Attach the insurance claim adjuster reference to the intake.",
+                    "Verify the reserved number block has not lapsed.",
+                    "Confirm provisioning entitlement before issuing the profile.",
+                    "File the planogram photograph with the merchandising report.",
+                    "Count the spare stock transfer twice and initial the slip.",
+                    "Route an overflow appointment to the regional scheduling queue.",
+                    "Record the outage messaging template identifier used.",
                     "Record the completion time in the shift log.",
                     "Route exceptions to the duty lead rather than resolving them locally.",
                     "Retain the printed slip with the daily reconciliation packet.",

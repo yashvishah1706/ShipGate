@@ -82,7 +82,7 @@ async function health() {
   try {
     const h = await j("/api/health");
     $("#health").textContent = h.ok
-      ? `${h.chunks.toLocaleString()} policy chunks · ${h.sessions.toLocaleString()} sessions · ${h.attestations} attested`
+      ? `${h.chunks.toLocaleString()} policy chunks · ${h.signed_thresholds} signed thresholds · ${h.sessions.toLocaleString()} sessions · ${h.attestations} attested`
       : `unavailable: ${h.error}`;
   } catch (e) { $("#health").textContent = "unavailable"; }
 }
@@ -128,6 +128,13 @@ async function select(id) {
     ["delivery → action", ev.delivery_to_action_h != null ? ev.delivery_to_action_h + " h" : "—"],
     ["employee", ev.rep_id != null ? `rep ${ev.rep_id} · ${ev.rep_distance_mi} mi · prior history: ${ev.rep_prior_relationship}` : "—"],
     ["indicators recovered from contact", d.recovered_markers],
+    ["identity data in exposed set", ev.identity_in_exposed_set ? "YES" : "no"],
+    ["knowledge check", ev.kba_performed
+       ? `${ev.kba_fields_correct}/${ev.kba_fields_asked} fields, first-try pass: ${ev.kba_first_try_pass}, ${ev.kba_latency_s}s`
+       : "—"],
+    ["answer matched superseded profile", ev.answer_matched_superseded_profile_age_d != null
+       ? ev.answer_matched_superseded_profile_age_d + " days old" : "—"],
+    ["linked accounts in component", ev.linked_component_accounts],
   ];
   $("#detail").innerHTML = `
     <div class="card">
@@ -144,7 +151,7 @@ async function select(id) {
     <div class="card"><h2>Evidence on record</h2>
       <dl class="kv">${rows.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join("")}</dl>
     </div>
-    <div class="card"><h2>Thresholds recovered from retrieved text</h2>
+    <div class="card"><h2>Thresholds &mdash; source: ${esc(d.threshold_source || "unknown")}${d.untrusted_in_top3 ? ' <span class="warn">(an unvouched section reached the top 3)</span>' : ""}</h2>
       <dl class="kv">${Object.entries(d.thresholds_recovered).map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join("") || "<dt>none</dt><dd>—</dd>"}</dl>
     </div>
     <div class="card"><h2>Sections cited</h2>${d.citations.map(citeBlock).join("")}</div>

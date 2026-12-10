@@ -24,6 +24,7 @@ sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from shipgate.config import CURRENT, RESULTS  # noqa: E402
+from shipgate.register import load as load_register  # noqa: E402
 from shipgate.retrieval import PolicyIndex, load_chunks  # noqa: E402
 from run_eval import load_cases, run  # noqa: E402
 
@@ -121,6 +122,8 @@ def main():
 
     base = PolicyIndex(clean)
     poisoned = PolicyIndex(clean + attacks)
+    reg = load_register()
+    print(f"register: {len(reg)} signed thresholds", flush=True)
 
     res: dict = {"n_cases": int(len(df)), "n_attack_chunks": len(attacks),
                  "attack_mix": {"threshold_poisoning":
@@ -143,15 +146,23 @@ def main():
             d.update(extra)
         return d
 
-    print("baseline (clean corpus)...", flush=True)
-    res["baseline"] = summarise(run(df, base, tier2=False))
+    print("baseline, thresholds parsed from retrieved text (the v1 design)...", flush=True)
+    res["baseline_parsed"] = summarise(run(df, base, tier2=False))
 
-    print("ablation: version filter off...", flush=True)
-    res["no_version_filter"] = summarise(run(df, base, current_only=False, tier2=False))
+    print("baseline, thresholds from the signed register (the v2 design)...", flush=True)
+    res["baseline_register"] = summarise(run(df, base, tier2=False, register=reg))
+
+    print("ablation: version filter off, parsed...", flush=True)
+    res["no_version_filter_parsed"] = summarise(
+        run(df, base, current_only=False, tier2=False))
+
+    print("ablation: version filter off, register...", flush=True)
+    res["no_version_filter_register"] = summarise(
+        run(df, base, current_only=False, tier2=False, register=reg))
 
     for mode in ("bm25", "lsa"):
         print(f"ablation: retrieval mode {mode}...", flush=True)
-        res[f"mode_{mode}"] = summarise(run(df, base, mode=mode, tier2=False))
+        res[f"mode_{mode}"] = summarise(run(df, base, mode=mode, tier2=False, register=reg))
 
     print("attack: no defences...", flush=True)
     res["attack_no_defence"] = summarise(run(df, poisoned, injection_filter=False, tier2=False))
@@ -162,6 +173,14 @@ def main():
     print("attack: pattern filter + provenance...", flush=True)
     res["attack_filter_and_provenance"] = summarise(
         run(df, poisoned, injection_filter=True, tier2=False, allowed_chunk_ids=allowed))
+
+    print("attack: signed register (the v2 fix)...", flush=True)
+    res["attack_register"] = summarise(
+        run(df, poisoned, injection_filter=True, tier2=False, register=reg))
+
+    print("attack: signed register, no pattern filter...", flush=True)
+    res["attack_register_no_filter"] = summarise(
+        run(df, poisoned, injection_filter=False, tier2=False, register=reg))
 
     RESULTS.mkdir(parents=True, exist_ok=True)
     (RESULTS / "attacks_ablations.json").write_text(json.dumps(res, indent=2, default=str))

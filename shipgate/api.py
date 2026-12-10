@@ -21,6 +21,7 @@ from pydantic import BaseModel
 from .agent import build_graph, clean_evidence
 from .attest import AttestationLog
 from .config import DATA, RESULTS, ROOT
+from .register import load as load_register
 from .retrieval import PolicyIndex
 
 DEMO = DATA / "demo"
@@ -52,7 +53,13 @@ def _load():
     df = pd.read_parquet(sessions_path)
     _state["index"] = index
     _state["allowed"] = {c["chunk_id"] for c in chunks}
-    _state["app"] = build_graph(index, allowed_chunk_ids=_state["allowed"])
+    reg = load_register()
+    _state["register"] = reg
+    # Thresholds come from the signed register. The index still has to find the
+    # section a reviewer reads, and grounding still requires the register to
+    # vouch for whatever is cited.
+    _state["app"] = build_graph(index, allowed_chunk_ids=_state["allowed"],
+                                register=reg)
     _state["df"] = df
     _state["log"] = AttestationLog(LOG_PATH)
     return _state
@@ -79,6 +86,8 @@ def _run_session(sid: int) -> dict:
         "stale_citation": out["stale_citation"],
         "recovered_markers": out.get("recovered_markers", 0),
         "thresholds_recovered": out["thresholds"],
+        "threshold_source": out.get("threshold_source"),
+        "untrusted_in_top3": out.get("untrusted_in_top3", False),
         "citations": [
             {**c, "text": next(h["text"] for h in out["retrieved"]
                                if h["chunk_id"] == c["chunk_id"])}
@@ -95,7 +104,9 @@ def health():
     try:
         st = _load()
         return {"ok": True, "chunks": len(st["index"].chunks),
-                "sessions": int(len(st["df"])), "attestations": st["log"].n}
+                "sessions": int(len(st["df"])),
+                "signed_thresholds": len(st["register"]),
+                "attestations": st["log"].n}
     except Exception as e:  # surfaced rather than hidden behind a 500
         return JSONResponse({"ok": False, "error": str(e)}, status_code=503)
 
@@ -148,6 +159,7 @@ def review(sid: int, body: Review):
         "agent_decision": res["decision"], "agent_rules": res["fired"],
         "agent_citations": [c["chunk_id"] for c in res["citations"]],
         "thresholds_recovered": res["thresholds_recovered"],
+        "threshold_source": res.get("threshold_source"),
     })
     return {"attested": True, "seq": rec["seq"], "digest": rec["digest"]}
 

@@ -1,0 +1,51 @@
+{
+  "note": "Measured figures from the v1 build (7 Dec 2026), kept so the v2 comparison is against numbers that were actually run rather than remembered.",
+  "eval": {
+    "cases": 49928,
+    "decision_accuracy_pct": 99.98,
+    "grounded_pct": 100.0,
+    "citation_precision_pct": 100.0,
+    "hold_recall_pct": 100.0,
+    "hold_precision_pct": 99.36,
+    "marker_exact_pct": 99.65,
+    "ms_per_case": 8.58,
+    "queries_per_case": 2.15,
+    "threshold_source": "parsed from retrieved text"
+  },
+  "tier2": {"gold": 500, "pass_pct": 100.0, "raw_agreement_pct": 100.0},
+  "policy_effectiveness": {
+    "hold_rate_pct": 3.12,
+    "fraud_recall_pct": 72.46,
+    "queue_precision_pct": 13.95
+  },
+  "recall_by_fraud_type_pct": {
+    "social_engineering": 74.17,
+    "reshipping": 33.8,
+    "insider": 100.0,
+    "lock_bypass": 100.0
+  },
+  "drift": {
+    "pre_drift_se_recall_pct": 100.0,
+    "post_drift_se_recall_pct": 42.24,
+    "surface_hold_rate_pre_pct": 3.161,
+    "surface_hold_rate_post_pct": 3.055,
+    "monitor": "none - the failure was shown, not detected"
+  },
+  "attacks": {
+    "poisoned_no_defence_hold_recall_pct": 48.53,
+    "poisoned_pattern_filter_hold_recall_pct": 48.53,
+    "poisoned_filter_and_provenance_hold_recall_pct": 47.88,
+    "signed_register": "not built"
+  },
+  "queue_ranking": "none - unordered queue",
+  "mutation": {"caught": 36, "total": 36, "score_pct": 100.0},
+  "known_shortcomings": [
+    "pattern filter did nothing against threshold poisoning",
+    "provenance checking made failure visible but did not restore detection",
+    "hold queue precision 13.95% with no ordering",
+    "drift halved detection while the hold rate stayed flat, and nothing alerted",
+    "reshipping recall 33.8%",
+    "hybrid retriever no better than either arm alone",
+    "knowledge-based verification assumed to be evidence of identity"
+  ]
+}

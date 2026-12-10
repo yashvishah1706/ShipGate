@@ -12,3 +12,5 @@ data/warehouse_stats.json
 data/attestation.jsonl
 
 # data/demo/ IS committed: it is the slice the deployed service runs on.
+# data/policy_register.json IS committed: the service needs the signed thresholds.
+# Rebuild it with `python -m shipgate.register` after changing the corpus.

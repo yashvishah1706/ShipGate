@@ -1,13 +1,13 @@
 {
-  "chunks": 12100,
-  "governing_chunks": 76,
-  "distractor_chunks": 12024,
+  "chunks": 11551,
+  "governing_chunks": 94,
+  "distractor_chunks": 11457,
   "sessions": 2500,
-  "with_transcript": 348,
+  "with_transcript": 433,
   "label_mix": {
-    "ALLOW": 1300,
-    "ABSTAIN": 600,
-    "HOLD": 600
+    "HOLD": 1200,
+    "ALLOW": 900,
+    "ABSTAIN": 400
   },
-  "fraud": 1000
+  "fraud": 600
 }

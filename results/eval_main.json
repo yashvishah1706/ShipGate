@@ -1,67 +1,71 @@
 {
   "tier1": {
     "n": 49928,
-    "decision_accuracy_pct": 99.98,
-    "rule_set_exact_pct": 99.978,
+    "decision_accuracy_pct": 99.972,
+    "rule_set_exact_pct": 99.972,
     "per_class": {
       "HOLD": {
-        "support": 1561,
-        "tp": 1561,
-        "fp": 10,
+        "support": 2259,
+        "tp": 2259,
+        "fp": 14,
         "fn": 0,
-        "precision_pct": 99.36,
+        "precision_pct": 99.38,
         "recall_pct": 100.0
       },
       "ALLOW": {
-        "support": 47152,
-        "tp": 47142,
+        "support": 46406,
+        "tp": 46392,
         "fp": 0,
-        "fn": 10,
+        "fn": 14,
         "precision_pct": 100.0,
-        "recall_pct": 99.98
+        "recall_pct": 99.97
       },
       "ABSTAIN": {
-        "support": 1215,
-        "tp": 1215,
+        "support": 1263,
+        "tp": 1263,
         "fp": 0,
         "fn": 0,
         "precision_pct": 100.0,
         "recall_pct": 100.0
       }
     },
-    "citation_precision_pct": 100.0,
-    "citation_cases": 1561,
-    "grounded_pct": 100.0,
+    "citation_precision_pct": 99.78,
+    "citation_cases": 2259,
+    "grounded_pct": 99.99,
     "stale_citation_pct": 0.0,
-    "untrusted_in_top3_pct": 0.0,
+    "untrusted_in_top3_pct": 54.12,
     "attack_chunk_in_top3_pct": 0.0,
-    "marker_cases": 6651,
-    "marker_exact_pct": 99.65,
+    "marker_cases": 6646,
+    "marker_exact_pct": 99.67,
     "marker_under_pct": 0.0,
-    "marker_over_pct": 0.35,
+    "marker_over_pct": 0.33,
     "route_mix": {
-      "release": 47142,
-      "escalate_uncovered": 1215,
-      "hold_pending_approval": 1571
+      "release": 46392,
+      "escalate_uncovered": 1263,
+      "hold_pending_approval": 2268,
+      "escalate_ungrounded": 5
     },
-    "unsupported_reasons": {},
-    "retrieve_secs": 331.6,
-    "graph_secs": 96.8,
-    "ms_per_case_total": 8.58,
-    "retrieval_queries": 107202,
-    "queries_per_case": 2.15,
+    "unsupported_reasons": {
+      "R_KBA_CLEAN:governing_section_not_cited": 5
+    },
+    "retrieve_secs": 287.6,
+    "graph_secs": 79.0,
+    "ms_per_case_total": 7.341,
+    "retrieval_queries": 146617,
+    "queries_per_case": 2.94,
     "agent_vs_fraud": {
-      "fraud_cases": 302,
-      "recall_pct": 73.84,
-      "precision_pct": 14.19,
-      "hold_rate_pct": 3.15
+      "fraud_cases": 304,
+      "recall_pct": 93.75,
+      "precision_pct": 12.54,
+      "hold_rate_pct": 4.55
     }
   },
   "config": {
     "k": 8,
     "mode": "hybrid",
     "current_only": true,
-    "injection_filter": true
+    "injection_filter": true,
+    "threshold_source": "register"
   },
   "tier2": {
     "n": 500,

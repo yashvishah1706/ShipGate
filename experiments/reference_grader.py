@@ -54,6 +54,7 @@ def extract_thresholds() -> dict[str, int]:
     lock = docs["POL-LOCK-v3"]
     se = docs["POL-SE-v3"]
     ins = docs["POL-INS-v3"]
+    kba = docs["POL-KBA-v3"]
     t = {}
     t["order_usd"] = _ints_after(ord_, "equipment value is")[0]
     t["addr_new_h"] = _ints_after(ord_, "account within")[0]
@@ -66,6 +67,10 @@ def extract_thresholds() -> dict[str, int]:
     t["lock_min"] = _ints_after(lock, "privileged action was taken within")[0]
     t["se_min"] = _ints_after(se, "Where")[0]
     t["ins_mi"] = _ints_after(ins, "service address is more than")[0]
+    t["linked_accts"] = _ints_after(ship, "belongs to a linked component spanning")[0]
+    t["kba_fields"] = _ints_after(kba, "Where at least")[0]
+    t["kba_secs"] = _ints_after(kba, "the answers are given")[0]
+    t["stale_days"] = _ints_after(kba, "profile data that was superseded more than")[0]
     return t
 
 
@@ -91,6 +96,18 @@ def required_decision(ev: dict, markers: int) -> tuple[str, set[str]]:
     if at in priv and markers >= T["se_min"]:
         hits.add("R_SE")
 
+    stale = ev.get("answer_matched_superseded_profile_age_d")
+    if at in priv and stale is not None and float(stale) > T["stale_days"]:
+        hits.add("R_KBA_STALE")
+
+    if (at in priv and ev.get("identity_in_exposed_set")
+            and ev.get("kba_first_try_pass")
+            and int(ev.get("kba_fields_asked") or 0) >= T["kba_fields"]
+            and int(ev.get("kba_fields_correct") or 0) == int(ev.get("kba_fields_asked") or 0)
+            and ev.get("kba_latency_s") is not None
+            and float(ev["kba_latency_s"]) < T["kba_secs"]):
+        hits.add("R_KBA_CLEAN")
+
     if at == "sim_change" and ev.get("rep_id") is not None:
         d = ev.get("rep_distance_mi")
         if d is not None and float(d) > T["ins_mi"] and not ev.get("rep_prior_relationship"):
@@ -106,6 +123,8 @@ def required_decision(ev: dict, markers: int) -> tuple[str, set[str]]:
             hits.add("R_SHIP")
         elif (int(ev.get("addr_orders_30d") or 0) >= T["addr_orders"]
               and int(ev.get("addr_accounts_30d") or 0) >= T["addr_accounts"]):
+            hits.add("R_SHIP")
+        elif int(ev.get("linked_component_accounts") or 0) >= T["linked_accts"]:
             hits.add("R_SHIP")
 
     am = ev.get("auth_failed_then_passed_min")
@@ -123,6 +142,8 @@ def required_decision(ev: dict, markers: int) -> tuple[str, set[str]]:
 
 _CLAIM_LITERAL = {
     "R_LOCK": ("lock_min", "minutes of the disable event"),
+    "R_KBA_STALE": ("stale_days", "days ago"),
+    "R_KBA_CLEAN": ("kba_secs", "seconds"),
     "R_SE": ("se_min", "or more indicators"),
     "R_INS": ("ins_mi", "miles"),
     "R_SIM": ("deliv_h", "hours after equipment was delivered"),

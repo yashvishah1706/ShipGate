@@ -1,6 +1,10 @@
-# ShipGate
+# ShipGate (v2)
 
 A hold-and-attest control for SIM change, port-out and device-order fraud.
+
+v2 rebuilds v1 around a finding that undermined its central assumption, and
+fixes the seven shortcomings v1's own measurements exposed. The comparison table
+in [RESULTS.md](RESULTS.md) is the short version.
 
 Every privileged action is checked against the governing policy **text**, not
 against hard-coded numbers. The agent retrieves the section, recovers the
@@ -21,17 +25,42 @@ too. Nothing is deployed against a real system.
 
 Three facts shaped the design.
 
-1. **The attacker is often authorised.** In September 2026 a former AT&T retail
+1. **Knowledge-based verification no longer proves identity, for these
+   customers specifically.** In February 2026 the 2024 AT&T breach data returned
+   as a merged, enriched dataset: roughly 176 million records, with up to 148
+   million Social Security numbers fully decrypted from previously encrypted
+   fields, more than 133 million names and street addresses, dates of birth for
+   around 75 million people, and more than 131 million email addresses, built by
+   cross-referencing the AT&T breaches with Snowflake and other exposures. One
+   analysis of the 2025 repackaging put it plainly: with unencrypted SSN, date of
+   birth, contact and address data openly traded and no password needed, legacy
+   authentication systems crumble.
+
+   So a correct answer to a knowledge field demonstrates possession of that
+   record and nothing more. Two rules follow, and the first inverts the usual
+   logic:
+
+   - **A flawless, fast pass raises risk.** An account holder working from memory
+     hesitates and gets a field wrong. Someone reading from a consolidated record
+     does neither. The absence of friction is the signal.
+   - **The record is frozen in time.** An answer matching profile data superseded
+     more than 180 days ago, where the current profile says otherwise, is a tell.
+     The account holder knows they moved; the dataset does not.
+
+   Both are grounded in the obligation to review authentication methods and
+   withdraw any found ineffective.
+
+2. **The attacker is often authorised.** In September 2026 a former AT&T retail
    employee in Portland was sentenced to 16 months for selling SIM swaps to a
    hacker who then drained customer bank accounts using intercepted reset codes.
    Because he had legitimate access, each individual action sat inside his normal
    permissions and account-level monitoring had nothing to flag.
-2. **When it is not an insider, it is the customer being turned into one.** The
+3. **When it is not an insider, it is the customer being turned into one.** The
    current scam impersonates the carrier's loyalty department and has the victim
    read back the one-time code; in some cases the victim orders the handset
    themselves and forwards it on. That is the digital store, the warehouse, the
    delivery and the SIM swap in one chain.
-3. **There is a compliance date.** The FCC's SIM swap and port-out rules
+4. **There is a compliance date.** The FCC's SIM swap and port-out rules
    (FCC 23-95) carry compliance dates of 17 December 2026 for SIM changes
    (47 CFR 64.2010(h)) and 18 December 2026 for number ports (47 CFR 52.37).
    Among other things they require secure authentication before a SIM change,
@@ -76,10 +105,14 @@ shipgate/
   features.py     DuckDB views and the policy-effectiveness analysis
   agent.py        the LangGraph state graph
   attest.py       hash-chained append-only attestation log
+  register.py     signed policy register (HMAC over every threshold)
+  linkage.py      union-find over shared instruments and devices
+  ranker.py       hold-queue ordering, trained on matured outcomes
+  monitor.py      CUSUM drift monitor over matured outcomes
   api.py          FastAPI service
   demo_bundle.py  builds the small deployable slice
 static/           the review console
-experiments/      run_eval.py, run_attacks.py, reference_grader.py
+experiments/      run_eval.py, run_attacks.py, run_ops.py, reference_grader.py
 tests/            pytest suite
 mutate.py         planted-bug check
 ```
@@ -94,6 +127,32 @@ Built on LangGraph 1.2.25 with langchain-core 1.9.2.
 What the agent is **not** given: the policy thresholds, and the
 social-engineering marker count. It has to retrieve the first and read the
 second off the transcript. `clean_evidence()` strips both, and a test asserts it.
+
+### The signed policy register, and what it fixed
+
+v1's agent parsed its thresholds out of whatever text retrieval returned, which
+put the search index inside the trusted path. Anyone who could write a chunk
+could hand the agent a different number, and a pattern filter did nothing about
+it: a chunk that restates a real section with the figures altered contains no
+imperative to match on.
+
+v2 separates the two jobs that were wrongly fused.
+
+| | job | trusted? |
+|---|---|---|
+| retrieval | find the section a human should read | no, and it is attacked in the test suite |
+| register | supply the number the machine acts on | yes, HMAC-signed at build time |
+
+Measured, on a poisoned corpus where planted chunks reach the top three on 52% of
+cases: hold recall is 29.75% with no defence, 29.75% with the pattern filter,
+29.75% with provenance checking, and **100% with the register**. Provenance stops
+the agent believing a planted number but cannot supply the real one; the register
+can, because the number never came from the index.
+
+A second effect only showed up in v2. Parsing thresholds from text degrades as
+the rulebook grows — retrieval has to find every applicable section on every
+case or a rule becomes unevaluable — so on a *clean* corpus the parsed path now
+reaches 68.88% hold recall against the register's 100%.
 
 ### The design that makes citations load-bearing
 
@@ -116,13 +175,15 @@ below quantifies exactly that.
 pip install -r requirements.txt
 
 python -m shipgate.corpus        # build the policy index
+python -m shipgate.register      # extract and sign the thresholds
 python -m shipgate.generate      # build the warehouse (~3 min, ~175 MB)
 python -m shipgate.features      # policy-effectiveness analysis
 python -m shipgate.demo_bundle   # build the deployable slice
 
 cd experiments
 python run_eval.py --gold 500    # two-tier eval over ~50k cases (~9 min)
-python run_attacks.py            # attacks and ablations (~15 min)
+python run_attacks.py            # attacks and ablations (~25 min)
+python run_ops.py                # queue ranking and drift detection
 
 cd .. && python -m pytest tests -q
 python mutate.py                 # planted-bug check
@@ -245,5 +306,22 @@ And the findings that are not flattering, which are the useful ones:
 - Address concentration is computed over the generated order history, so it is
   internally consistent but not calibrated against real reshipping behaviour.
 - The console is vanilla JavaScript, not React.
+- **The queue-ranking precision figures are an upper bound, not a forecast.**
+  These sessions were generated from rules, so a tree ensemble can rediscover the
+  generating process. What the result supports is the architectural claim — the
+  queue is highly rankable, so ordering it is the right move — and the shape of
+  the recall-versus-review-effort curve. A leakage check is run alongside it: no
+  numeric column separates fraud with a single threshold, and the strongest
+  feature accounts for 27% of the signal. An earlier version of this data did
+  have such a column and the ranker scored perfectly by learning it, which is
+  why the check exists.
+- The register's signing key is a build-time constant here. In a deployment it
+  would be a managed key and the register would sit behind its own service with
+  its own access control. Not built.
+- The drift monitor's detection delay is close to the floor for an
+  outcome-based monitor at this label delay, but it is still 20 days. Nothing
+  here detects a tactic shift faster than outcomes mature.
+- Adversarial adaptation is not modelled: the planted attackers do not change
+  behaviour in response to being caught.
 - The attestation log is a local append-only file. On an ephemeral host it resets
   on redeploy.

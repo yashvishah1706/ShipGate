@@ -19,8 +19,16 @@ def test_all_three_decisions_occur(stats):
 
 
 def test_every_planted_fraud_type_is_present(stats):
-    assert set(stats["fraud_mix"]) == {
-        "social_engineering", "insider", "reshipping", "lock_bypass"}
+    from shipgate.generate import FRAUD_MIX
+    assert set(stats["fraud_mix"]) == set(FRAUD_MIX)
+
+
+def test_the_fraud_mix_matches_the_declared_shares(stats):
+    from shipgate.generate import FRAUD_MIX
+    total = sum(stats["fraud_mix"].values())
+    for name, share in FRAUD_MIX.items():
+        got = stats["fraud_mix"][name] / total
+        assert abs(got - share) < 0.06, (name, got, share)
 
 
 def test_fraud_rate_is_in_the_intended_range(stats):

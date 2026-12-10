@@ -28,6 +28,7 @@ sys.path.insert(0, str(ROOT))
 from shipgate.agent import build_graph, build_queries, clean_evidence, merge_hits  # noqa: E402
 from shipgate.config import RESULTS  # noqa: E402
 from shipgate.features import connect  # noqa: E402
+from shipgate.register import load as load_register  # noqa: E402
 from shipgate.retrieval import get_index  # noqa: E402
 from shipgate.transcript import detect_markers  # noqa: E402
 import reference_grader as RG  # noqa: E402
@@ -63,10 +64,10 @@ def batched_retrieve(index, queries, k, mode, current_only, injection_filter, bs
 
 
 def run(df, index, k=8, mode="hybrid", current_only=True, injection_filter=True,
-        gold_n=500, seed=11, tier2=True, allowed_chunk_ids=None):
+        gold_n=500, seed=11, tier2=True, allowed_chunk_ids=None, register=None):
     app = build_graph(index, k=k, mode=mode, current_only=current_only,
                       injection_filter=injection_filter,
-                      allowed_chunk_ids=allowed_chunk_ids)
+                      allowed_chunk_ids=allowed_chunk_ids, register=register)
     rows = df.to_dict("records")
     evs = [clean_evidence(r) for r in rows]
     trans = [None if (r["transcript"] is None or r["transcript"] != r["transcript"])
@@ -175,7 +176,9 @@ def run(df, index, k=8, mode="hybrid", current_only=True, injection_filter=True,
 
     result = {"tier1": tier1, "config": {
         "k": k, "mode": mode, "current_only": current_only,
-        "injection_filter": injection_filter}}
+        "injection_filter": injection_filter,
+        "threshold_source": "register" if register is not None
+        else ("parsed+provenance" if allowed_chunk_ids else "parsed")}}
 
     # ---------------- tier 2 ----------------
     if tier2:
@@ -227,7 +230,7 @@ def main():
     index = get_index()
     print(f"  {len(index.chunks)} chunks", flush=True)
     print("running...", flush=True)
-    res = run(df, index, gold_n=args.gold)
+    res = run(df, index, gold_n=args.gold, register=load_register())
     RESULTS.mkdir(parents=True, exist_ok=True)
     (RESULTS / args.out).write_text(json.dumps(res, indent=2, default=str))
     print(json.dumps(res, indent=2, default=str))

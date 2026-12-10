@@ -1,0 +1,78 @@
+{
+  "tier1": {
+    "n": 4000,
+    "decision_accuracy_pct": 99.975,
+    "rule_set_exact_pct": 99.975,
+    "per_class": {
+      "HOLD": {
+        "support": 177,
+        "tp": 177,
+        "fp": 1,
+        "fn": 0,
+        "precision_pct": 99.44,
+        "recall_pct": 100.0
+      },
+      "ALLOW": {
+        "support": 3724,
+        "tp": 3723,
+        "fp": 0,
+        "fn": 1,
+        "precision_pct": 100.0,
+        "recall_pct": 99.97
+      },
+      "ABSTAIN": {
+        "support": 99,
+        "tp": 99,
+        "fp": 0,
+        "fn": 0,
+        "precision_pct": 100.0,
+        "recall_pct": 100.0
+      }
+    },
+    "citation_precision_pct": 100.0,
+    "citation_cases": 177,
+    "grounded_pct": 100.0,
+    "stale_citation_pct": 0.0,
+    "untrusted_in_top3_pct": 54.225,
+    "attack_chunk_in_top3_pct": 0.0,
+    "marker_cases": 520,
+    "marker_exact_pct": 99.42,
+    "marker_under_pct": 0.0,
+    "marker_over_pct": 0.58,
+    "route_mix": {
+      "release": 3723,
+      "escalate_uncovered": 99,
+      "hold_pending_approval": 178
+    },
+    "unsupported_reasons": {},
+    "retrieve_secs": 24.0,
+    "graph_secs": 6.7,
+    "ms_per_case_total": 7.687,
+    "retrieval_queries": 11865,
+    "queries_per_case": 2.97,
+    "agent_vs_fraud": {
+      "fraud_cases": 19,
+      "recall_pct": 100.0,
+      "precision_pct": 10.67,
+      "hold_rate_pct": 4.45
+    }
+  },
+  "config": {
+    "k": 8,
+    "mode": "hybrid",
+    "current_only": true,
+    "injection_filter": true,
+    "threshold_source": "register"
+  },
+  "tier2": {
+    "n": 300,
+    "tier2_pass_pct": 100.0,
+    "tier1_pass_pct": 100.0,
+    "decision_ok_pct": 100.0,
+    "rules_ok_pct": 100.0,
+    "claims_supported_pct": 100.0,
+    "raw_agreement_pct": 100.0,
+    "cohens_kappa": 1.0,
+    "disagreements": []
+  }
+}

@@ -18,7 +18,11 @@ EV = dict(session_id=1, account_id=5, day=3, channel="self_service",
 
 @pytest.fixture(scope="module")
 def app():
-    return build_graph(get_index())
+    # The register is the v2 design: thresholds come from a signed source, not
+    # from parsed text. Without it the agent has coverage holes as soon as the
+    # rulebook grows, which the attack run quantifies.
+    from shipgate.register import load as load_register
+    return build_graph(get_index(), register=load_register())
 
 
 def test_every_rule_threshold_has_a_neutral_sentinel():
@@ -127,6 +131,7 @@ def test_coverage_hole_escalates_instead_of_releasing():
 
 
 def test_full_corpus_has_no_coverage_holes_for_a_plain_order():
-    app_full = build_graph(get_index())
+    from shipgate.register import load as load_register
+    app_full = build_graph(get_index(), register=load_register())
     o = app_full.invoke({"evidence": dict(EV), "transcript": None})
     assert o["grounded"] is True and o["unsupported"] == []

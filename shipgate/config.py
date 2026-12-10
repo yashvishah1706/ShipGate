@@ -26,6 +26,13 @@ CURRENT = {
     "lock_disable_window_min": 60,
     "se_marker_min": 2,
     "insider_distance_mi": 250,
+    # Added in v2. Knowledge-based fields are no longer treated as evidence of
+    # identity for an account whose identity data is in a known exposed set, and
+    # a flawless fast pass on such an account raises risk instead of clearing it.
+    "kba_min_fields": 3,
+    "kba_clean_latency_s": 8,
+    "stale_profile_age_d": 180,
+    "linked_component_accounts": 4,
 }
 
 # Superseded thresholds (POL-*-v2). Retrieval that cites v2 produces wrong
@@ -41,6 +48,10 @@ SUPERSEDED = {
     "lock_disable_window_min": 15,
     "se_marker_min": 4,
     "insider_distance_mi": 600,
+    "kba_min_fields": 6,
+    "kba_clean_latency_s": 2,
+    "stale_profile_age_d": 1095,
+    "linked_component_accounts": 12,
 }
 
 ACTIONS = [

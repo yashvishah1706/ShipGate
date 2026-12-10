@@ -130,6 +130,76 @@ MUTATIONS = [
     ("shipgate/attest.py", "verify stops checking the chain",
      'if rec["prev"] != prev or rec["digest"] != _digest(prev, rec["record"]):',
      'if False:'),
+    # --- v2: signed register ---
+    ("shipgate/register.py", "signature ignores the value, so a number can be swapped",
+     'msg = f"{family}|{key}|{value}|{doc_id}|{chunk_id}|{effective}".encode()',
+     'msg = f"{family}|{key}|{doc_id}|{chunk_id}|{effective}".encode()'),
+    ("shipgate/register.py", "signature ignores the source document",
+     'msg = f"{family}|{key}|{value}|{doc_id}|{chunk_id}|{effective}".encode()',
+     'msg = f"{family}|{key}|{value}|{effective}".encode()'),
+    ("shipgate/register.py", "verification always succeeds",
+     '''return hmac.compare_digest(
+            self.sig, _sign(self.family, self.key, self.value, self.doc_id,
+                            self.chunk_id, self.effective))''',
+     'return True'),
+    ("shipgate/register.py", "a failing entry is loaded anyway",
+     '''if not e.verify():
+                self._tampered.append(e)
+                continue''',
+     '''if not e.verify():
+                self._tampered.append(e)'''),
+    ("shipgate/register.py", "the register vouches for every chunk",
+     'return chunk_id in self._vouched',
+     'return True'),
+    # --- v2: identity rules ---
+    ("shipgate/policy.py", "clean-pass latency < becomes <=",
+     'and ev["kba_latency_s"] < t["kba_clean_latency_s"]',
+     'and ev["kba_latency_s"] <= t["kba_clean_latency_s"]'),
+    ("shipgate/policy.py", "clean-pass rule ignores whether the data is exposed",
+     'and ev["identity_in_exposed_set"]',
+     'and True'),
+    ("shipgate/policy.py", "clean-pass rule ignores whether every field was right",
+     'and ev["kba_fields_correct"] == ev["kba_fields_asked"]',
+     'and True'),
+    ("shipgate/policy.py", "clean-pass rule ignores how many fields were asked",
+     'and ev["kba_fields_asked"] >= t["kba_min_fields"]',
+     'and True'),
+    ("shipgate/policy.py", "stale-answer age > becomes >=",
+     'and ev["answer_matched_superseded_profile_age_d"] > t["stale_profile_age_d"]',
+     'and ev["answer_matched_superseded_profile_age_d"] >= t["stale_profile_age_d"]'),
+    ("shipgate/policy.py", "linkage component >= becomes >",
+     'elif ev["linked_component_accounts"] >= t["linked_component_accounts"]:',
+     'elif ev["linked_component_accounts"] > t["linked_component_accounts"]:'),
+    # --- v2: linkage ---
+    ("shipgate/linkage.py", "union-find never unions, so every account is a singleton",
+     '''if end - start > 1:
+                first = int(order[start])
+                for j in range(start + 1, end):
+                    uf.union(first, int(order[j]))''',
+     '''if False:
+                first = int(order[start])
+                for j in range(start + 1, end):
+                    uf.union(first, int(order[j]))'''),
+    ("shipgate/linkage.py", "component sizes counted over the wrong axis",
+     'return counts[inv]',
+     'return np.full(len(comp), 1, dtype=counts.dtype)'),
+    # --- v2: drift monitor ---
+    ("shipgate/monitor.py", "cusum never accumulates, so a sustained shift is missed",
+     'c = max(0.0, c + (target - v - k))',
+     'c = max(0.0, target - v - k)'),
+    ("shipgate/monitor.py", "cusum signals on the first dip of any size",
+     'if c > h:',
+     'if c > 0:'),
+    # --- v2: agent wiring ---
+    ("shipgate/agent.py", "agent ignores the register and parses text instead",
+     '''if register is not None:
+            # Signed source. Every entry's HMAC is verified on load, so a value
+            # here was written by the build step and not by the index.
+            t = dict(register.all_thresholds())
+            source = "register"''',
+     '''if False:
+            t = dict(register.all_thresholds())
+            source = "register"'''),
     # --- generator ---
     ("shipgate/generate.py", "markers survive on sessions with no contact",
      '    s.loc[~observable, "se_marker_count"] = 0',

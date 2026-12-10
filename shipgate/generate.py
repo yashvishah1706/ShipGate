@@ -22,7 +22,7 @@ import pandas as pd
 
 from .config import (DATA, WAREHOUSE, SEED, DAYS, N_ACCOUNTS, N_REPS, N_STORES,
                      CURRENT)
-from . import policy
+from . import linkage, policy
 from .transcript import make_transcript
 
 N_SESSIONS = 1_500_000
@@ -30,6 +30,10 @@ N_ADDRESSES = 700_000
 DRIFT_DAY = 70
 FRAUD_RATE = 0.006
 COMPROMISED_REP_RATE = 0.012
+# Share of fraud sessions by chain type. identity_takeover is new in v2: a
+# caller who simply reads the consolidated record and passes verification.
+FRAUD_MIX = {"social_engineering": 0.30, "identity_takeover": 0.22,
+             "insider": 0.18, "reshipping": 0.20, "lock_bypass": 0.10}
 
 ACTION_BY_CHANNEL = {
     "self_service": (["device_order", "sim_change", "address_change", "line_add", "port_out"],
@@ -75,6 +79,21 @@ def _dims(rng: np.random.Generator):
         home[i:i + 50_000] = np.argmin(d, axis=1)
     accounts["home_store_id"] = home
     accounts["lock_enabled"] = rng.random(N_ACCOUNTS) < 0.26
+    # The circulating consolidated record covers most of the customer base, so
+    # for most accounts a knowledge field is no longer private information.
+    accounts["identity_in_exposed_set"] = rng.random(N_ACCOUNTS) < 0.85
+    pay = rng.integers(0, 5_000_000, N_ACCOUNTS).astype("int64")
+    dev = rng.integers(0, 5_000_000, N_ACCOUNTS).astype("int64")
+    # households: about 3% of accounts share an instrument with a neighbour, so
+    # the component threshold is tested against benign groups of two or three.
+    share = np.where(rng.random(N_ACCOUNTS) < 0.03)[0]
+    if len(share) > 1:
+        partner = rng.permutation(share)
+        pay[share] = pay[partner]
+        if len(share) > 3:
+            dev[share[: len(share) // 2]] = dev[partner[: len(share) // 2]]
+    accounts["payment_instrument_id"] = pay
+    accounts["device_fp_id"] = dev
     addresses = pd.DataFrame({"address_id": np.arange(N_ADDRESSES)})
     addresses["is_forwarder"] = rng.random(N_ADDRESSES) < 0.004
     return stores, reps, accounts, addresses
@@ -158,6 +177,43 @@ def build(n_sessions: int = N_SESSIONS, seed: int = SEED, write: bool = True,
     s["delivery_to_action_h"] = np.where(
         has_del, np.round(rng.exponential(130.0, n), 1), np.nan).astype("float32")
 
+    # ---- knowledge-check evidence ----
+    # A knowledge check happens where a human puts fields to a caller, and on a
+    # self-service step-up. Ordinary account holders work from memory: they
+    # hesitate, and they get a field wrong on the first attempt about a third of
+    # the time. That friction is what the exposed-data rules look for the absence of.
+    s["identity_in_exposed_set"] = accounts["identity_in_exposed_set"].to_numpy()[
+        s["account_id"].to_numpy()]
+    kba = (s["action_type"].isin(list(policy.PRIVILEGED))) & (rng.random(n) < 0.55)
+    s["kba_performed"] = kba
+    asked = rng.choice([2, 3, 4], n, p=[0.42, 0.40, 0.18])
+    s["kba_fields_asked"] = np.where(kba, asked, 0).astype("int8")
+    first_pass = rng.random(n) < 0.70
+    s["kba_first_try_pass"] = kba & first_pass
+    s["kba_fields_correct"] = np.where(
+        kba, np.where(first_pass, asked, np.maximum(asked - 1, 0)), 0).astype("int8")
+    lat = np.round(rng.lognormal(mean=3.0, sigma=0.6, size=n), 1)
+    s["kba_latency_s"] = np.where(kba, lat, np.nan).astype("float32")
+    # A small share of ordinary callers genuinely give a detail that is out of
+    # date, which is the benign tail the superseded-answer rule must survive.
+    # NOTE: rng.uniform without a size argument returns ONE scalar, which
+    # np.where then broadcasts to every selected row. That silently gave every
+    # benign caller the same answer age and erased the rule's benign tail.
+    stale_benign = kba & (rng.random(n) < 0.004)
+    # Drawn with a long tail on purpose. A bounded benign range would sit
+    # entirely below the range used for the takeover chain, and then a single
+    # threshold on this one column separates fraud perfectly -- which teaches a
+    # ranker an artefact of the generator rather than a property of fraud.
+    benign_age = np.clip(np.round(rng.lognormal(mean=5.35, sigma=0.80, size=n), 0),
+                         20, 1400)
+    s["answer_matched_superseded_profile_age_d"] = np.where(
+        stale_benign, benign_age, np.nan).astype("float32")
+
+    # ---- shared identifiers, inherited from the account ----
+    acct_idx = s["account_id"].to_numpy()
+    s["payment_instrument_id"] = accounts["payment_instrument_id"].to_numpy()[acct_idx]
+    s["device_fp_id"] = accounts["device_fp_id"].to_numpy()[acct_idx]
+
     # social-engineering markers: mostly zero
     base_marks = rng.choice([0, 1, 2], n, p=[0.955, 0.037, 0.008])
     s["se_marker_count"] = base_marks.astype("int8")
@@ -190,7 +246,7 @@ def build(n_sessions: int = N_SESSIONS, seed: int = SEED, write: bool = True,
         return out
 
     # 1. social-engineering chain: order leg + line-change leg
-    n_se = int(n_fraud_sessions * 0.40) // 2
+    n_se = int(n_fraud_sessions * FRAUD_MIX["social_engineering"]) // 2
     for leg_order, leg_sim in zip(take(n_se), take(n_se)):
         day = int(s.at[leg_order, "day"])
         post = day >= DRIFT_DAY
@@ -232,7 +288,7 @@ def build(n_sessions: int = N_SESSIONS, seed: int = SEED, write: bool = True,
 
     # 2. insider chain: compromised rep moves distant numbers
     comp = np.where(reps["compromised"].to_numpy())[0]
-    n_ins = int(n_fraud_sessions * 0.22)
+    n_ins = int(n_fraud_sessions * FRAUD_MIX["insider"])
     for i in take(n_ins):
         rep = int(pyrng.choice(list(comp)))
         s.at[i, "channel"] = "retail"
@@ -249,7 +305,7 @@ def build(n_sessions: int = N_SESSIONS, seed: int = SEED, write: bool = True,
         chain += 1
 
     # 3. reshipping ring: many accounts, one destination
-    n_ring_sessions = int(n_fraud_sessions * 0.26)
+    n_ring_sessions = int(n_fraud_sessions * FRAUD_MIX["reshipping"])
     ring_idx = take(n_ring_sessions)
     n_rings = max(1, n_ring_sessions // 7)
     ring_addrs = rng.integers(0, N_ADDRESSES, n_rings)
@@ -271,7 +327,7 @@ def build(n_sessions: int = N_SESSIONS, seed: int = SEED, write: bool = True,
     chain += n_rings
 
     # 4. lock bypass
-    n_lock = n_fraud_sessions - n_se * 2 - n_ins - n_ring_sessions
+    n_lock = int(n_fraud_sessions * FRAUD_MIX["lock_bypass"])
     for i in take(max(0, n_lock)):
         s.at[i, "action_type"] = pyrng.choice(["sim_change", "device_order", "port_out"])
         s.at[i, "action_covered"] = True
@@ -285,6 +341,60 @@ def build(n_sessions: int = N_SESSIONS, seed: int = SEED, write: bool = True,
         chain += 1
         if s.at[i, "action_type"] != "device_order":
             s.at[i, "order_value_usd"] = np.nan
+
+    # 5. identity takeover: the caller reads the consolidated record. They pass
+    #    every knowledge field at the first attempt and they do it fast, because
+    #    they are not recalling anything. Some of them answer with the profile as
+    #    it stood when the data was taken, which the account holder would not.
+    n_ito = int(n_fraud_sessions * FRAUD_MIX["identity_takeover"])
+    for i in take(n_ito):
+        s.at[i, "action_type"] = pyrng.choice(["sim_change", "port_out", "device_order"])
+        s.at[i, "action_covered"] = True
+        s.at[i, "channel"] = pyrng.choice(["care", "self_service"])
+        s.at[i, "rep_id"] = -1
+        s.at[i, "rep_distance_mi"] = np.nan
+        s.at[i, "identity_in_exposed_set"] = True
+        nf = pyrng.choice([3, 4])
+        s.at[i, "kba_performed"] = True
+        s.at[i, "kba_fields_asked"] = nf
+        s.at[i, "kba_fields_correct"] = nf
+        s.at[i, "kba_first_try_pass"] = True
+        s.at[i, "kba_latency_s"] = float(np.round(rng.uniform(1.4, 6.5), 1))
+        if pyrng.random() < 0.45:
+            # the circulating record is a snapshot roughly two years old
+            s.at[i, "answer_matched_superseded_profile_age_d"] = float(
+                np.round(rng.uniform(430, 900), 0))
+        s.at[i, "se_marker_count"] = 0
+        if s.at[i, "action_type"] != "device_order":
+            s.at[i, "order_value_usd"] = np.nan
+        s.at[i, "is_fraud"] = True
+        s.at[i, "fraud_type"] = "identity_takeover"
+        s.at[i, "chain_id"] = chain
+        chain += 1
+
+    # Rings share a payment instrument and a device across their accounts, which
+    # is what makes them one component even when they spread across addresses.
+    ring_rows = np.where((s["fraud_type"] == "reshipping").to_numpy())[0]
+    if len(ring_rows):
+        n_ring_ids = max(1, len(ring_rows) // 9)
+        pay_ids = rng.integers(5_000_000, 5_020_000, n_ring_ids)
+        dev_ids = rng.integers(5_000_000, 5_020_000, n_ring_ids)
+        for k, i in enumerate(ring_rows):
+            a = int(s.at[i, "account_id"])
+            accounts.at[a, "payment_instrument_id"] = int(pay_ids[k % n_ring_ids])
+            accounts.at[a, "device_fp_id"] = int(dev_ids[k % n_ring_ids])
+        acct_idx2 = s["account_id"].to_numpy()
+        s["payment_instrument_id"] = accounts["payment_instrument_id"].to_numpy()[acct_idx2]
+        s["device_fp_id"] = accounts["device_fp_id"].to_numpy()[acct_idx2]
+
+    # ------------- linkage components -------------
+    comp = linkage.components(N_ACCOUNTS,
+                              accounts["payment_instrument_id"].to_numpy(),
+                              accounts["device_fp_id"].to_numpy())
+    comp_size = linkage.component_account_counts(comp)
+    accounts["component_id"] = comp
+    accounts["component_accounts"] = comp_size
+    s["linked_component_accounts"] = comp_size[s["account_id"].to_numpy()].astype("int32")
 
     # ------------- destination concentration, computed from the orders actually generated -------------
     orders = s.loc[s["action_type"] == "device_order",
@@ -322,10 +432,9 @@ def build(n_sessions: int = N_SESSIONS, seed: int = SEED, write: bool = True,
     dec, rules = [], []
     for ev in recs:
         ev["rep_id"] = None if ev["rep_id"] < 0 else ev["rep_id"]
-        for k in ("order_value_usd", "ship_addr_added_h_before",
-                  "auth_failed_then_passed_min", "lock_disabled_min_before",
-                  "delivery_to_action_h", "rep_distance_mi"):
-            if ev[k] is not None and isinstance(ev[k], float) and np.isnan(ev[k]):
+        # Generic, so adding a float column later cannot silently skip this.
+        for k, v in ev.items():
+            if isinstance(v, float) and np.isnan(v):
                 ev[k] = None
         d, f, _ = policy.evaluate(ev, t)
         dec.append(d)

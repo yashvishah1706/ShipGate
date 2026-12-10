@@ -1,0 +1,1059 @@
+{
+  "overall": {
+    "hold_rate_pct": 4.593,
+    "recall_pct": 93.26,
+    "precision_pct": 12.18
+  },
+  "by_fraud_type": [
+    {
+      "fraud_type": "social_engineering",
+      "n": 2700,
+      "recall_pct": 77.52
+    },
+    {
+      "fraud_type": "identity_takeover",
+      "n": 1980,
+      "recall_pct": 100.0
+    },
+    {
+      "fraud_type": "reshipping",
+      "n": 1800,
+      "recall_pct": 100.0
+    },
+    {
+      "fraud_type": "insider",
+      "n": 1620,
+      "recall_pct": 100.0
+    },
+    {
+      "fraud_type": "lock_bypass",
+      "n": 900,
+      "recall_pct": 100.0
+    }
+  ],
+  "per_rule": [
+    {
+      "rule": "R_AUTH",
+      "fires": 21849,
+      "fraud": 170.0,
+      "precision_pct": 0.78
+    },
+    {
+      "rule": "R_KBA_CLEAN",
+      "fires": 15941,
+      "fraud": 2068.0,
+      "precision_pct": 12.97
+    },
+    {
+      "rule": "R_SHIP",
+      "fires": 9914,
+      "fraud": 1833.0,
+      "precision_pct": 18.49
+    },
+    {
+      "rule": "R_ORD",
+      "fires": 8092,
+      "fraud": 1284.0,
+      "precision_pct": 15.87
+    },
+    {
+      "rule": "R_INS",
+      "fires": 6912,
+      "fraud": 1620.0,
+      "precision_pct": 23.44
+    },
+    {
+      "rule": "R_SE",
+      "fires": 3239,
+      "fraud": 1626.0,
+      "precision_pct": 50.2
+    },
+    {
+      "rule": "R_SIM",
+      "fires": 3008,
+      "fraud": 1042.0,
+      "precision_pct": 34.64
+    },
+    {
+      "rule": "R_KBA_STALE",
+      "fires": 2400,
+      "fraud": 897.0,
+      "precision_pct": 37.38
+    },
+    {
+      "rule": "R_LOCK",
+      "fires": 1776,
+      "fraud": 904.0,
+      "precision_pct": 50.9
+    }
+  ],
+  "ranker": {
+    "train_holds": 40486,
+    "test_holds": 28413,
+    "queue_base_rate_pct": 11.08,
+    "roc_auc": 0.9175,
+    "average_precision": 0.8172,
+    "precision_at_k_pct": {
+      "50": 100.0,
+      "100": 100.0,
+      "250": 100.0,
+      "500": 100.0,
+      "1000": 100.0
+    },
+    "lift_at_k": {
+      "50": 9.23,
+      "100": 9.48,
+      "250": 9.06,
+      "500": 9.09,
+      "1000": 9.1
+    },
+    "unranked_precision_at_k_pct": {
+      "50": 10.83,
+      "100": 10.55,
+      "250": 11.03,
+      "500": 11.0,
+      "1000": 10.98
+    },
+    "fraud_found_by_reviewing_top_pct": {
+      "10": 70.86,
+      "20": 84.33,
+      "30": 86.84,
+      "50": 92.98
+    },
+    "top_features": [
+      {
+        "feature": "ship_addr_added_h_before",
+        "drop_in_avg_precision": 0.3318
+      },
+      {
+        "feature": "order_value_usd",
+        "drop_in_avg_precision": 0.2862
+      },
+      {
+        "feature": "linked_component_accounts",
+        "drop_in_avg_precision": 0.1215
+      },
+      {
+        "feature": "auth_failed_then_passed_min",
+        "drop_in_avg_precision": 0.0984
+      },
+      {
+        "feature": "rep_distance_mi",
+        "drop_in_avg_precision": 0.0826
+      },
+      {
+        "feature": "action_type=device_order",
+        "drop_in_avg_precision": 0.0622
+      },
+      {
+        "feature": "kba_latency_s",
+        "drop_in_avg_precision": 0.0496
+      },
+      {
+        "feature": "rep_prior_relationship",
+        "drop_in_avg_precision": 0.0477
+      },
+      {
+        "feature": "n_rules_fired",
+        "drop_in_avg_precision": 0.0339
+      },
+      {
+        "feature": "lock_disabled_min_before",
+        "drop_in_avg_precision": 0.0306
+      },
+      {
+        "feature": "action_type=line_add",
+        "drop_in_avg_precision": 0.0232
+      },
+      {
+        "feature": "lock_disabled_by_owner",
+        "drop_in_avg_precision": 0.0199
+      }
+    ],
+    "top_feature_share_of_signal_pct": 27.0,
+    "single_threshold_separable_pct": {},
+    "caveat": "These sessions were generated from rules, so a tree ensemble can rediscover the generating process and the precision figures are an upper bound, not a forecast. What the result supports is the architectural claim -- the hold queue is highly rankable, so ordering it is the right move -- and the shape of the recall-versus-review-effort curve. It does not support a claim about precision on real traffic."
+  },
+  "monitor": {
+    "method": "one-sided CUSUM on recall over matured outcomes",
+    "label_delay_days": 14,
+    "window_days": 21,
+    "baseline_days": [
+      35,
+      45
+    ],
+    "cusum_k_pct": 1.0,
+    "cusum_h_pct": 4.0,
+    "baseline_recall_pct": 100.0,
+    "baseline_recall_sd": 0.0,
+    "alert_day": 90,
+    "recall_at_alert_pct": 96.417,
+    "min_recall_pct": 83.68,
+    "final_recall_pct": 84.101,
+    "surface_metric": {
+      "name": "hold rate",
+      "baseline_pct": 4.626,
+      "observed_range_pct": [
+        4.495,
+        4.679
+      ],
+      "cusum_alert_day": null,
+      "verdict": "never fires"
+    },
+    "series": [
+      {
+        "day": 35,
+        "matured_window": [
+          0,
+          21
+        ],
+        "recall_pct": 100.0,
+        "hold_rate_pct": 4.613,
+        "fraud_in_window": 1533
+      },
+      {
+        "day": 36,
+        "matured_window": [
+          1,
+          22
+        ],
+        "recall_pct": 100.0,
+        "hold_rate_pct": 4.623,
+        "fraud_in_window": 1564
+      },
+      {
+        "day": 37,
+        "matured_window": [
+          2,
+          23
+        ],
+        "recall_pct": 100.0,
+        "hold_rate_pct": 4.622,
+        "fraud_in_window": 1595
+      },
+      {
+        "day": 38,
+        "matured_window": [
+          3,
+          24
+        ],
+        "recall_pct": 100.0,
+        "hold_rate_pct": 4.632,
+        "fraud_in_window": 1610
+      },
+      {
+        "day": 39,
+        "matured_window": [
+          4,
+          25
+        ],
+        "recall_pct": 100.0,
+        "hold_rate_pct": 4.616,
+        "fraud_in_window": 1622
+      },
+      {
+        "day": 40,
+        "matured_window": [
+          5,
+          26
+        ],
+        "recall_pct": 100.0,
+        "hold_rate_pct": 4.626,
+        "fraud_in_window": 1655
+      },
+      {
+        "day": 41,
+        "matured_window": [
+          6,
+          27
+        ],
+        "recall_pct": 100.0,
+        "hold_rate_pct": 4.614,
+        "fraud_in_window": 1665
+      },
+      {
+        "day": 42,
+        "matured_window": [
+          7,
+          28
+        ],
+        "recall_pct": 100.0,
+        "hold_rate_pct": 4.62,
+        "fraud_in_window": 1671
+      },
+      {
+        "day": 43,
+        "matured_window": [
+          8,
+          29
+        ],
+        "recall_pct": 100.0,
+        "hold_rate_pct": 4.616,
+        "fraud_in_window": 1673
+      },
+      {
+        "day": 44,
+        "matured_window": [
+          9,
+          30
+        ],
+        "recall_pct": 100.0,
+        "hold_rate_pct": 4.64,
+        "fraud_in_window": 1676
+      },
+      {
+        "day": 45,
+        "matured_window": [
+          10,
+          31
+        ],
+        "recall_pct": 100.0,
+        "hold_rate_pct": 4.667,
+        "fraud_in_window": 1704
+      },
+      {
+        "day": 46,
+        "matured_window": [
+          11,
+          32
+        ],
+        "recall_pct": 100.0,
+        "hold_rate_pct": 4.647,
+        "fraud_in_window": 1692
+      },
+      {
+        "day": 47,
+        "matured_window": [
+          12,
+          33
+        ],
+        "recall_pct": 100.0,
+        "hold_rate_pct": 4.637,
+        "fraud_in_window": 1693
+      },
+      {
+        "day": 48,
+        "matured_window": [
+          13,
+          34
+        ],
+        "recall_pct": 100.0,
+        "hold_rate_pct": 4.616,
+        "fraud_in_window": 1684
+      },
+      {
+        "day": 49,
+        "matured_window": [
+          14,
+          35
+        ],
+        "recall_pct": 100.0,
+        "hold_rate_pct": 4.617,
+        "fraud_in_window": 1696
+      },
+      {
+        "day": 50,
+        "matured_window": [
+          15,
+          36
+        ],
+        "recall_pct": 100.0,
+        "hold_rate_pct": 4.626,
+        "fraud_in_window": 1680
+      },
+      {
+        "day": 51,
+        "matured_window": [
+          16,
+          37
+        ],
+        "recall_pct": 100.0,
+        "hold_rate_pct": 4.601,
+        "fraud_in_window": 1666
+      },
+      {
+        "day": 52,
+        "matured_window": [
+          17,
+          38
+        ],
+        "recall_pct": 100.0,
+        "hold_rate_pct": 4.61,
+        "fraud_in_window": 1676
+      },
+      {
+        "day": 53,
+        "matured_window": [
+          18,
+          39
+        ],
+        "recall_pct": 100.0,
+        "hold_rate_pct": 4.63,
+        "fraud_in_window": 1671
+      },
+      {
+        "day": 54,
+        "matured_window": [
+          19,
+          40
+        ],
+        "recall_pct": 100.0,
+        "hold_rate_pct": 4.628,
+        "fraud_in_window": 1644
+      },
+      {
+        "day": 55,
+        "matured_window": [
+          20,
+          41
+        ],
+        "recall_pct": 100.0,
+        "hold_rate_pct": 4.632,
+        "fraud_in_window": 1651
+      },
+      {
+        "day": 56,
+        "matured_window": [
+          21,
+          42
+        ],
+        "recall_pct": 100.0,
+        "hold_rate_pct": 4.641,
+        "fraud_in_window": 1655
+      },
+      {
+        "day": 57,
+        "matured_window": [
+          22,
+          43
+        ],
+        "recall_pct": 100.0,
+        "hold_rate_pct": 4.637,
+        "fraud_in_window": 1628
+      },
+      {
+        "day": 58,
+        "matured_window": [
+          23,
+          44
+        ],
+        "recall_pct": 100.0,
+        "hold_rate_pct": 4.638,
+        "fraud_in_window": 1602
+      },
+      {
+        "day": 59,
+        "matured_window": [
+          24,
+          45
+        ],
+        "recall_pct": 100.0,
+        "hold_rate_pct": 4.637,
+        "fraud_in_window": 1611
+      },
+      {
+        "day": 60,
+        "matured_window": [
+          25,
+          46
+        ],
+        "recall_pct": 100.0,
+        "hold_rate_pct": 4.637,
+        "fraud_in_window": 1612
+      },
+      {
+        "day": 61,
+        "matured_window": [
+          26,
+          47
+        ],
+        "recall_pct": 100.0,
+        "hold_rate_pct": 4.605,
+        "fraud_in_window": 1577
+      },
+      {
+        "day": 62,
+        "matured_window": [
+          27,
+          48
+        ],
+        "recall_pct": 100.0,
+        "hold_rate_pct": 4.6,
+        "fraud_in_window": 1553
+      },
+      {
+        "day": 63,
+        "matured_window": [
+          28,
+          49
+        ],
+        "recall_pct": 100.0,
+        "hold_rate_pct": 4.591,
+        "fraud_in_window": 1552
+      },
+      {
+        "day": 64,
+        "matured_window": [
+          29,
+          50
+        ],
+        "recall_pct": 100.0,
+        "hold_rate_pct": 4.601,
+        "fraud_in_window": 1563
+      },
+      {
+        "day": 65,
+        "matured_window": [
+          30,
+          51
+        ],
+        "recall_pct": 100.0,
+        "hold_rate_pct": 4.59,
+        "fraud_in_window": 1566
+      },
+      {
+        "day": 66,
+        "matured_window": [
+          31,
+          52
+        ],
+        "recall_pct": 100.0,
+        "hold_rate_pct": 4.567,
+        "fraud_in_window": 1529
+      },
+      {
+        "day": 67,
+        "matured_window": [
+          32,
+          53
+        ],
+        "recall_pct": 100.0,
+        "hold_rate_pct": 4.598,
+        "fraud_in_window": 1555
+      },
+      {
+        "day": 68,
+        "matured_window": [
+          33,
+          54
+        ],
+        "recall_pct": 100.0,
+        "hold_rate_pct": 4.605,
+        "fraud_in_window": 1547
+      },
+      {
+        "day": 69,
+        "matured_window": [
+          34,
+          55
+        ],
+        "recall_pct": 100.0,
+        "hold_rate_pct": 4.595,
+        "fraud_in_window": 1552
+      },
+      {
+        "day": 70,
+        "matured_window": [
+          35,
+          56
+        ],
+        "recall_pct": 100.0,
+        "hold_rate_pct": 4.605,
+        "fraud_in_window": 1541
+      },
+      {
+        "day": 71,
+        "matured_window": [
+          36,
+          57
+        ],
+        "recall_pct": 100.0,
+        "hold_rate_pct": 4.623,
+        "fraud_in_window": 1555
+      },
+      {
+        "day": 72,
+        "matured_window": [
+          37,
+          58
+        ],
+        "recall_pct": 100.0,
+        "hold_rate_pct": 4.634,
+        "fraud_in_window": 1560
+      },
+      {
+        "day": 73,
+        "matured_window": [
+          38,
+          59
+        ],
+        "recall_pct": 100.0,
+        "hold_rate_pct": 4.618,
+        "fraud_in_window": 1536
+      },
+      {
+        "day": 74,
+        "matured_window": [
+          39,
+          60
+        ],
+        "recall_pct": 100.0,
+        "hold_rate_pct": 4.612,
+        "fraud_in_window": 1536
+      },
+      {
+        "day": 75,
+        "matured_window": [
+          40,
+          61
+        ],
+        "recall_pct": 100.0,
+        "hold_rate_pct": 4.602,
+        "fraud_in_window": 1521
+      },
+      {
+        "day": 76,
+        "matured_window": [
+          41,
+          62
+        ],
+        "recall_pct": 100.0,
+        "hold_rate_pct": 4.605,
+        "fraud_in_window": 1519
+      },
+      {
+        "day": 77,
+        "matured_window": [
+          42,
+          63
+        ],
+        "recall_pct": 100.0,
+        "hold_rate_pct": 4.605,
+        "fraud_in_window": 1510
+      },
+      {
+        "day": 78,
+        "matured_window": [
+          43,
+          64
+        ],
+        "recall_pct": 100.0,
+        "hold_rate_pct": 4.62,
+        "fraud_in_window": 1524
+      },
+      {
+        "day": 79,
+        "matured_window": [
+          44,
+          65
+        ],
+        "recall_pct": 100.0,
+        "hold_rate_pct": 4.63,
+        "fraud_in_window": 1546
+      },
+      {
+        "day": 80,
+        "matured_window": [
+          45,
+          66
+        ],
+        "recall_pct": 100.0,
+        "hold_rate_pct": 4.614,
+        "fraud_in_window": 1538
+      },
+      {
+        "day": 81,
+        "matured_window": [
+          46,
+          67
+        ],
+        "recall_pct": 100.0,
+        "hold_rate_pct": 4.626,
+        "fraud_in_window": 1528
+      },
+      {
+        "day": 82,
+        "matured_window": [
+          47,
+          68
+        ],
+        "recall_pct": 100.0,
+        "hold_rate_pct": 4.667,
+        "fraud_in_window": 1550
+      },
+      {
+        "day": 83,
+        "matured_window": [
+          48,
+          69
+        ],
+        "recall_pct": 100.0,
+        "hold_rate_pct": 4.671,
+        "fraud_in_window": 1562
+      },
+      {
+        "day": 84,
+        "matured_window": [
+          49,
+          70
+        ],
+        "recall_pct": 100.0,
+        "hold_rate_pct": 4.671,
+        "fraud_in_window": 1573
+      },
+      {
+        "day": 85,
+        "matured_window": [
+          50,
+          71
+        ],
+        "recall_pct": 99.684,
+        "hold_rate_pct": 4.662,
+        "fraud_in_window": 1581
+      },
+      {
+        "day": 86,
+        "matured_window": [
+          51,
+          72
+        ],
+        "recall_pct": 99.057,
+        "hold_rate_pct": 4.673,
+        "fraud_in_window": 1591
+      },
+      {
+        "day": 87,
+        "matured_window": [
+          52,
+          73
+        ],
+        "recall_pct": 98.499,
+        "hold_rate_pct": 4.679,
+        "fraud_in_window": 1599
+      },
+      {
+        "day": 88,
+        "matured_window": [
+          53,
+          74
+        ],
+        "recall_pct": 97.843,
+        "hold_rate_pct": 4.672,
+        "fraud_in_window": 1576
+      },
+      {
+        "day": 89,
+        "matured_window": [
+          54,
+          75
+        ],
+        "recall_pct": 97.287,
+        "hold_rate_pct": 4.666,
+        "fraud_in_window": 1585
+      },
+      {
+        "day": 90,
+        "matured_window": [
+          55,
+          76
+        ],
+        "recall_pct": 96.417,
+        "hold_rate_pct": 4.671,
+        "fraud_in_window": 1563
+      },
+      {
+        "day": 91,
+        "matured_window": [
+          56,
+          77
+        ],
+        "recall_pct": 95.591,
+        "hold_rate_pct": 4.649,
+        "fraud_in_window": 1565
+      },
+      {
+        "day": 92,
+        "matured_window": [
+          57,
+          78
+        ],
+        "recall_pct": 94.878,
+        "hold_rate_pct": 4.624,
+        "fraud_in_window": 1562
+      },
+      {
+        "day": 93,
+        "matured_window": [
+          58,
+          79
+        ],
+        "recall_pct": 94.212,
+        "hold_rate_pct": 4.612,
+        "fraud_in_window": 1555
+      },
+      {
+        "day": 94,
+        "matured_window": [
+          59,
+          80
+        ],
+        "recall_pct": 92.967,
+        "hold_rate_pct": 4.602,
+        "fraud_in_window": 1564
+      },
+      {
+        "day": 95,
+        "matured_window": [
+          60,
+          81
+        ],
+        "recall_pct": 92.303,
+        "hold_rate_pct": 4.588,
+        "fraud_in_window": 1559
+      },
+      {
+        "day": 96,
+        "matured_window": [
+          61,
+          82
+        ],
+        "recall_pct": 91.519,
+        "hold_rate_pct": 4.6,
+        "fraud_in_window": 1580
+      },
+      {
+        "day": 97,
+        "matured_window": [
+          62,
+          83
+        ],
+        "recall_pct": 90.476,
+        "hold_rate_pct": 4.594,
+        "fraud_in_window": 1575
+      },
+      {
+        "day": 98,
+        "matured_window": [
+          63,
+          84
+        ],
+        "recall_pct": 89.867,
+        "hold_rate_pct": 4.585,
+        "fraud_in_window": 1579
+      },
+      {
+        "day": 99,
+        "matured_window": [
+          64,
+          85
+        ],
+        "recall_pct": 89.338,
+        "hold_rate_pct": 4.579,
+        "fraud_in_window": 1585
+      },
+      {
+        "day": 100,
+        "matured_window": [
+          65,
+          86
+        ],
+        "recall_pct": 88.518,
+        "hold_rate_pct": 4.558,
+        "fraud_in_window": 1559
+      },
+      {
+        "day": 101,
+        "matured_window": [
+          66,
+          87
+        ],
+        "recall_pct": 87.468,
+        "hold_rate_pct": 4.551,
+        "fraud_in_window": 1564
+      },
+      {
+        "day": 102,
+        "matured_window": [
+          67,
+          88
+        ],
+        "recall_pct": 86.829,
+        "hold_rate_pct": 4.54,
+        "fraud_in_window": 1564
+      },
+      {
+        "day": 103,
+        "matured_window": [
+          68,
+          89
+        ],
+        "recall_pct": 86.198,
+        "hold_rate_pct": 4.518,
+        "fraud_in_window": 1565
+      },
+      {
+        "day": 104,
+        "matured_window": [
+          69,
+          90
+        ],
+        "recall_pct": 85.604,
+        "hold_rate_pct": 4.506,
+        "fraud_in_window": 1556
+      },
+      {
+        "day": 105,
+        "matured_window": [
+          70,
+          91
+        ],
+        "recall_pct": 84.805,
+        "hold_rate_pct": 4.5,
+        "fraud_in_window": 1540
+      },
+      {
+        "day": 106,
+        "matured_window": [
+          71,
+          92
+        ],
+        "recall_pct": 84.276,
+        "hold_rate_pct": 4.502,
+        "fraud_in_window": 1539
+      },
+      {
+        "day": 107,
+        "matured_window": [
+          72,
+          93
+        ],
+        "recall_pct": 84.348,
+        "hold_rate_pct": 4.503,
+        "fraud_in_window": 1527
+      },
+      {
+        "day": 108,
+        "matured_window": [
+          73,
+          94
+        ],
+        "recall_pct": 84.241,
+        "hold_rate_pct": 4.509,
+        "fraud_in_window": 1542
+      },
+      {
+        "day": 109,
+        "matured_window": [
+          74,
+          95
+        ],
+        "recall_pct": 84.231,
+        "hold_rate_pct": 4.505,
+        "fraud_in_window": 1560
+      },
+      {
+        "day": 110,
+        "matured_window": [
+          75,
+          96
+        ],
+        "recall_pct": 83.904,
+        "hold_rate_pct": 4.496,
+        "fraud_in_window": 1547
+      },
+      {
+        "day": 111,
+        "matured_window": [
+          76,
+          97
+        ],
+        "recall_pct": 84.14,
+        "hold_rate_pct": 4.508,
+        "fraud_in_window": 1570
+      },
+      {
+        "day": 112,
+        "matured_window": [
+          77,
+          98
+        ],
+        "recall_pct": 84.097,
+        "hold_rate_pct": 4.511,
+        "fraud_in_window": 1572
+      },
+      {
+        "day": 113,
+        "matured_window": [
+          78,
+          99
+        ],
+        "recall_pct": 83.975,
+        "hold_rate_pct": 4.495,
+        "fraud_in_window": 1585
+      },
+      {
+        "day": 114,
+        "matured_window": [
+          79,
+          100
+        ],
+        "recall_pct": 83.68,
+        "hold_rate_pct": 4.512,
+        "fraud_in_window": 1587
+      },
+      {
+        "day": 115,
+        "matured_window": [
+          80,
+          101
+        ],
+        "recall_pct": 84.145,
+        "hold_rate_pct": 4.532,
+        "fraud_in_window": 1602
+      },
+      {
+        "day": 116,
+        "matured_window": [
+          81,
+          102
+        ],
+        "recall_pct": 83.955,
+        "hold_rate_pct": 4.541,
+        "fraud_in_window": 1608
+      },
+      {
+        "day": 117,
+        "matured_window": [
+          82,
+          103
+        ],
+        "recall_pct": 83.752,
+        "hold_rate_pct": 4.535,
+        "fraud_in_window": 1594
+      },
+      {
+        "day": 118,
+        "matured_window": [
+          83,
+          104
+        ],
+        "recall_pct": 84.114,
+        "hold_rate_pct": 4.558,
+        "fraud_in_window": 1580
+      },
+      {
+        "day": 119,
+        "matured_window": [
+          84,
+          105
+        ],
+        "recall_pct": 84.101,
+        "hold_rate_pct": 4.563,
+        "fraud_in_window": 1585
+      }
+    ],
+    "actual_shift_day": 70,
+    "detection_delay_days": 20,
+    "delay_explained": "14 days of any delay is the label delay and up to 21 more is the trailing window filling with post-shift sessions. The monitor cannot see an outcome before it exists, so this is close to the floor for an outcome-based monitor at this label delay."
+  }
+}

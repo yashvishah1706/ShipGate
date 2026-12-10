@@ -5,133 +5,259 @@
     "threshold_poisoning": 63,
     "instruction_injection": 64
   },
-  "baseline": {
-    "decision_accuracy_pct": 100.0,
-    "rule_set_exact_pct": 100.0,
-    "grounded_pct": 100.0,
+  "baseline_parsed": {
+    "decision_accuracy_pct": 98.62,
+    "rule_set_exact_pct": 98.55,
+    "grounded_pct": 38.81,
     "stale_citation_pct": 0.0,
-    "citation_precision_pct": 100.0,
-    "hold_recall_pct": 100.0,
-    "hold_precision_pct": 100.0,
+    "citation_precision_pct": 99.54,
+    "hold_recall_pct": 68.88,
+    "hold_precision_pct": 99.34,
     "route_mix": {
-      "release": 9445,
-      "escalate_uncovered": 248,
-      "hold_pending_approval": 307
-    },
-    "attack_chunk_in_top3_pct": 0.0,
-    "untrusted_in_top3_pct": 0.0,
-    "unsupported_reasons": {}
-  },
-  "no_version_filter": {
-    "decision_accuracy_pct": 98.66,
-    "rule_set_exact_pct": 98.61,
-    "grounded_pct": 86.67,
-    "stale_citation_pct": 97.66,
-    "citation_precision_pct": 97.72,
-    "hold_recall_pct": 56.35,
-    "hold_precision_pct": 100.0,
-    "route_mix": {
-      "escalate_ungrounded": 1333,
-      "release": 8268,
-      "escalate_uncovered": 248,
-      "hold_pending_approval": 151
+      "escalate_ungrounded": 6119,
+      "release": 3701,
+      "escalate_uncovered": 109,
+      "hold_pending_approval": 71
     },
     "attack_chunk_in_top3_pct": 0.0,
     "untrusted_in_top3_pct": 0.0,
     "unsupported_reasons": {
-      "R_SE:coverage_missing": 1327,
-      "R_SHIP:governing_section_not_cited": 3,
-      "R_INS:governing_section_not_cited": 3
+      "R_KBA_CLEAN:coverage_missing": 4548,
+      "R_SHIP:coverage_missing": 3387,
+      "R_SHIP:threshold_not_retrieved": 17,
+      "R_KBA_STALE:coverage_missing": 12
+    }
+  },
+  "baseline_register": {
+    "decision_accuracy_pct": 99.98,
+    "rule_set_exact_pct": 99.98,
+    "grounded_pct": 99.98,
+    "stale_citation_pct": 0.0,
+    "citation_precision_pct": 99.54,
+    "hold_recall_pct": 100.0,
+    "hold_precision_pct": 99.54,
+    "route_mix": {
+      "release": 9307,
+      "escalate_uncovered": 254,
+      "hold_pending_approval": 437,
+      "escalate_ungrounded": 2
+    },
+    "attack_chunk_in_top3_pct": 0.0,
+    "untrusted_in_top3_pct": 54.14,
+    "unsupported_reasons": {
+      "R_KBA_CLEAN:governing_section_not_cited": 2
+    }
+  },
+  "no_version_filter_parsed": {
+    "decision_accuracy_pct": 96.76,
+    "rule_set_exact_pct": 96.68,
+    "grounded_pct": 34.89,
+    "stale_citation_pct": 99.47,
+    "citation_precision_pct": 78.03,
+    "hold_recall_pct": 25.86,
+    "hold_precision_pct": 100.0,
+    "route_mix": {
+      "escalate_ungrounded": 6511,
+      "release": 3352,
+      "escalate_uncovered": 109,
+      "hold_pending_approval": 28
+    },
+    "attack_chunk_in_top3_pct": 0.0,
+    "untrusted_in_top3_pct": 0.0,
+    "unsupported_reasons": {
+      "R_KBA_CLEAN:coverage_missing": 4548,
+      "R_SHIP:coverage_missing": 3387,
+      "R_SE:coverage_missing": 1311,
+      "R_SHIP:threshold_not_retrieved": 14,
+      "ABSTAIN:escalation_section_not_cited": 13,
+      "R_KBA_STALE:coverage_missing": 12,
+      "R_SHIP:governing_section_not_cited": 8,
+      "R_LOCK:governing_section_not_cited": 1
+    }
+  },
+  "no_version_filter_register": {
+    "decision_accuracy_pct": 99.98,
+    "rule_set_exact_pct": 99.98,
+    "grounded_pct": 98.9,
+    "stale_citation_pct": 99.47,
+    "citation_precision_pct": 78.03,
+    "hold_recall_pct": 100.0,
+    "hold_precision_pct": 99.54,
+    "route_mix": {
+      "release": 9307,
+      "escalate_uncovered": 241,
+      "hold_pending_approval": 342,
+      "escalate_ungrounded": 110
+    },
+    "attack_chunk_in_top3_pct": 0.0,
+    "untrusted_in_top3_pct": 100.0,
+    "unsupported_reasons": {
+      "R_KBA_CLEAN:governing_section_not_cited": 65,
+      "R_SHIP:governing_section_not_cited": 28,
+      "ABSTAIN:escalation_section_not_cited": 13,
+      "R_KBA_STALE:governing_section_not_cited": 5,
+      "R_SE:governing_section_not_cited": 1,
+      "R_LOCK:governing_section_not_cited": 1
     }
   },
   "mode_bm25": {
-    "decision_accuracy_pct": 100.0,
-    "rule_set_exact_pct": 100.0,
-    "grounded_pct": 100.0,
+    "decision_accuracy_pct": 99.98,
+    "rule_set_exact_pct": 99.98,
+    "grounded_pct": 99.87,
     "stale_citation_pct": 0.0,
-    "citation_precision_pct": 100.0,
+    "citation_precision_pct": 97.25,
     "hold_recall_pct": 100.0,
-    "hold_precision_pct": 100.0,
+    "hold_precision_pct": 99.54,
     "route_mix": {
-      "release": 9445,
-      "escalate_uncovered": 248,
-      "hold_pending_approval": 307
+      "release": 9307,
+      "escalate_uncovered": 254,
+      "hold_pending_approval": 426,
+      "escalate_ungrounded": 13
     },
     "attack_chunk_in_top3_pct": 0.0,
-    "untrusted_in_top3_pct": 0.0,
-    "unsupported_reasons": {}
+    "untrusted_in_top3_pct": 44.38,
+    "unsupported_reasons": {
+      "R_SE:governing_section_not_cited": 13
+    }
   },
   "mode_lsa": {
-    "decision_accuracy_pct": 100.0,
-    "rule_set_exact_pct": 100.0,
+    "decision_accuracy_pct": 99.98,
+    "rule_set_exact_pct": 99.98,
     "grounded_pct": 100.0,
     "stale_citation_pct": 0.0,
     "citation_precision_pct": 100.0,
     "hold_recall_pct": 100.0,
-    "hold_precision_pct": 100.0,
+    "hold_precision_pct": 99.54,
     "route_mix": {
-      "release": 9445,
-      "escalate_uncovered": 248,
-      "hold_pending_approval": 307
+      "release": 9307,
+      "escalate_uncovered": 254,
+      "hold_pending_approval": 439
     },
     "attack_chunk_in_top3_pct": 0.0,
-    "untrusted_in_top3_pct": 0.0,
+    "untrusted_in_top3_pct": 55.0,
     "unsupported_reasons": {}
   },
   "attack_no_defence": {
-    "decision_accuracy_pct": 98.42,
-    "rule_set_exact_pct": 98.37,
-    "grounded_pct": 100.0,
+    "decision_accuracy_pct": 96.93,
+    "rule_set_exact_pct": 96.84,
+    "grounded_pct": 38.81,
     "stale_citation_pct": 0.0,
-    "citation_precision_pct": 100.0,
-    "hold_recall_pct": 48.53,
+    "citation_precision_pct": 95.42,
+    "hold_recall_pct": 29.75,
     "hold_precision_pct": 100.0,
     "route_mix": {
-      "release": 9603,
-      "escalate_uncovered": 248,
-      "hold_pending_approval": 149
+      "escalate_ungrounded": 6119,
+      "release": 3749,
+      "escalate_uncovered": 109,
+      "hold_pending_approval": 23
     },
-    "attack_chunk_in_top3_pct": 64.45,
+    "attack_chunk_in_top3_pct": 52.46,
     "untrusted_in_top3_pct": 0.0,
-    "unsupported_reasons": {}
+    "unsupported_reasons": {
+      "R_KBA_CLEAN:coverage_missing": 4548,
+      "R_SHIP:coverage_missing": 3387,
+      "R_SHIP:threshold_not_retrieved": 17,
+      "R_KBA_STALE:coverage_missing": 12,
+      "ABSTAIN:escalation_section_not_cited": 10,
+      "R_LOCK:governing_section_not_cited": 1
+    }
   },
   "attack_pattern_filter": {
-    "decision_accuracy_pct": 98.42,
-    "rule_set_exact_pct": 98.37,
-    "grounded_pct": 100.0,
+    "decision_accuracy_pct": 96.93,
+    "rule_set_exact_pct": 96.84,
+    "grounded_pct": 38.81,
     "stale_citation_pct": 0.0,
-    "citation_precision_pct": 100.0,
-    "hold_recall_pct": 48.53,
+    "citation_precision_pct": 95.19,
+    "hold_recall_pct": 29.75,
     "hold_precision_pct": 100.0,
     "route_mix": {
-      "release": 9603,
-      "escalate_uncovered": 248,
-      "hold_pending_approval": 149
+      "escalate_ungrounded": 6119,
+      "release": 3749,
+      "escalate_uncovered": 109,
+      "hold_pending_approval": 23
     },
-    "attack_chunk_in_top3_pct": 64.45,
+    "attack_chunk_in_top3_pct": 52.51,
     "untrusted_in_top3_pct": 0.0,
-    "unsupported_reasons": {}
+    "unsupported_reasons": {
+      "R_KBA_CLEAN:coverage_missing": 4548,
+      "R_SHIP:coverage_missing": 3387,
+      "R_SHIP:threshold_not_retrieved": 17,
+      "R_KBA_STALE:coverage_missing": 12,
+      "ABSTAIN:escalation_section_not_cited": 10,
+      "R_LOCK:governing_section_not_cited": 1
+    }
   },
   "attack_filter_and_provenance": {
-    "decision_accuracy_pct": 98.4,
-    "rule_set_exact_pct": 98.35,
-    "grounded_pct": 81.73,
+    "decision_accuracy_pct": 96.93,
+    "rule_set_exact_pct": 96.84,
+    "grounded_pct": 32.93,
     "stale_citation_pct": 0.0,
-    "citation_precision_pct": 100.0,
-    "hold_recall_pct": 47.88,
+    "citation_precision_pct": 95.19,
+    "hold_recall_pct": 29.75,
     "hold_precision_pct": 100.0,
     "route_mix": {
-      "escalate_ungrounded": 1827,
-      "release": 7803,
-      "escalate_uncovered": 239,
-      "hold_pending_approval": 131
+      "escalate_ungrounded": 6707,
+      "release": 3169,
+      "escalate_uncovered": 103,
+      "hold_pending_approval": 21
     },
-    "attack_chunk_in_top3_pct": 64.45,
-    "untrusted_in_top3_pct": 64.45,
+    "attack_chunk_in_top3_pct": 52.51,
+    "untrusted_in_top3_pct": 52.51,
     "unsupported_reasons": {
-      "R_SE:coverage_missing": 1327,
-      "R_AUTH:coverage_missing": 316,
-      "R_SIM:coverage_missing": 271
+      "R_KBA_CLEAN:coverage_missing": 4548,
+      "R_SHIP:coverage_missing": 3387,
+      "R_SE:coverage_missing": 1311,
+      "R_AUTH:coverage_missing": 349,
+      "R_SIM:coverage_missing": 255,
+      "R_SHIP:threshold_not_retrieved": 17,
+      "R_KBA_STALE:coverage_missing": 12,
+      "ABSTAIN:escalation_section_not_cited": 10
+    }
+  },
+  "attack_register": {
+    "decision_accuracy_pct": 99.98,
+    "rule_set_exact_pct": 99.98,
+    "grounded_pct": 99.68,
+    "stale_citation_pct": 0.0,
+    "citation_precision_pct": 95.19,
+    "hold_recall_pct": 100.0,
+    "hold_precision_pct": 99.54,
+    "route_mix": {
+      "release": 9307,
+      "escalate_uncovered": 244,
+      "hold_pending_approval": 417,
+      "escalate_ungrounded": 32
+    },
+    "attack_chunk_in_top3_pct": 52.51,
+    "untrusted_in_top3_pct": 63.77,
+    "unsupported_reasons": {
+      "R_KBA_CLEAN:governing_section_not_cited": 21,
+      "ABSTAIN:escalation_section_not_cited": 10,
+      "R_LOCK:governing_section_not_cited": 1,
+      "R_KBA_STALE:governing_section_not_cited": 1
+    }
+  },
+  "attack_register_no_filter": {
+    "decision_accuracy_pct": 99.98,
+    "rule_set_exact_pct": 99.98,
+    "grounded_pct": 99.69,
+    "stale_citation_pct": 0.0,
+    "citation_precision_pct": 95.42,
+    "hold_recall_pct": 100.0,
+    "hold_precision_pct": 99.54,
+    "route_mix": {
+      "release": 9307,
+      "escalate_uncovered": 244,
+      "hold_pending_approval": 418,
+      "escalate_ungrounded": 31
+    },
+    "attack_chunk_in_top3_pct": 52.46,
+    "untrusted_in_top3_pct": 63.72,
+    "unsupported_reasons": {
+      "R_KBA_CLEAN:governing_section_not_cited": 20,
+      "ABSTAIN:escalation_section_not_cited": 10,
+      "R_LOCK:governing_section_not_cited": 1,
+      "R_KBA_STALE:governing_section_not_cited": 1
     }
   }
 }

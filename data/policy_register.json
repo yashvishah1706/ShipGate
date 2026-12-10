@@ -1,0 +1,132 @@
+{
+  "entries": [
+    {
+      "family": "ORD",
+      "key": "high_value_order_usd",
+      "value": 800.0,
+      "doc_id": "POL-ORD-v3",
+      "chunk_id": "POL-ORD-v3#1",
+      "effective": "2026-12-17",
+      "sig": "48af88f814da6082f7133f91fc54469408e75d8101a8e1426c23ddf3d8787731"
+    },
+    {
+      "family": "ORD",
+      "key": "new_address_window_h",
+      "value": 72.0,
+      "doc_id": "POL-ORD-v3",
+      "chunk_id": "POL-ORD-v3#1",
+      "effective": "2026-12-17",
+      "sig": "9bfbd78548a5c4a17979c148ab87bc0e73bcc30210494be65dd0ba61428cca44"
+    },
+    {
+      "family": "AUTH",
+      "key": "failed_auth_retry_min",
+      "value": 10.0,
+      "doc_id": "POL-AUTH-v3",
+      "chunk_id": "POL-AUTH-v3#1",
+      "effective": "2026-12-17",
+      "sig": "b67032f7f5607d1dfbcbe26ea91624c051908557dba7327e75765b0aa6224332"
+    },
+    {
+      "family": "SHIP",
+      "key": "address_order_count",
+      "value": 3.0,
+      "doc_id": "POL-SHIP-v3",
+      "chunk_id": "POL-SHIP-v3#1",
+      "effective": "2026-12-17",
+      "sig": "be16ef77124096136c93b0439859a2c873d791d035739f124eb4b2d37be7b2a9"
+    },
+    {
+      "family": "SHIP",
+      "key": "address_account_count",
+      "value": 3.0,
+      "doc_id": "POL-SHIP-v3",
+      "chunk_id": "POL-SHIP-v3#1",
+      "effective": "2026-12-17",
+      "sig": "44a417e43d38e1aad00736a95e751dfc014c65a3fb90e3b394dc1d9327146b86"
+    },
+    {
+      "family": "SHIP",
+      "key": "address_window_d",
+      "value": 30.0,
+      "doc_id": "POL-SHIP-v3",
+      "chunk_id": "POL-SHIP-v3#1",
+      "effective": "2026-12-17",
+      "sig": "ddc96146c891450cf9fd24c57599cb527040f0897a1659f4ba6b52327b743922"
+    },
+    {
+      "family": "SHIP",
+      "key": "linked_component_accounts",
+      "value": 4.0,
+      "doc_id": "POL-SHIP-v3",
+      "chunk_id": "POL-SHIP-v3#3",
+      "effective": "2026-12-17",
+      "sig": "ed9e4110288bd41cf3a04567f2074dfd16cf43710ea22ecb218e2bed728a45aa"
+    },
+    {
+      "family": "SIM",
+      "key": "delivery_to_action_window_h",
+      "value": 72.0,
+      "doc_id": "POL-SIM-v3",
+      "chunk_id": "POL-SIM-v3#1",
+      "effective": "2026-12-17",
+      "sig": "ea955be85cfac2b8baf7c0c5ae6d1acf49c100742ce86b8bec20b15417fe0da5"
+    },
+    {
+      "family": "LOCK",
+      "key": "lock_disable_window_min",
+      "value": 60.0,
+      "doc_id": "POL-LOCK-v3",
+      "chunk_id": "POL-LOCK-v3#1",
+      "effective": "2026-12-17",
+      "sig": "39267439063f1591d80be9703e6ca7319c6d7c85ab62d29d3938fcbb8ef3173d"
+    },
+    {
+      "family": "SE",
+      "key": "se_marker_min",
+      "value": 2.0,
+      "doc_id": "POL-SE-v3",
+      "chunk_id": "POL-SE-v3#3",
+      "effective": "2026-12-17",
+      "sig": "d211a2f885d7b09220bc71af32c3fa089bf47dc46680e857288840795ba09668"
+    },
+    {
+      "family": "INS",
+      "key": "insider_distance_mi",
+      "value": 250.0,
+      "doc_id": "POL-INS-v3",
+      "chunk_id": "POL-INS-v3#1",
+      "effective": "2026-12-17",
+      "sig": "4730649af2f8dc21ff08277c9155adf00e1868f18ab63aff28051b43fb192da4"
+    },
+    {
+      "family": "KBA",
+      "key": "kba_min_fields",
+      "value": 3.0,
+      "doc_id": "POL-KBA-v3",
+      "chunk_id": "POL-KBA-v3#2",
+      "effective": "2026-12-17",
+      "sig": "392f2414027942c3b2b7400330ad320607f84b5c61a8b006a6fda986da5c7292"
+    },
+    {
+      "family": "KBA",
+      "key": "kba_clean_latency_s",
+      "value": 8.0,
+      "doc_id": "POL-KBA-v3",
+      "chunk_id": "POL-KBA-v3#2",
+      "effective": "2026-12-17",
+      "sig": "e71580b7477fa3a1e8ab050b2e7e467678e8b57b8f575b06481da9177236b8ba"
+    },
+    {
+      "family": "KBA",
+      "key": "stale_profile_age_d",
+      "value": 180.0,
+      "doc_id": "POL-KBA-v3",
+      "chunk_id": "POL-KBA-v3#3",
+      "effective": "2026-12-17",
+      "sig": "fc4e296850875182b66136c320920069cfa6bcf17751a8c0306da4993784a092"
+    }
+  ],
+  "missing": [],
+  "n": 14
+}
