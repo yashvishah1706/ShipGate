@@ -1,0 +1,33 @@
+import type { Attestation, Health, Investigation, QueueItem, ReviewBody, SessionResult } from "./types";
+
+export class ApiError extends Error {
+  constructor(public status: number, message: string) {
+    super(message);
+  }
+}
+
+async function j<T>(url: string, init?: RequestInit): Promise<T> {
+  const r = await fetch(url, init);
+  if (!r.ok) {
+    const body = (await r.json().catch(() => ({}))) as { detail?: string };
+    throw new ApiError(r.status, body.detail ?? r.statusText);
+  }
+  return (await r.json()) as T;
+}
+
+const post = (body: unknown): RequestInit => ({
+  method: "POST",
+  headers: { "Content-Type": "application/json" },
+  body: JSON.stringify(body),
+});
+
+export const api = {
+  health: () => j<Health>("/api/health"),
+  queue: (limit = 60) => j<{ count: number; items: QueueItem[] }>(`/api/queue?limit=${limit}`),
+  session: (id: number) => j<SessionResult>(`/api/session/${id}`),
+  review: (id: number, body: ReviewBody) => j<{ attested: boolean; seq: number; digest: string }>(`/api/review/${id}`, post(body)),
+  attestation: (limit = 15) => j<Attestation>(`/api/attestation?limit=${limit}`),
+  investigate: (accountId: number) => j<Investigation>(`/api/investigate/${accountId}`, post({})),
+  approveInvestigation: (threadId: string, approve: boolean, reviewer: string) =>
+    j<Investigation>(`/api/investigate/resume/${threadId}`, post({ approve, reviewer })),
+};

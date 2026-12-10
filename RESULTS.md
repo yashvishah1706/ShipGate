@@ -1,4 +1,4 @@
-# ShipGate — measured results (v2)
+# ShipGate — measured results (v3)
 
 Every figure below is read out of `results/*.json` by `experiments/make_results_md.py`. All data is synthetic; fraud chains and the tactic shift are planted by the generator.
 
@@ -10,7 +10,7 @@ v1 had seven shortcomings. Each one is addressed below with a measured figure, a
 |---|---|---|---|
 | Pattern filter did nothing against threshold poisoning | thresholds moved to a signed register | 48.53% hold recall under attack | 100.0% |
 | Provenance made failure visible but did not restore detection | the register restores it | 47.88% | 100.0% |
-| Hold queue was unordered and mostly false alarms | queue ranked by a model trained on matured outcomes | 13.95% queue precision, no ordering | 70.86% of the fraud sits in the top 10% of the queue (precision figures are an upper bound — see the caveat) |
+| Hold queue was unordered and mostly false alarms | queue ranked by a model trained on matured outcomes | 13.95% queue precision, no ordering | 70.99% of the fraud sits in the top 10% of the queue (precision figures are an upper bound — see the caveat) |
 | Drift halved detection and nothing alerted | CUSUM on matured outcomes | no monitor | alerts day 90, 20 days after the shift |
 | Reshipping recall was poor | account linkage components over shared instruments and devices | 33.8% | 100.0% |
 | Overall fraud recall | new rules plus linkage | 72.46% | 93.26% |
@@ -52,7 +52,7 @@ Cross-checked against `experiments/reference_grader.py`, which imports neither t
 | Accounts / reps / stores / addresses | 500,000 / 2,500 / 400 / 700,000 |
 | Policy corpus | 9,028 documents, 86,230 chunks |
 | Planted fraud | 9,000 sessions (0.6%) |
-| Policy decision mix | ALLOW 1,393,651, HOLD 68,899, ABSTAIN 37,450 |
+| Policy decision mix | ALLOW 1,393,655, HOLD 68,895, ABSTAIN 37,450 |
 | Deployed demo slice | 11,551 chunks, 2,500 sessions |
 
 ## Agent fidelity to policy — tier 1, every case
@@ -69,7 +69,7 @@ Does the agent reach the decision the current policy requires, having had to ret
 | Stale citation in top 3 | 0.0% |
 | Marker count recovered exactly from transcript | 99.67% over 6,646 contacts (under-count 0.0%, over-count 0.33%) |
 | Retrieval queries issued | 146,617 (2.94 per case) |
-| Time per case | 7.341 ms |
+| Time per case | 6.541 ms |
 
 | Decision | Support | Precision | Recall |
 |---|---|---|---|
@@ -104,7 +104,7 @@ A different question from fidelity, and the one that matters operationally.
 | Hold rate across all sessions | 4.59% |
 | Recall on planted fraud | 93.26% |
 | Precision of the hold queue | 12.18% |
-| Holds raised | 68,899 (8,393 fraud, 60,506 not) |
+| Holds raised | 68,895 (8,393 fraud, 60,502 not) |
 
 So a correctly applied policy holds 4.59% of privileged actions and about 12.18% of that queue is actually fraud. That review load is the real cost of the control, and it is the argument for ranking the queue rather than only producing it.
 
@@ -130,7 +130,7 @@ Per rule, which is where the review load actually comes from:
 |---|---|---|---|
 | `R_AUTH` | 21,849 | 170 | 0.78% |
 | `R_KBA_CLEAN` | 15,941 | 2,068 | 12.97% |
-| `R_SHIP` | 9,914 | 1,833 | 18.49% |
+| `R_SHIP` | 9,911 | 1,834 | 18.5% |
 | `R_ORD` | 8,092 | 1,284 | 15.87% |
 | `R_INS` | 6,912 | 1,620 | 23.44% |
 | `R_SE` | 3,239 | 1,626 | 50.2% |
@@ -142,20 +142,20 @@ The failed-authentication rule is a regulatory obligation and it is also the lea
 
 | Ranking the queue | Value |
 |---|---|
-| Trained on holds before day 70 / scored after | 40,486 / 28,413 |
+| Trained on holds before day 70 / scored after | 40,485 / 28,410 |
 | Fraud rate in the queue being ranked | 11.08% |
-| ROC AUC / average precision | 0.9175 / 0.8172 |
-| Precision in the top 50 (unordered: 10.83%) | 100.0% |
-| Precision in the top 100 (unordered: 10.55%) | 100.0% |
-| Precision in the top 250 (unordered: 11.03%) | 100.0% |
-| Precision in the top 500 (unordered: 11.0%) | 100.0% |
-| Precision in the top 1000 (unordered: 10.98%) | 100.0% |
-| Fraud found by reviewing the top 10% of the queue | 70.86% |
-| Fraud found by reviewing the top 20% of the queue | 84.33% |
-| Fraud found by reviewing the top 30% of the queue | 86.84% |
-| Fraud found by reviewing the top 50% of the queue | 92.98% |
+| ROC AUC / average precision | 0.9109 / 0.8149 |
+| Precision in the top 50 (unordered: 10.93%) | 100.0% |
+| Precision in the top 100 (unordered: 11.39%) | 100.0% |
+| Precision in the top 250 (unordered: 10.75%) | 100.0% |
+| Precision in the top 500 (unordered: 11.02%) | 100.0% |
+| Precision in the top 1000 (unordered: 10.97%) | 100.0% |
+| Fraud found by reviewing the top 10% of the queue | 70.99% |
+| Fraud found by reviewing the top 20% of the queue | 84.21% |
+| Fraud found by reviewing the top 30% of the queue | 87.51% |
+| Fraud found by reviewing the top 50% of the queue | 90.37% |
 
-No single feature carries the result: the strongest accounts for 27.0% of the signal by permutation importance, and no numeric column separates fraud with a single threshold (none found). That check exists because an earlier version of this data did have such a column, and the ranker scored perfectly by learning it.
+No single feature carries the result: the strongest accounts for 26.2% of the signal by permutation importance, and no numeric column separates fraud with a single threshold (none found). That check exists because an earlier version of this data did have such a column, and the ranker scored perfectly by learning it.
 
 **Read this alongside the numbers.** These sessions were generated from rules, so a tree ensemble can rediscover the generating process and the precision figures are an upper bound, not a forecast. What the result supports is the architectural claim -- the hold queue is highly rankable, so ordering it is the right move -- and the shape of the recall-versus-review-effort curve. It does not support a claim about precision on real traffic.
 
@@ -245,5 +245,145 @@ That is the whole case for monitoring against matured outcomes rather than again
 
 ## Planted-bug check
 
-52 of 52 planted bugs caught (100.0%). Each is a single realistic edit: an inclusive comparison made exclusive, a conjunction made a disjunction, a guard removed, a sentinel inverted.
+58 of 58 planted bugs caught (100.0%). Each is a single realistic edit: an inclusive comparison made exclusive, a conjunction made a disjunction, a guard removed, a sentinel inverted.
+
+The full run caught 56 of 58. The survivors were real test gaps, closed with new tests and re-checked: caller-supplied online features trusted; ground-truth columns returned to the agent.
+
+---
+
+# v3: the production path
+
+v2 decided correctly in a batch loop. v3 puts the same agent behind the parts a carrier would actually run it on, and measures each one: a Spring Boot gateway that holds the action, Kafka between the gateway and the decision service, Redis for online features and idempotency, Prometheus watching both, a React console, a LangChain retrieval layer with pgvector, a tool-calling investigator, and Terraform for the deploy.
+
+## Online features: Redis vs the batch warehouse
+
+Every device order (503,239) replayed through Redis in event-time order at 51,146 orders/s; each served value compared with the warehouse value for the same session.
+
+| | before fix | after fix |
+|---|---:|---:|
+| addr_orders_30d match | 99.6846% | 100.0% |
+| addr_accounts_30d match | 99.6848% | 100.0% |
+| sessions that disagree | 1587 | 0 |
+| policy decisions that flip | 20 | 0 |
+
+The check found training/serving skew in v2's own batch features: same-day orders were ordered by session id, not by time. 1586 of 1587 disagreements were exactly that, and 20 of them changed a decision. The batch definition was moved to event time and the warehouse regenerated; every v2 number in this file was re-run on the corrected data. Replaying 20,000 orders a second time returned identical values (idempotent); the materialised linkage feature matched 5000/5000.
+
+## Kafka decision service
+
+25,086 actions (two full days) through Kafka; address features computed in Redis from the stream, not read from the warehouse.
+
+| | one consumer | two consumers |
+|---|---:|---:|
+| actions / s | 153.8 | 242.6 |
+| agent ms p50 | 5.69 | 6.67 |
+| agent ms p99 | 8.11 | 11.14 |
+| decision = policy label (%) | 99.968 | 99.968 |
+| orders with wrong online features | 0 | 0 |
+| duplicate decisions | 0 | 0 |
+| dead-lettered | 0 | 0 |
+
+The first run keyed messages by session id, which spread orders to one address over partitions; 4 of 8,384 orders got a feature computed before an earlier order to the same address had been counted. Keying orders by destination address fixed it (0 above). Two cores give 1.58x, not 2x: the load generator shares the machine.
+
+**Crash test.** A consumer is SIGKILLed right after producing its 2,500th decision and before committing the offset, the worst moment for at-least-once delivery.
+
+| | with Redis idempotency | idempotency switched off |
+|---|---:|---:|
+| actions redelivered after the crash | 100 | 100 |
+| answered from the stored decision | 100 | 0 |
+| actions with two different decisions | 0 | 0 |
+| orders counted twice in the address windows | 0 | 33 |
+| decisions made on wrong features | 0 | 0 |
+| actions never decided | 0 | 0 |
+| seconds from kill to next decision | 9.6 | 9.4 |
+
+Without idempotency the redelivered orders were counted again (33 orders now sit twice in the 30-day windows). In this sample no later order happened to go to one of those addresses, so no decision was made on an inflated count yet; the state is wrong all the same, and the next order to those addresses would see it.
+
+## End to end: HTTP → Spring Boot → Kafka → decider → Kafka → HTTP
+
+3,000 actions posted to the gateway at concurrency 16, with Prometheus scraping the gateway and the decider.
+
+| | |
+|---|---:|
+| requests / s | 105.1 |
+| latency p50 / p95 / p99 (ms) | 145.6 / 192.2 / 224.9 |
+| enforcement = policy label | 99.967% |
+| failed closed under load | 0 |
+| retries with the same key answered from store | 300/300 (p50 16.6 ms) |
+| decider stopped: requests held, not allowed | 76/76 |
+| ShipGateGatewayFailingClosed alert | inactive at 2.0s, pending at 34.3s, firing at 153.3s |
+
+Latency is queueing, not compute: the agent takes about 6 ms, one decider serves about 150 actions/s, and 16 requests in flight at ~105/s is ~150 ms by Little's law. A second decider is the fix, as the two-consumer row above shows.
+
+The first end-to-end run had a 653.5 ms p50: the decider waited up to 500 ms to fill a batch of 100 that never fills at 16 in flight. Runs 2-4 failed 94-129 early requests closed. Cause, found on the fourth: each run started the decider under a fresh consumer group reading from the earliest offset, so it first re-decided every earlier run's backlog while new requests waited past the 2 s timeout. Fixed by recreating the topics per run. Two readiness gates added while diagnosing (gateway health waits for its listener's partitions; decider exports assigned partitions) are kept because they are correct, but they were not the cause.
+
+## Account investigator (tool-calling LangGraph agent)
+
+**Model: recorded-planner, not a live LLM.** No API key was available in the build environment. The planner drives the same tools in a fixed order, so these figures test the tools, the human-approval interrupt, the label firewall and the grounding check. They say nothing about how well an LLM investigates. The 100% rows are close to tautological: 'warranted' is defined over the recent actions the planner evaluates, with the same decision function.
+
+| | |
+|---|---:|
+| accounts investigated | 240 |
+| hold proposed when warranted (%) | 100.0 |
+| proposed holds that were warranted (%) | 100.0 |
+| proposed action is a HOLD under the label (%) | 100.0 |
+| summaries with every claim in a tool result (%) | 100.0 |
+| tool results containing a label | 0 |
+| tool calls per account | 8.52 |
+| seconds per account p50 | 2.041 |
+
+## Policy retrieval: BM25 vs dense vs hybrid (LangChain, FAISS)
+
+60 analyst questions, half paraphrased away from the corpus vocabulary; gold is the governing family.
+
+| retriever | hit@1 | hit@3 | MRR | lexical hit@1 | paraphrase hit@1 |
+|---|---:|---:|---:|---:|---:|
+| bm25 | 50.0% | 73.3% | 0.624 | 85.2% | 21.2% |
+| dense | 10.0% | 11.7% | 0.12 | 11.1% | 9.1% |
+| hybrid | 21.7% | 26.7% | 0.251 | 29.6% | 15.2% |
+| dense_stratified | 46.7% | 71.7% | 0.589 | 81.5% | 18.2% |
+| hybrid_stratified | 50.0% | 71.7% | 0.601 | 81.5% | 24.2% |
+
+Without a pretrained encoder (huggingface.co was not reachable from the build environment) the dense arm is LSA, and hybrid only ties BM25. Paraphrased questions are weak everywhere. BM25 stays the default; the register, not retrieval, supplies the numbers the policy acts on.
+
+## pgvector HNSW vs exact search
+
+86,230 vectors, 200 queries, k=10. Recall counts a result correct if its exact score is at least the 10th-best exact score, because tied scores are common (572 vectors have an exact twin) and ID overlap would punish an equally good result.
+
+| ef_search | recall@10 | p50 ms |
+|---:|---:|---:|
+| 40 | 73.5% | 1.51 |
+| 100 | 74.35% | 2.75 |
+| 200 | 74.45% | 4.68 |
+
+| index build | build s | recall@10, ef 40 | recall@10, ef 200 |
+|---|---:|---:|---:|
+| m16_efc64 | 13.8 | 68.25% | 69.35% |
+| m32_efc200 | 56.9 | 74.0% | 74.45% |
+
+The sweep ran on an earlier m16/efc64 build; rebuilding with the same parameters gave about 5 points less recall at the same ef. HNSW construction is randomised, so single-build recall figures carry that much noise. The m32/efc200 index is the one left in place.
+
+
+Exact FAISS search over the same vectors: 3.17 ms/query. Recall plateaus near 74% whatever the search or build effort: the 128-dimension LSA vectors of templated runbook text crowd together, which is a property of these vectors, not something a bigger ef fixes. At this corpus size exact search is fast enough and is what the retriever uses.
+
+**Filtered search can silently return nothing.** Filter: governing sections, current revision (36 of 86,230 rows).
+
+| strategy | recall@10 | queries short of k | p50 ms |
+|---|---:|---:|---:|
+| global HNSW, filter after | 0.0% | 100.0% | 1.34 |
+| global HNSW, iterative scan | 0.0% | 100.0% | 104.01 |
+| expression index (planner picks exact scan) | 100.0% | 0.0% | 44.2 |
+| partial HNSW index over the filtered rows | 100.0% | 0.0% | 0.22 |
+
+## Ask the repository: code and docs retrieval
+
+72 questions over this repository (60 files, 377 chunks split by LangChain's language-aware splitters): 30 using the code's identifiers, 30 phrased with none, 12 the repository cannot answer. Gold is a file; answers cite path:start-end.
+
+| retriever | file hit@1 | hit@3 | identifier hit@1 | paraphrase hit@1 | paraphrase hit@3 | out-of-scope abstained (test) | in-scope wrongly abstained (test) |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| tfidf_v0 | 43.3% | 58.3% | 66.7% | 20.0% | 26.7% | 0/6 | 1/30 |
+| bm25_code | 51.7% | 71.7% | 76.7% | 26.7% | 53.3% | 4/6 | 1/30 |
+| dense_lsa | 36.7% | 56.7% | 56.7% | 16.7% | 33.3% | 4/6 | 1/30 |
+| hybrid_bm25_lsa | 45.0% | 63.3% | 73.3% | 16.7% | 36.7% | 4/6 | 1/30 |
+
+The abstention threshold is chosen on odd-numbered questions and scored on even ones. bm25_code was built after reading tfidf_v0's failures on this same question set (generic changes: split identifiers, drop filler words, index what each chunk defines), so its lead is partly fitted. A paraphrased question finds the right file first about a quarter of the time: that is the gap a pretrained code embedding or an LLM query rewrite would have to close, and neither was available here.
 

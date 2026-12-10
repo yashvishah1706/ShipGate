@@ -1,7 +1,28 @@
 {
-  "total": 52,
-  "caught": 52,
+  "total": 58,
+  "caught": 58,
   "survived": 0,
   "score_pct": 100.0,
-  "survivors": []
+  "survivors": [],
+  "history": [
+    {
+      "full_run_caught": 56,
+      "full_run_survivors": [
+        {
+          "file": "shipgate/online/service.py",
+          "desc": "caller-supplied online features trusted",
+          "reason": "tests_passed"
+        },
+        {
+          "file": "shipgate/investigator.py",
+          "desc": "ground-truth columns returned to the agent",
+          "reason": "tests_passed"
+        }
+      ],
+      "closed_by_new_tests": [
+        "caller-supplied online features trusted",
+        "ground-truth columns returned to the agent"
+      ]
+    }
+  ]
 }

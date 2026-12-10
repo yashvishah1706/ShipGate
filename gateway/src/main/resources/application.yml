@@ -1,0 +1,32 @@
+server:
+  port: ${PORT:8081}
+spring:
+  application:
+    name: shipgate-gateway
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP:localhost:9092}
+    producer:
+      acks: all
+      properties:
+        enable.idempotence: true
+    consumer:
+      group-id: ${GATEWAY_GROUP:shipgate-gateway}
+      auto-offset-reset: latest
+  data:
+    redis:
+      url: ${SHIPGATE_REDIS_URL:redis://localhost:6380/0}
+shipgate:
+  topics:
+    actions: privileged-actions
+    decisions: decisions
+  decision-timeout-ms: ${DECISION_TIMEOUT_MS:2000}
+  idempotency-ttl-hours: 168
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,prometheus,info
+  metrics:
+    distribution:
+      percentiles-histogram:
+        shipgate.gateway.decision.latency: true

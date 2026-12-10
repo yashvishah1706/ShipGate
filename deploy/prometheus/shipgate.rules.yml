@@ -1,0 +1,63 @@
+groups:
+  - name: shipgate-recording
+    rules:
+      - record: shipgate:decisions:rate5m
+        expr: sum by (decision) (rate(shipgate_decisions_total[5m]))
+      - record: shipgate:hold_ratio:rate5m
+        expr: |
+          sum(rate(shipgate_decisions_total{decision="HOLD"}[5m]))
+            / clamp_min(sum(rate(shipgate_decisions_total[5m])), 1e-9)
+      - record: shipgate:decision_latency_seconds:p99_5m
+        expr: histogram_quantile(0.99, sum by (le) (rate(shipgate_decision_latency_seconds_bucket[5m])))
+      - record: shipgate:gateway_latency_seconds:p99_5m
+        expr: histogram_quantile(0.99, sum by (le) (rate(shipgate_gateway_decision_latency_seconds_bucket[5m])))
+
+  - name: shipgate-alerts
+    rules:
+      # A decision whose citations the register does not vouch for should never
+      # reach a channel. One is a page, not a trend.
+      - alert: ShipGateUngroundedDecision
+        expr: increase(shipgate_ungrounded_decisions_total[5m]) > 0
+        labels: {severity: page}
+        annotations:
+          summary: "A decision failed the grounding check"
+
+      # Fail-closed is safe for fraud and bad for customers: every one is a
+      # legitimate order or SIM change kept waiting.
+      - alert: ShipGateGatewayFailingClosed
+        expr: sum(rate(shipgate_gateway_fail_closed_total[5m])) > 0.05
+        for: 2m
+        labels: {severity: page}
+        annotations:
+          summary: "Gateway is holding actions because no decision arrives in time"
+
+      - alert: ShipGateConsumerLag
+        expr: sum(shipgate_consumer_lag_messages) > 1000
+        for: 5m
+        labels: {severity: ticket}
+        annotations:
+          summary: "Decision service is falling behind privileged-actions"
+
+      - alert: ShipGateDeadLetters
+        expr: sum(increase(shipgate_dlq_total[10m])) > 10
+        labels: {severity: ticket}
+        annotations:
+          summary: "Actions are going to the dead-letter topic"
+
+      - alert: ShipGateDecisionLatencyHigh
+        expr: shipgate:decision_latency_seconds:p99_5m > 0.25
+        for: 5m
+        labels: {severity: ticket}
+        annotations:
+          summary: "p99 agent decision time above 250 ms"
+
+      # The hold rate is a guard against a broken deploy (e.g. a threshold load
+      # gone wrong), not a fraud-drift detector: the evaluation showed the hold
+      # rate stays inside its band while recall on new fraud collapses. Drift is
+      # caught by the CUSUM monitor on matured outcomes (shipgate/monitor.py).
+      - alert: ShipGateHoldRateOutOfBand
+        expr: shipgate:hold_ratio:rate5m > 0.12 or shipgate:hold_ratio:rate5m < 0.01
+        for: 10m
+        labels: {severity: ticket}
+        annotations:
+          summary: "Hold rate outside its normal band: check the last deploy"

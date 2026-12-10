@@ -3,11 +3,11 @@
   "governing_chunks": 94,
   "distractor_chunks": 11457,
   "sessions": 2500,
-  "with_transcript": 433,
+  "with_transcript": 293,
   "label_mix": {
-    "HOLD": 1200,
-    "ALLOW": 900,
-    "ABSTAIN": 400
+    "ALLOW": 1300,
+    "HOLD": 600,
+    "ABSTAIN": 600
   },
-  "fraud": 600
+  "fraud": 400
 }

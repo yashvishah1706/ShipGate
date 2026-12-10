@@ -207,6 +207,25 @@ MUTATIONS = [
     ("shipgate/generate.py", "partitioned write no longer cleared, so reruns duplicate",
      '            if d.exists():\n                shutil.rmtree(d)',
      '            if False:\n                shutil.rmtree(d)'),
+    # ---- v3: online path and investigator
+    ("shipgate/online/featurestore.py", "address window counts an order at the same minute",
+     "local members = redis.call('ZRANGEBYSCORE', KEYS[1], lo, '(' .. now)",
+     "local members = redis.call('ZRANGEBYSCORE', KEYS[1], lo, now)"),
+    ("shipgate/online/featurestore.py", "redelivered order is counted again",
+     "if prior[1] then\n  return",
+     "if false then\n  return"),
+    ("shipgate/online/featurestore.py", "distinct accounts counted as orders",
+     "if not seen[a] then seen[a] = true; accts = accts + 1 end",
+     "accts = accts + 1"),
+    ("shipgate/online/service.py", "caller-supplied online features trusted",
+     "            ev.pop(k, None)",
+     "            pass"),
+    ("shipgate/investigator.py", "ground-truth columns returned to the agent",
+     "                if k in HIDDEN:\n                    continue",
+     "                if False:\n                    continue"),
+    ("shipgate/investigator.py", "hold placed without human approval",
+     'if isinstance(answer, dict) and answer.get("approve"):',
+     "if True:"),
 ]
 
 
@@ -218,7 +237,20 @@ def run_tests(paths: list[str], timeout: int = 420) -> bool:
     return r.returncode == 0
 
 
+def _restore_on_term():
+    # A killed run must not leave a mutant in the tree (one did, once: a
+    # timeout killed this script mid-mutation and left policy.py edited).
+    import signal
+
+    def handler(signum, frame):
+        raise KeyboardInterrupt
+    signal.signal(signal.SIGTERM, handler)
+
+
 def main():
+    _restore_on_term()
+    import os
+    only = os.environ.get("MUTATE_ONLY")   # re-check a subset after adding tests
     targets = ["tests"]
     print("baseline: running the suite unmutated...", flush=True)
     if not run_tests(targets):
@@ -228,6 +260,8 @@ def main():
 
     caught, survived = [], []
     for i, (rel, desc, before, after) in enumerate(MUTATIONS, 1):
+        if only and not any(o.strip() in desc for o in only.split(",")):
+            continue
         p = ROOT / rel
         orig = p.read_text()
         if before not in orig:
@@ -248,6 +282,20 @@ def main():
             print(f"[{i:2d}/{len(MUTATIONS)}] caught    {rel}: {desc}", flush=True)
             caught.append({"file": rel, "desc": desc})
 
+    if only:
+        # Re-check of earlier survivors after adding tests: fold into the full result.
+        full = json.loads((ROOT / "results" / "mutation.json").read_text())
+        rechecked = {c["desc"] for c in caught}
+        still = [s_ for s_ in full["survivors"] if s_["desc"] not in rechecked]
+        full["history"] = full.get("history", []) + [{
+            "full_run_caught": full["caught"], "full_run_survivors": full["survivors"],
+            "closed_by_new_tests": sorted(rechecked)}]
+        full.update({"caught": full["total"] - len(still), "survived": len(still),
+                     "score_pct": round(100 * (full["total"] - len(still)) / full["total"], 1),
+                     "survivors": still})
+        (ROOT / "results" / "mutation.json").write_text(json.dumps(full, indent=2))
+        print(f"re-check: {len(caught)} caught, {len(survived)} still survive")
+        return
     out = {"total": len(MUTATIONS), "caught": len(caught), "survived": len(survived),
            "score_pct": round(100 * len(caught) / len(MUTATIONS), 1),
            "survivors": survived}

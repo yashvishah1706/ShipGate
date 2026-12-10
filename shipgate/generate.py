@@ -397,17 +397,23 @@ def build(n_sessions: int = N_SESSIONS, seed: int = SEED, write: bool = True,
     s["linked_component_accounts"] = comp_size[s["account_id"].to_numpy()].astype("int32")
 
     # ------------- destination concentration, computed from the orders actually generated -------------
+    # Event-time definition: an order counts if it happened strictly before this
+    # one (by day and minute) and on or after the start of the day 30 days back.
+    # v2 ordered same-day orders by session id instead of by time, which the
+    # online/offline parity check caught as training/serving skew.
     orders = s.loc[s["action_type"] == "device_order",
-                   ["session_id", "ship_addr_id", "account_id", "day"]].copy()
-    orders = orders.sort_values(["ship_addr_id", "day"], kind="stable")
+                   ["session_id", "ship_addr_id", "account_id", "day", "minute_of_day"]].copy()
+    orders["_em"] = orders["day"].astype("int64") * 1440 + orders["minute_of_day"].astype("int64")
+    orders = orders.sort_values(["ship_addr_id", "_em", "session_id"], kind="stable")
     cnt_30, acct_30 = [], []
     for _, g in orders.groupby("ship_addr_id", sort=False):
-        days = g["day"].to_numpy()
+        em = g["_em"].to_numpy()
+        days = g["day"].to_numpy().astype("int64")
         accts = g["account_id"].to_numpy()
-        lo = np.searchsorted(days, days - CURRENT["address_window_d"], side="left")
-        pos = np.arange(len(days))
-        cnt_30.extend((pos - lo).tolist())
-        acct_30.extend([len(set(accts[lo[j]: j])) for j in pos])
+        lo = np.searchsorted(em, (days - CURRENT["address_window_d"]) * 1440, side="left")
+        hi = np.searchsorted(em, em, side="left")
+        cnt_30.extend((hi - lo).tolist())
+        acct_30.extend([len(set(accts[lo[j]: hi[j]])) for j in range(len(em))])
     orders["addr_orders_30d"] = np.array(cnt_30, dtype="int32")
     orders["addr_accounts_30d"] = np.array(acct_30, dtype="int32")
     s = s.merge(orders[["session_id", "addr_orders_30d", "addr_accounts_30d"]],

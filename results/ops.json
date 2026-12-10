@@ -46,9 +46,9 @@
     },
     {
       "rule": "R_SHIP",
-      "fires": 9914,
-      "fraud": 1833.0,
-      "precision_pct": 18.49
+      "fires": 9911,
+      "fraud": 1834.0,
+      "precision_pct": 18.5
     },
     {
       "rule": "R_ORD",
@@ -88,11 +88,11 @@
     }
   ],
   "ranker": {
-    "train_holds": 40486,
-    "test_holds": 28413,
+    "train_holds": 40485,
+    "test_holds": 28410,
     "queue_base_rate_pct": 11.08,
-    "roc_auc": 0.9175,
-    "average_precision": 0.8172,
+    "roc_auc": 0.9109,
+    "average_precision": 0.8149,
     "precision_at_k_pct": {
       "50": 100.0,
       "100": 100.0,
@@ -101,76 +101,76 @@
       "1000": 100.0
     },
     "lift_at_k": {
-      "50": 9.23,
-      "100": 9.48,
-      "250": 9.06,
-      "500": 9.09,
-      "1000": 9.1
+      "50": 9.15,
+      "100": 8.78,
+      "250": 9.3,
+      "500": 9.08,
+      "1000": 9.11
     },
     "unranked_precision_at_k_pct": {
-      "50": 10.83,
-      "100": 10.55,
-      "250": 11.03,
-      "500": 11.0,
-      "1000": 10.98
+      "50": 10.93,
+      "100": 11.39,
+      "250": 10.75,
+      "500": 11.02,
+      "1000": 10.97
     },
     "fraud_found_by_reviewing_top_pct": {
-      "10": 70.86,
-      "20": 84.33,
-      "30": 86.84,
-      "50": 92.98
+      "10": 70.99,
+      "20": 84.21,
+      "30": 87.51,
+      "50": 90.37
     },
     "top_features": [
       {
         "feature": "ship_addr_added_h_before",
-        "drop_in_avg_precision": 0.3318
+        "drop_in_avg_precision": 0.3229
       },
       {
         "feature": "order_value_usd",
-        "drop_in_avg_precision": 0.2862
+        "drop_in_avg_precision": 0.2799
       },
       {
         "feature": "linked_component_accounts",
-        "drop_in_avg_precision": 0.1215
-      },
-      {
-        "feature": "auth_failed_then_passed_min",
-        "drop_in_avg_precision": 0.0984
+        "drop_in_avg_precision": 0.1285
       },
       {
         "feature": "rep_distance_mi",
-        "drop_in_avg_precision": 0.0826
+        "drop_in_avg_precision": 0.089
+      },
+      {
+        "feature": "auth_failed_then_passed_min",
+        "drop_in_avg_precision": 0.0885
       },
       {
         "feature": "action_type=device_order",
-        "drop_in_avg_precision": 0.0622
-      },
-      {
-        "feature": "kba_latency_s",
-        "drop_in_avg_precision": 0.0496
+        "drop_in_avg_precision": 0.066
       },
       {
         "feature": "rep_prior_relationship",
-        "drop_in_avg_precision": 0.0477
+        "drop_in_avg_precision": 0.0597
       },
       {
-        "feature": "n_rules_fired",
-        "drop_in_avg_precision": 0.0339
+        "feature": "kba_latency_s",
+        "drop_in_avg_precision": 0.0515
       },
       {
         "feature": "lock_disabled_min_before",
-        "drop_in_avg_precision": 0.0306
+        "drop_in_avg_precision": 0.0361
+      },
+      {
+        "feature": "n_rules_fired",
+        "drop_in_avg_precision": 0.0272
       },
       {
         "feature": "action_type=line_add",
-        "drop_in_avg_precision": 0.0232
+        "drop_in_avg_precision": 0.0239
       },
       {
         "feature": "lock_disabled_by_owner",
-        "drop_in_avg_precision": 0.0199
+        "drop_in_avg_precision": 0.0166
       }
     ],
-    "top_feature_share_of_signal_pct": 27.0,
+    "top_feature_share_of_signal_pct": 26.2,
     "single_threshold_separable_pct": {},
     "caveat": "These sessions were generated from rules, so a tree ensemble can rediscover the generating process and the precision figures are an upper bound, not a forecast. What the result supports is the architectural claim -- the hold queue is highly rankable, so ordering it is the right move -- and the shape of the recall-versus-review-effort curve. It does not support a claim about precision on real traffic."
   },
@@ -192,7 +192,7 @@
     "final_recall_pct": 84.101,
     "surface_metric": {
       "name": "hold rate",
-      "baseline_pct": 4.626,
+      "baseline_pct": 4.627,
       "observed_range_pct": [
         4.495,
         4.679
@@ -228,7 +228,7 @@
           23
         ],
         "recall_pct": 100.0,
-        "hold_rate_pct": 4.622,
+        "hold_rate_pct": 4.623,
         "fraud_in_window": 1595
       },
       {
@@ -258,7 +258,7 @@
           26
         ],
         "recall_pct": 100.0,
-        "hold_rate_pct": 4.626,
+        "hold_rate_pct": 4.627,
         "fraud_in_window": 1655
       },
       {
@@ -268,7 +268,7 @@
           27
         ],
         "recall_pct": 100.0,
-        "hold_rate_pct": 4.614,
+        "hold_rate_pct": 4.615,
         "fraud_in_window": 1665
       },
       {
@@ -278,7 +278,7 @@
           28
         ],
         "recall_pct": 100.0,
-        "hold_rate_pct": 4.62,
+        "hold_rate_pct": 4.621,
         "fraud_in_window": 1671
       },
       {
@@ -288,7 +288,7 @@
           29
         ],
         "recall_pct": 100.0,
-        "hold_rate_pct": 4.616,
+        "hold_rate_pct": 4.617,
         "fraud_in_window": 1673
       },
       {
@@ -318,7 +318,7 @@
           32
         ],
         "recall_pct": 100.0,
-        "hold_rate_pct": 4.647,
+        "hold_rate_pct": 4.648,
         "fraud_in_window": 1692
       },
       {
@@ -338,7 +338,7 @@
           34
         ],
         "recall_pct": 100.0,
-        "hold_rate_pct": 4.616,
+        "hold_rate_pct": 4.617,
         "fraud_in_window": 1684
       },
       {
@@ -348,7 +348,7 @@
           35
         ],
         "recall_pct": 100.0,
-        "hold_rate_pct": 4.617,
+        "hold_rate_pct": 4.618,
         "fraud_in_window": 1696
       },
       {
@@ -398,7 +398,7 @@
           40
         ],
         "recall_pct": 100.0,
-        "hold_rate_pct": 4.628,
+        "hold_rate_pct": 4.629,
         "fraud_in_window": 1644
       },
       {
@@ -518,7 +518,7 @@
           52
         ],
         "recall_pct": 100.0,
-        "hold_rate_pct": 4.567,
+        "hold_rate_pct": 4.566,
         "fraud_in_window": 1529
       },
       {
@@ -538,7 +538,7 @@
           54
         ],
         "recall_pct": 100.0,
-        "hold_rate_pct": 4.605,
+        "hold_rate_pct": 4.604,
         "fraud_in_window": 1547
       },
       {
@@ -548,7 +548,7 @@
           55
         ],
         "recall_pct": 100.0,
-        "hold_rate_pct": 4.595,
+        "hold_rate_pct": 4.594,
         "fraud_in_window": 1552
       },
       {
@@ -568,7 +568,7 @@
           57
         ],
         "recall_pct": 100.0,
-        "hold_rate_pct": 4.623,
+        "hold_rate_pct": 4.622,
         "fraud_in_window": 1555
       },
       {
@@ -598,7 +598,7 @@
           60
         ],
         "recall_pct": 100.0,
-        "hold_rate_pct": 4.612,
+        "hold_rate_pct": 4.611,
         "fraud_in_window": 1536
       },
       {
@@ -608,7 +608,7 @@
           61
         ],
         "recall_pct": 100.0,
-        "hold_rate_pct": 4.602,
+        "hold_rate_pct": 4.601,
         "fraud_in_window": 1521
       },
       {
@@ -618,7 +618,7 @@
           62
         ],
         "recall_pct": 100.0,
-        "hold_rate_pct": 4.605,
+        "hold_rate_pct": 4.604,
         "fraud_in_window": 1519
       },
       {
@@ -638,7 +638,7 @@
           64
         ],
         "recall_pct": 100.0,
-        "hold_rate_pct": 4.62,
+        "hold_rate_pct": 4.619,
         "fraud_in_window": 1524
       },
       {
@@ -648,7 +648,7 @@
           65
         ],
         "recall_pct": 100.0,
-        "hold_rate_pct": 4.63,
+        "hold_rate_pct": 4.629,
         "fraud_in_window": 1546
       },
       {
@@ -658,7 +658,7 @@
           66
         ],
         "recall_pct": 100.0,
-        "hold_rate_pct": 4.614,
+        "hold_rate_pct": 4.613,
         "fraud_in_window": 1538
       },
       {
@@ -668,7 +668,7 @@
           67
         ],
         "recall_pct": 100.0,
-        "hold_rate_pct": 4.626,
+        "hold_rate_pct": 4.625,
         "fraud_in_window": 1528
       },
       {
@@ -678,7 +678,7 @@
           68
         ],
         "recall_pct": 100.0,
-        "hold_rate_pct": 4.667,
+        "hold_rate_pct": 4.666,
         "fraud_in_window": 1550
       },
       {
@@ -688,7 +688,7 @@
           69
         ],
         "recall_pct": 100.0,
-        "hold_rate_pct": 4.671,
+        "hold_rate_pct": 4.67,
         "fraud_in_window": 1562
       },
       {
@@ -698,7 +698,7 @@
           70
         ],
         "recall_pct": 100.0,
-        "hold_rate_pct": 4.671,
+        "hold_rate_pct": 4.67,
         "fraud_in_window": 1573
       },
       {
@@ -718,7 +718,7 @@
           72
         ],
         "recall_pct": 99.057,
-        "hold_rate_pct": 4.673,
+        "hold_rate_pct": 4.672,
         "fraud_in_window": 1591
       },
       {
@@ -738,7 +738,7 @@
           74
         ],
         "recall_pct": 97.843,
-        "hold_rate_pct": 4.672,
+        "hold_rate_pct": 4.671,
         "fraud_in_window": 1576
       },
       {
@@ -758,7 +758,7 @@
           76
         ],
         "recall_pct": 96.417,
-        "hold_rate_pct": 4.671,
+        "hold_rate_pct": 4.67,
         "fraud_in_window": 1563
       },
       {
@@ -888,7 +888,7 @@
           89
         ],
         "recall_pct": 86.198,
-        "hold_rate_pct": 4.518,
+        "hold_rate_pct": 4.517,
         "fraud_in_window": 1565
       },
       {
@@ -898,7 +898,7 @@
           90
         ],
         "recall_pct": 85.604,
-        "hold_rate_pct": 4.506,
+        "hold_rate_pct": 4.505,
         "fraud_in_window": 1556
       },
       {
@@ -908,7 +908,7 @@
           91
         ],
         "recall_pct": 84.805,
-        "hold_rate_pct": 4.5,
+        "hold_rate_pct": 4.499,
         "fraud_in_window": 1540
       },
       {
@@ -958,7 +958,7 @@
           96
         ],
         "recall_pct": 83.904,
-        "hold_rate_pct": 4.496,
+        "hold_rate_pct": 4.495,
         "fraud_in_window": 1547
       },
       {
@@ -978,7 +978,7 @@
           98
         ],
         "recall_pct": 84.097,
-        "hold_rate_pct": 4.511,
+        "hold_rate_pct": 4.51,
         "fraud_in_window": 1572
       },
       {
@@ -1008,7 +1008,7 @@
           101
         ],
         "recall_pct": 84.145,
-        "hold_rate_pct": 4.532,
+        "hold_rate_pct": 4.531,
         "fraud_in_window": 1602
       },
       {

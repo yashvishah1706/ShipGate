@@ -1,0 +1,6 @@
+# Copy to terraform.tfvars (git-ignored) and fill in. Never commit real values.
+render_owner_id     = "tea-xxxxxxxxxxxxxxxxxxxx"
+repo_url            = "https://github.com/<you>/shipgate"
+kafka_bootstrap     = "<host>:9092"
+# render_api_key, kafka_sasl_username, kafka_sasl_password, anthropic_api_key:
+# pass as TF_VAR_... environment variables rather than writing them here.

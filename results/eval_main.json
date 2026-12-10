@@ -48,9 +48,9 @@
     "unsupported_reasons": {
       "R_KBA_CLEAN:governing_section_not_cited": 5
     },
-    "retrieve_secs": 287.6,
-    "graph_secs": 79.0,
-    "ms_per_case_total": 7.341,
+    "retrieve_secs": 257.7,
+    "graph_secs": 68.8,
+    "ms_per_case_total": 6.541,
     "retrieval_queries": 146617,
     "queries_per_case": 2.94,
     "agent_vs_fraud": {

@@ -1,0 +1,13 @@
+global:
+  scrape_interval: 5s
+  evaluation_interval: 5s
+rule_files:
+  - shipgate.rules.yml
+scrape_configs:
+  - job_name: shipgate-decider
+    static_configs:
+      - targets: ["decider:9108"]
+  - job_name: shipgate-gateway
+    metrics_path: /actuator/prometheus
+    static_configs:
+      - targets: ["gateway:8081"]

@@ -34,7 +34,7 @@ def main():
 
     L = []
     w = L.append
-    w("# ShipGate — measured results (v2)\n")
+    w("# ShipGate — measured results (v3)\n")
     w("Every figure below is read out of `results/*.json` by "
       "`experiments/make_results_md.py`. All data is synthetic; fraud chains and "
       "the tactic shift are planted by the generator.\n")
@@ -382,14 +382,200 @@ def main():
         w(f"{mu['caught']} of {mu['total']} planted bugs caught ({mu['score_pct']}%). "
           "Each is a single realistic edit: an inclusive comparison made exclusive, a "
           "conjunction made a disjunction, a guard removed, a sentinel inverted.\n")
+        for h in mu.get("history", []):
+            w(f"The full run caught {h['full_run_caught']} of {mu['total']}. The survivors were real "
+              "test gaps, closed with new tests and re-checked: "
+              + "; ".join(h["closed_by_new_tests"]) + ".\n")
         if mu["survivors"]:
             w("Survivors, reported rather than hidden:\n")
             for s_ in mu["survivors"]:
                 w(f"- `{s_['file']}` — {s_['desc']} ({s_['reason']})")
             w("")
 
+    v3_sections(w)
     (ROOT / "RESULTS.md").write_text("\n".join(L) + "\n")
     print(f"wrote RESULTS.md ({len(L)} lines)")
+
+
+def v3_sections(w):
+    """The production path added in v3. Each block reads its own results file."""
+    fp, st, e2e, e1 = load("feature_parity.json"), load("stream.json"), load("e2e.json"), load("e2e_first_run.json")
+    inv, rp, rc, vp = load("investigator.json"), load("retrieval_policy.json"), load("retrieval_code.json"), load("vector_parity.json")
+    w("---\n\n# v3: the production path\n")
+    w("v2 decided correctly in a batch loop. v3 puts the same agent behind the parts a "
+      "carrier would actually run it on, and measures each one: a Spring Boot gateway "
+      "that holds the action, Kafka between the gateway and the decision service, Redis "
+      "for online features and idempotency, Prometheus watching both, a React console, "
+      "a LangChain retrieval layer with pgvector, a tool-calling investigator, and "
+      "Terraform for the deploy.\n")
+    if fp:
+        b = fp.get("before_event_time_fix", {})
+        w("## Online features: Redis vs the batch warehouse\n")
+        w(f"Every device order ({fp['orders_replayed']:,}) replayed through Redis in event-time "
+          f"order at {fp['stream_throughput_per_s']:,} orders/s; each served value compared with "
+          "the warehouse value for the same session.\n")
+        w("| | before fix | after fix |\n|---|---:|---:|")
+        w(f"| addr_orders_30d match | {b.get('addr_orders_30d_match_pct')}% | {fp['addr_orders_30d_match_pct']}% |")
+        w(f"| addr_accounts_30d match | {b.get('addr_accounts_30d_match_pct')}% | {fp['addr_accounts_30d_match_pct']}% |")
+        w(f"| sessions that disagree | {b.get('mismatched_sessions')} | {fp['mismatched_sessions']} |")
+        w(f"| policy decisions that flip | {b.get('decision_flips_batch_vs_online')} | {fp['decision_flips_batch_vs_online']} |\n")
+        w(f"The check found training/serving skew in v2's own batch features: same-day orders "
+          f"were ordered by session id, not by time. {b.get('mismatches_explained_by_same_day_ordering')} "
+          f"of {b.get('mismatched_sessions')} disagreements were exactly that, and "
+          f"{b.get('decision_flips_batch_vs_online')} of them changed a decision. The batch "
+          "definition was moved to event time and the warehouse regenerated; every v2 number "
+          "in this file was re-run on the corrected data. Replaying 20,000 orders a second time "
+          f"returned identical values ({'idempotent' if fp['replay_20k_idempotent'] else 'NOT idempotent'}); "
+          f"the materialised linkage feature matched {fp['linked_component_sample_match']}.\n")
+    if st:
+        a, b2 = st.get("one_consumer"), st.get("two_consumers")
+        c, d = st.get("crash_recovery"), st.get("crash_recovery_without_idempotency")
+        w("## Kafka decision service\n")
+        if a:
+            w(f"{a['actions']:,} actions (two full days) through Kafka; address features computed "
+              "in Redis from the stream, not read from the warehouse.\n")
+            w("| | one consumer | two consumers |\n|---|---:|---:|")
+            for k, lab in [("throughput_per_s", "actions / s"), ("agent_ms_p50", "agent ms p50"),
+                           ("agent_ms_p99", "agent ms p99"),
+                           ("decision_matches_policy_label_pct", "decision = policy label (%)"),
+                           ("feature_mismatches", "orders with wrong online features"),
+                           ("duplicates_on_wire", "duplicate decisions"), ("dlq", "dead-lettered")]:
+                w(f"| {lab} | {a.get(k)} | {b2.get(k) if b2 else ''} |")
+            w("")
+            fr = st.get("first_run_keyed_by_session")
+            if fr:
+                w(f"The first run keyed messages by session id, which spread orders to one address "
+                  f"over partitions; {fr['feature_mismatches']} of {fr['orders_checked']:,} orders got a "
+                  "feature computed before an earlier order to the same address had been counted. "
+                  "Keying orders by destination address fixed it (0 above). Two cores give "
+                  f"{round(b2['throughput_per_s'] / a['throughput_per_s'], 2) if b2 else ''}x, not 2x: "
+                  "the load generator shares the machine.\n")
+        if c:
+            w("**Crash test.** A consumer is SIGKILLed right after producing its 2,500th decision "
+              "and before committing the offset, the worst moment for at-least-once delivery.\n")
+            w("| | with Redis idempotency | idempotency switched off |\n|---|---:|---:|")
+            for k, lab in [("duplicates_on_wire", "actions redelivered after the crash"),
+                           ("replayed_after_restart", "answered from the stored decision"),
+                           ("actions_with_conflicting_decisions", "actions with two different decisions"),
+                           ("orders_counted_twice_in_store", "orders counted twice in the address windows"),
+                           ("decisions_made_on_wrong_features", "decisions made on wrong features"),
+                           ("missing_actions", "actions never decided"),
+                           ("takeover_s_kill_to_next_decision", "seconds from kill to next decision")]:
+                w(f"| {lab} | {c.get(k)} | {d.get(k) if d else ''} |")
+            w("")
+            if d:
+                w(f"Without idempotency the redelivered orders were counted again "
+                  f"({d['orders_counted_twice_in_store']} orders now sit twice in the 30-day windows). "
+                  f"In this sample no later order happened to go to one of those addresses, so no "
+                  "decision was made on an inflated count yet; the state is wrong all the same, "
+                  "and the next order to those addresses would see it.\n")
+    if e2e:
+        L_, r, dd = e2e["load"], e2e["retry_storm"], e2e["decider_down"]
+        w("## End to end: HTTP → Spring Boot → Kafka → decider → Kafka → HTTP\n")
+        w(f"{e2e['requests']:,} actions posted to the gateway at concurrency {e2e['concurrency']}, "
+          "with Prometheus scraping the gateway and the decider.\n")
+        w("| | |\n|---|---:|")
+        w(f"| requests / s | {L_['requests_per_s']} |")
+        w(f"| latency p50 / p95 / p99 (ms) | {L_['latency_ms_p50']} / {L_['latency_ms_p95']} / {L_['latency_ms_p99']} |")
+        w(f"| enforcement = policy label | {L_['enforcement_matches_policy_label_pct']}% |")
+        w(f"| failed closed under load | {L_['fail_closed']} |")
+        w(f"| retries with the same key answered from store | {r['answered_from_store']}/{r['retries']} (p50 {r['latency_ms_p50']} ms) |")
+        w(f"| decider stopped: requests held, not allowed | {dd['fail_closed']}/{dd['requests']} |")
+        trans = ", ".join(f"{s_} at {t}s" for t, s_ in dd["alert_state_transitions_s"])
+        w(f"| ShipGateGatewayFailingClosed alert | {trans} |\n")
+        w("Latency is queueing, not compute: the agent takes about 6 ms, one decider serves "
+          "about 150 actions/s, and 16 requests in flight at ~105/s is ~150 ms by Little's law. "
+          "A second decider is the fix, as the two-consumer row above shows.\n")
+        if e1:
+            f1 = e1.get("first_run_poll_timeout_0_5s", {}).get("load", {})
+            w(f"The first end-to-end run had a {f1.get('latency_ms_p50')} ms p50: the decider waited "
+              "up to 500 ms to fill a batch of 100 that never fills at 16 in flight. "
+              + e1.get("later_runs_note", "") + "\n")
+    if inv:
+        w("## Account investigator (tool-calling LangGraph agent)\n")
+        if not inv["live_llm"]:
+            w(f"**Model: {inv['model']}, not a live LLM.** No API key was available in the build "
+              "environment. The planner drives the same tools in a fixed order, so these figures "
+              "test the tools, the human-approval interrupt, the label firewall and the grounding "
+              "check. They say nothing about how well an LLM investigates. The 100% rows are close to "
+              "tautological: 'warranted' is defined over the recent actions the planner evaluates, "
+              "with the same decision function.\n")
+        w("| | |\n|---|---:|")
+        for k, lab in [("accounts", "accounts investigated"), ("hold_proposed_recall_pct", "hold proposed when warranted (%)"),
+                       ("hold_proposed_precision_pct", "proposed holds that were warranted (%)"),
+                       ("proposed_action_label_is_hold_pct", "proposed action is a HOLD under the label (%)"),
+                       ("summaries_fully_grounded_pct", "summaries with every claim in a tool result (%)"),
+                       ("tool_results_leaking_labels", "tool results containing a label"),
+                       ("tool_calls_mean", "tool calls per account"), ("seconds_per_account_p50", "seconds per account p50")]:
+            w(f"| {lab} | {inv[k]} |")
+        w("")
+    if rp:
+        w("## Policy retrieval: BM25 vs dense vs hybrid (LangChain, FAISS)\n")
+        w("60 analyst questions, half paraphrased away from the corpus vocabulary; gold is the governing family.\n")
+        w("| retriever | hit@1 | hit@3 | MRR | lexical hit@1 | paraphrase hit@1 |\n|---|---:|---:|---:|---:|---:|")
+        for name, r_ in rp.items():
+            if isinstance(r_, dict) and "all" in r_:
+                w(f"| {name} | {r_['all']['hit_at_1_pct']}% | {r_['all']['hit_at_3_pct']}% | {r_['all']['mrr']} | "
+                  f"{r_['lexical']['hit_at_1_pct']}% | {r_['paraphrase']['hit_at_1_pct']}% |")
+        w("\nWithout a pretrained encoder (huggingface.co was not reachable from the build "
+          "environment) the dense arm is LSA, and hybrid only ties BM25. Paraphrased questions "
+          "are weak everywhere. BM25 stays the default; the register, not retrieval, supplies "
+          "the numbers the policy acts on.\n")
+    if vp:
+        w("## pgvector HNSW vs exact search\n")
+        w(f"{vp['vectors']:,} vectors, {vp['queries']} queries, k={vp['k']}. Recall counts a "
+          "result correct if its exact score is at least the 10th-best exact score, because tied "
+          f"scores are common ({vp['vectors_with_an_exact_twin']:,} vectors have an exact twin) and "
+          "ID overlap would punish an equally good result.\n")
+        w("| ef_search | recall@10 | p50 ms |\n|---:|---:|---:|")
+        for ef, r_ in vp["ef_search_sweep"].items():
+            w(f"| {ef} | {r_['recall_at_10_pct']}% | {r_['p50_ms']} |")
+        bp = vp.get("build_params", {})
+        if bp:
+            w("\n| index build | build s | recall@10, ef 40 | recall@10, ef 200 |\n|---|---:|---:|---:|")
+            for k, r_ in bp.items():
+                w(f"| {k} | {r_['build_s']} | {r_['recall_ef40_pct']}% | {r_['recall_ef200_pct']}% |")
+        w("\nThe sweep ran on an earlier m16/efc64 build; rebuilding with the same parameters "
+          "gave about 5 points less recall at the same ef. HNSW construction is randomised, so "
+          "single-build recall figures carry that much noise. The m32/efc200 index is the one "
+          "left in place.\n")
+        w(f"\nExact FAISS search over the same vectors: {vp['faiss_flat_exact_ms_per_query']} ms/query. "
+          "Recall plateaus near 74% whatever the search or build effort: the 128-dimension LSA "
+          "vectors of templated runbook text crowd together, which is a property of these vectors, "
+          "not something a bigger ef fixes. At this corpus size exact search is fast enough and is "
+          "what the retriever uses.\n")
+        sf = vp["selective_filter"]
+        w(f"**Filtered search can silently return nothing.** Filter: {sf['filter']} "
+          f"({sf['rows_matching']} of {vp['vectors']:,} rows).\n")
+        w("| strategy | recall@10 | queries short of k | p50 ms |\n|---|---:|---:|---:|")
+        for k, lab in [("global_hnsw_post_filter", "global HNSW, filter after"),
+                       ("global_hnsw_iterative_scan", "global HNSW, iterative scan"),
+                       ("expression_index_exact_scan", "expression index (planner picks exact scan)"),
+                       ("partial_hnsw_index", "partial HNSW index over the filtered rows")]:
+            r_ = sf[k]
+            w(f"| {lab} | {r_['recall_at_10_pct']}% | {r_['queries_short_of_k_pct']}% | {r_['p50_ms']} |")
+        w("")
+    if rc:
+        w("## Ask the repository: code and docs retrieval\n")
+        w(f"{rc['questions']} questions over this repository ({rc['files']} files, {rc['chunks']} chunks "
+          "split by LangChain's language-aware splitters): 30 using the code's identifiers, 30 "
+          "phrased with none, 12 the repository cannot answer. Gold is a file; answers cite "
+          "path:start-end.\n")
+        w("| retriever | file hit@1 | hit@3 | identifier hit@1 | paraphrase hit@1 | paraphrase hit@3 | out-of-scope abstained (test) | in-scope wrongly abstained (test) |")
+        w("|---|---:|---:|---:|---:|---:|---:|---:|")
+        for name in ("tfidf_v0", "bm25_code", "dense_lsa", "hybrid_bm25_lsa"):
+            r_ = rc.get(name)
+            if r_:
+                w(f"| {name} | {r_['all_in_scope']['file_hit_at_1_pct']}% | {r_['all_in_scope']['file_hit_at_3_pct']}% | "
+                  f"{r_['lexical_questions']['file_hit_at_1_pct']}% | {r_['paraphrase_questions']['file_hit_at_1_pct']}% | "
+                  f"{r_['paraphrase_questions']['file_hit_at_3_pct']}% | {r_['abstention']['test_out_of_scope_abstained']} | "
+                  f"{r_['abstention']['test_in_scope_wrongly_abstained']} |")
+        w("\nThe abstention threshold is chosen on odd-numbered questions and scored on even ones. "
+          "bm25_code was built after reading tfidf_v0's failures on this same question set "
+          "(generic changes: split identifiers, drop filler words, index what each chunk defines), "
+          "so its lead is partly fitted. A paraphrased question finds the right file first about a "
+          "quarter of the time: that is the gap a pretrained code embedding or an LLM query "
+          "rewrite would have to close, and neither was available here.\n")
 
 
 if __name__ == "__main__":

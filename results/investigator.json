@@ -1,0 +1,17 @@
+{
+  "model": "recorded-planner",
+  "live_llm": false,
+  "note": "recorded planner: measures tools, interrupt and grounding check, not LLM reasoning",
+  "accounts": 240,
+  "warranted": 120,
+  "not_warranted": 120,
+  "hold_proposed_recall_pct": 100.0,
+  "hold_proposed_precision_pct": 100.0,
+  "proposed_action_label_is_hold_pct": 100.0,
+  "summaries_fully_grounded_pct": 100.0,
+  "claims_checked_total": 3146,
+  "tool_results_leaking_labels": 0,
+  "tool_calls_mean": 8.52,
+  "seconds_per_account_p50": 2.041,
+  "wall_s": 480.0
+}

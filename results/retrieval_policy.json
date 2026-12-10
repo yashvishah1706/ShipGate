@@ -1,0 +1,2025 @@
+{
+  "embedder": "lsa",
+  "questions": 60,
+  "chunks": 86230,
+  "bm25": {
+    "all": {
+      "n": 60,
+      "hit_at_1_pct": 50.0,
+      "hit_at_3_pct": 73.3,
+      "hit_at_5_pct": 78.3,
+      "mrr": 0.624
+    },
+    "lexical": {
+      "n": 27,
+      "hit_at_1_pct": 85.2,
+      "hit_at_3_pct": 100.0,
+      "hit_at_5_pct": 100.0,
+      "mrr": 0.926
+    },
+    "paraphrase": {
+      "n": 33,
+      "hit_at_1_pct": 21.2,
+      "hit_at_3_pct": 51.5,
+      "hit_at_5_pct": 60.6,
+      "mrr": 0.376
+    },
+    "misses": [
+      {
+        "q": "can we release a pricey phone order to the warehouse if the delivery address showed up yesterday",
+        "style": "paraphrase",
+        "gold": "ORD",
+        "top": [
+          "SHIP",
+          "KBA",
+          "ESC"
+        ],
+        "rank": 3
+      },
+      {
+        "q": "expensive handset going to an address the customer only just put on file",
+        "style": "paraphrase",
+        "gold": "ORD",
+        "top": [
+          "KBA",
+          "SHIP",
+          "NOTIF"
+        ],
+        "rank": null
+      },
+      {
+        "q": "do I need extra checks before letting a costly device leave the depot",
+        "style": "paraphrase",
+        "gold": "ORD",
+        "top": [
+          "INS",
+          "SHIP",
+          "RUNBOOK"
+        ],
+        "rank": null
+      },
+      {
+        "q": "caller got the passcode wrong then right a few minutes later",
+        "style": "paraphrase",
+        "gold": "AUTH",
+        "top": [
+          "LOCK",
+          "AUTH",
+          "KBA"
+        ],
+        "rank": 1
+      },
+      {
+        "q": "someone flubbed the security question and then nailed it on the next go",
+        "style": "paraphrase",
+        "gold": "AUTH",
+        "top": [
+          "SE",
+          "LOCK",
+          "SE"
+        ],
+        "rank": null
+      },
+      {
+        "q": "lots of different customers getting phones sent to the same house",
+        "style": "paraphrase",
+        "gold": "SHIP",
+        "top": [
+          "SIM",
+          "SHIP",
+          "AUTH"
+        ],
+        "rank": 1
+      },
+      {
+        "q": "customer wants to move their number to a new chip right after the phone arrived",
+        "style": "paraphrase",
+        "gold": "SIM",
+        "top": [
+          "DOC",
+          "SIM",
+          "SIM"
+        ],
+        "rank": 1
+      },
+      {
+        "q": "why shouldn't we text the line that's being swapped to confirm",
+        "style": "paraphrase",
+        "gold": "SIM",
+        "top": [
+          "SE",
+          "LOCK",
+          "SIM"
+        ],
+        "rank": 2
+      },
+      {
+        "q": "remediation and documentation after an unauthorised number transfer",
+        "style": "lexical",
+        "gold": "SIM",
+        "top": [
+          "DOC",
+          "SIM",
+          "AUTH"
+        ],
+        "rank": 1
+      },
+      {
+        "q": "the customer had the freeze switched on but the upgrade still went through",
+        "style": "paraphrase",
+        "gold": "LOCK",
+        "top": [
+          "ORD",
+          "AUTH",
+          "RUNBOOK"
+        ],
+        "rank": null
+      },
+      {
+        "q": "protection turned off by staff and then a swap happened straight after",
+        "style": "paraphrase",
+        "gold": "LOCK",
+        "top": [
+          "DOC",
+          "LOCK",
+          "AUTH"
+        ],
+        "rank": 1
+      },
+      {
+        "q": "is the protection feature free for customers to turn on",
+        "style": "paraphrase",
+        "gold": "LOCK",
+        "top": [
+          "ORD",
+          "SHIP",
+          "KBA"
+        ],
+        "rank": null
+      },
+      {
+        "q": "caller reading out a code that was texted to them",
+        "style": "paraphrase",
+        "gold": "SE",
+        "top": [
+          "SIM",
+          "KBA",
+          "SE"
+        ],
+        "rank": 2
+      },
+      {
+        "q": "how many warning signs before we hold the request",
+        "style": "paraphrase",
+        "gold": "SE",
+        "top": [
+          "NOTIF",
+          "NOTIF",
+          "SIM"
+        ],
+        "rank": null
+      },
+      {
+        "q": "store worker swapping numbers for customers across the country",
+        "style": "paraphrase",
+        "gold": "INS",
+        "top": [
+          "SHIP",
+          "SHIP",
+          "ORD"
+        ],
+        "rank": null
+      },
+      {
+        "q": "staff member moving lines for people who never visited their shop",
+        "style": "paraphrase",
+        "gold": "INS",
+        "top": [
+          "SE",
+          "DOC",
+          "SE"
+        ],
+        "rank": null
+      },
+      {
+        "q": "can a rep see account details before the caller is verified",
+        "style": "paraphrase",
+        "gold": "INS",
+        "top": [
+          "KBA",
+          "INS",
+          "ORD"
+        ],
+        "rank": 1
+      },
+      {
+        "q": "is knowing someone's social security number enough to prove it's them after the leak",
+        "style": "paraphrase",
+        "gold": "KBA",
+        "top": [
+          "DOC",
+          "SE",
+          "SIM"
+        ],
+        "rank": null
+      },
+      {
+        "q": "they gave the address the customer moved out of two years ago",
+        "style": "paraphrase",
+        "gold": "KBA",
+        "top": [
+          "INS",
+          "KBA",
+          "SHIP"
+        ],
+        "rank": 1
+      },
+      {
+        "q": "notify the account holder of a sim change request",
+        "style": "lexical",
+        "gold": "NOTIF",
+        "top": [
+          "SIM",
+          "NOTIF",
+          "SIM"
+        ],
+        "rank": 1
+      },
+      {
+        "q": "do we have to tell the customer before a port actually happens",
+        "style": "paraphrase",
+        "gold": "NOTIF",
+        "top": [
+          "SIM",
+          "AUTH",
+          "SIM"
+        ],
+        "rank": 3
+      },
+      {
+        "q": "alerting the owner when someone asks to move their number",
+        "style": "paraphrase",
+        "gold": "NOTIF",
+        "top": [
+          "SE",
+          "ORD",
+          "SIM"
+        ],
+        "rank": null
+      },
+      {
+        "q": "what if no rule covers this kind of request",
+        "style": "paraphrase",
+        "gold": "ESC",
+        "top": [
+          "SIM",
+          "LOCK",
+          "NOTIF"
+        ],
+        "rank": null
+      },
+      {
+        "q": "can the person who made the request also approve releasing it",
+        "style": "paraphrase",
+        "gold": "ESC",
+        "top": [
+          "NOTIF",
+          "NOTIF",
+          "SIM"
+        ],
+        "rank": null
+      },
+      {
+        "q": "customer documentation of fraud at no cost",
+        "style": "lexical",
+        "gold": "DOC",
+        "top": [
+          "SIM",
+          "DOC",
+          "LOCK"
+        ],
+        "rank": 1
+      },
+      {
+        "q": "how does a victim report that their line was hijacked",
+        "style": "paraphrase",
+        "gold": "DOC",
+        "top": [
+          "SE",
+          "KBA",
+          "LOCK"
+        ],
+        "rank": null
+      },
+      {
+        "q": "keeping the fraud record so nobody can edit it later",
+        "style": "paraphrase",
+        "gold": "DOC",
+        "top": [
+          "SIM",
+          "SHIP",
+          "INS"
+        ],
+        "rank": 3
+      },
+      {
+        "q": "review authentication methods annually",
+        "style": "lexical",
+        "gold": "AUD",
+        "top": [
+          "KBA",
+          "AUD",
+          "AUTH"
+        ],
+        "rank": 1
+      },
+      {
+        "q": "how often do we re-check whether our verification methods still work",
+        "style": "paraphrase",
+        "gold": "AUD",
+        "top": [
+          "KBA",
+          "AUD",
+          "RUNBOOK"
+        ],
+        "rank": 1
+      },
+      {
+        "q": "should a broken verification method stay available as a backup",
+        "style": "paraphrase",
+        "gold": "AUD",
+        "top": [
+          "KBA",
+          "AUD",
+          "INS"
+        ],
+        "rank": 1
+      }
+    ],
+    "ms_per_query": 24.8
+  },
+  "dense": {
+    "all": {
+      "n": 60,
+      "hit_at_1_pct": 10.0,
+      "hit_at_3_pct": 11.7,
+      "hit_at_5_pct": 16.7,
+      "mrr": 0.12
+    },
+    "lexical": {
+      "n": 27,
+      "hit_at_1_pct": 11.1,
+      "hit_at_3_pct": 11.1,
+      "hit_at_5_pct": 18.5,
+      "mrr": 0.128
+    },
+    "paraphrase": {
+      "n": 33,
+      "hit_at_1_pct": 9.1,
+      "hit_at_3_pct": 12.1,
+      "hit_at_5_pct": 15.2,
+      "mrr": 0.114
+    },
+    "misses": [
+      {
+        "q": "what order value counts as high value for equipment",
+        "style": "lexical",
+        "gold": "ORD",
+        "top": [
+          "SHIP",
+          "SHIP",
+          "SE"
+        ],
+        "rank": 3
+      },
+      {
+        "q": "how recently must a shipping destination be added to count as newly added",
+        "style": "lexical",
+        "gold": "ORD",
+        "top": [
+          "RUNBOOK",
+          "RUNBOOK",
+          "RUNBOOK"
+        ],
+        "rank": null
+      },
+      {
+        "q": "can we release a pricey phone order to the warehouse if the delivery address showed up yesterday",
+        "style": "paraphrase",
+        "gold": "ORD",
+        "top": [
+          "RUNBOOK",
+          "RUNBOOK",
+          "RUNBOOK"
+        ],
+        "rank": null
+      },
+      {
+        "q": "expensive handset going to an address the customer only just put on file",
+        "style": "paraphrase",
+        "gold": "ORD",
+        "top": [
+          "RUNBOOK",
+          "RUNBOOK",
+          "RUNBOOK"
+        ],
+        "rank": null
+      },
+      {
+        "q": "do I need extra checks before letting a costly device leave the depot",
+        "style": "paraphrase",
+        "gold": "ORD",
+        "top": [
+          "SHIP",
+          "SE",
+          "RUNBOOK"
+        ],
+        "rank": null
+      },
+      {
+        "q": "enhanced verification before fulfilment of a high-value order",
+        "style": "lexical",
+        "gold": "ORD",
+        "top": [
+          "RUNBOOK",
+          "RUNBOOK",
+          "RUNBOOK"
+        ],
+        "rank": null
+      },
+      {
+        "q": "authentication attempt fails then succeeds within minutes",
+        "style": "lexical",
+        "gold": "AUTH",
+        "top": [
+          "SIM",
+          "INS",
+          "KBA"
+        ],
+        "rank": null
+      },
+      {
+        "q": "caller got the passcode wrong then right a few minutes later",
+        "style": "paraphrase",
+        "gold": "AUTH",
+        "top": [
+          "DOC",
+          "INS",
+          "KBA"
+        ],
+        "rank": null
+      },
+      {
+        "q": "someone flubbed the security question and then nailed it on the next go",
+        "style": "paraphrase",
+        "gold": "AUTH",
+        "top": [
+          "SE",
+          "RUNBOOK",
+          "RUNBOOK"
+        ],
+        "rank": null
+      },
+      {
+        "q": "elevated-risk session after a failed authentication",
+        "style": "lexical",
+        "gold": "AUTH",
+        "top": [
+          "SIM",
+          "INS",
+          "KBA"
+        ],
+        "rank": null
+      },
+      {
+        "q": "is it ok for the rep to switch to an easier check after repeated misses",
+        "style": "paraphrase",
+        "gold": "AUTH",
+        "top": [
+          "RUNBOOK",
+          "RUNBOOK",
+          "RUNBOOK"
+        ],
+        "rank": null
+      },
+      {
+        "q": "failed attempt counted against the session not the account",
+        "style": "lexical",
+        "gold": "AUTH",
+        "top": [
+          "SIM",
+          "INS",
+          "KBA"
+        ],
+        "rank": null
+      },
+      {
+        "q": "freight forwarder and reshipper destinations",
+        "style": "lexical",
+        "gold": "SHIP",
+        "top": [
+          "RUNBOOK",
+          "RUNBOOK",
+          "RUNBOOK"
+        ],
+        "rank": null
+      },
+      {
+        "q": "lots of different customers getting phones sent to the same house",
+        "style": "paraphrase",
+        "gold": "SHIP",
+        "top": [
+          "RUNBOOK",
+          "RUNBOOK",
+          "RUNBOOK"
+        ],
+        "rank": null
+      },
+      {
+        "q": "parcel mule receiving devices at a normal home and passing them on",
+        "style": "paraphrase",
+        "gold": "SHIP",
+        "top": [
+          "RUNBOOK",
+          "RUNBOOK",
+          "RUNBOOK"
+        ],
+        "rank": null
+      },
+      {
+        "q": "sim change requested soon after equipment delivered",
+        "style": "lexical",
+        "gold": "SIM",
+        "top": [
+          "SHIP",
+          "SHIP",
+          "SE"
+        ],
+        "rank": null
+      },
+      {
+        "q": "customer wants to move their number to a new chip right after the phone arrived",
+        "style": "paraphrase",
+        "gold": "SIM",
+        "top": [
+          "RUNBOOK",
+          "RUNBOOK",
+          "RUNBOOK"
+        ],
+        "rank": null
+      },
+      {
+        "q": "port the number to another carrier the day after the parcel landed",
+        "style": "paraphrase",
+        "gold": "SIM",
+        "top": [
+          "AUTH",
+          "SHIP",
+          "RUNBOOK"
+        ],
+        "rank": null
+      },
+      {
+        "q": "why shouldn't we text the line that's being swapped to confirm",
+        "style": "paraphrase",
+        "gold": "SIM",
+        "top": [
+          "RUNBOOK",
+          "RUNBOOK",
+          "RUNBOOK"
+        ],
+        "rank": null
+      },
+      {
+        "q": "remediation and documentation after an unauthorised number transfer",
+        "style": "lexical",
+        "gold": "SIM",
+        "top": [
+          "RUNBOOK",
+          "RUNBOOK",
+          "RUNBOOK"
+        ],
+        "rank": null
+      },
+      {
+        "q": "account lock in force when a privileged action completed",
+        "style": "lexical",
+        "gold": "LOCK",
+        "top": [
+          "SIM",
+          "INS",
+          "NOTIF"
+        ],
+        "rank": null
+      },
+      {
+        "q": "the customer had the freeze switched on but the upgrade still went through",
+        "style": "paraphrase",
+        "gold": "LOCK",
+        "top": [
+          "RUNBOOK",
+          "RUNBOOK",
+          "RUNBOOK"
+        ],
+        "rank": null
+      },
+      {
+        "q": "protection turned off by staff and then a swap happened straight after",
+        "style": "paraphrase",
+        "gold": "LOCK",
+        "top": [
+          "RUNBOOK",
+          "RUNBOOK",
+          "RUNBOOK"
+        ],
+        "rank": null
+      },
+      {
+        "q": "lock disabled then action taken within minutes",
+        "style": "lexical",
+        "gold": "LOCK",
+        "top": [
+          "SIM",
+          "INS",
+          "SIM"
+        ],
+        "rank": null
+      },
+      {
+        "q": "is the protection feature free for customers to turn on",
+        "style": "paraphrase",
+        "gold": "LOCK",
+        "top": [
+          "SE",
+          "RUNBOOK",
+          "RUNBOOK"
+        ],
+        "rank": null
+      },
+      {
+        "q": "employee initiated disable needs a recorded reason",
+        "style": "lexical",
+        "gold": "LOCK",
+        "top": [
+          "RUNBOOK",
+          "RUNBOOK",
+          "RUNBOOK"
+        ],
+        "rank": null
+      },
+      {
+        "q": "social engineering indicators in a customer contact",
+        "style": "lexical",
+        "gold": "SE",
+        "top": [
+          "RUNBOOK",
+          "RUNBOOK",
+          "RUNBOOK"
+        ],
+        "rank": null
+      },
+      {
+        "q": "caller reading out a code that was texted to them",
+        "style": "paraphrase",
+        "gold": "SE",
+        "top": [
+          "RUNBOOK",
+          "RUNBOOK",
+          "RUNBOOK"
+        ],
+        "rank": null
+      },
+      {
+        "q": "customer says the loyalty team promised free iphones",
+        "style": "paraphrase",
+        "gold": "SE",
+        "top": [
+          "RUNBOOK",
+          "RUNBOOK",
+          "RUNBOOK"
+        ],
+        "rank": null
+      },
+      {
+        "q": "person sounds like someone is telling them what to say",
+        "style": "paraphrase",
+        "gold": "SE",
+        "top": [
+          "RUNBOOK",
+          "RUNBOOK",
+          "RUNBOOK"
+        ],
+        "rank": null
+      },
+      {
+        "q": "how many warning signs before we hold the request",
+        "style": "paraphrase",
+        "gold": "SE",
+        "top": [
+          "DOC",
+          "INS",
+          "ORD"
+        ],
+        "rank": null
+      },
+      {
+        "q": "provider never asks for a one-time security code",
+        "style": "lexical",
+        "gold": "SE",
+        "top": [
+          "RUNBOOK",
+          "RUNBOOK",
+          "RUNBOOK"
+        ],
+        "rank": null
+      },
+      {
+        "q": "retail employee sim change far from assigned location",
+        "style": "lexical",
+        "gold": "INS",
+        "top": [
+          "RUNBOOK",
+          "RUNBOOK",
+          "RUNBOOK"
+        ],
+        "rank": null
+      },
+      {
+        "q": "store worker swapping numbers for customers across the country",
+        "style": "paraphrase",
+        "gold": "INS",
+        "top": [
+          "RUNBOOK",
+          "RUNBOOK",
+          "RUNBOOK"
+        ],
+        "rank": null
+      },
+      {
+        "q": "staff member moving lines for people who never visited their shop",
+        "style": "paraphrase",
+        "gold": "INS",
+        "top": [
+          "LOCK",
+          "ORD",
+          "KBA"
+        ],
+        "rank": null
+      },
+      {
+        "q": "employee-attributed privileged actions and CPNI access",
+        "style": "lexical",
+        "gold": "INS",
+        "top": [
+          "RUNBOOK",
+          "RUNBOOK",
+          "RUNBOOK"
+        ],
+        "rank": null
+      },
+      {
+        "q": "can a rep see account details before the caller is verified",
+        "style": "paraphrase",
+        "gold": "INS",
+        "top": [
+          "SIM",
+          "INS",
+          "NOTIF"
+        ],
+        "rank": 1
+      },
+      {
+        "q": "out-of-pattern sim change by an employee credential",
+        "style": "lexical",
+        "gold": "INS",
+        "top": [
+          "KBA",
+          "ORD",
+          "RUNBOOK"
+        ],
+        "rank": null
+      },
+      {
+        "q": "knowledge based verification when identity data is exposed",
+        "style": "lexical",
+        "gold": "KBA",
+        "top": [
+          "LOCK",
+          "NOTIF",
+          "ESC"
+        ],
+        "rank": 4
+      },
+      {
+        "q": "caller answered every security question instantly and perfectly",
+        "style": "paraphrase",
+        "gold": "KBA",
+        "top": [
+          "AUD",
+          "ESC",
+          "SE"
+        ],
+        "rank": null
+      }
+    ],
+    "ms_per_query": 10.8
+  },
+  "hybrid": {
+    "all": {
+      "n": 60,
+      "hit_at_1_pct": 21.7,
+      "hit_at_3_pct": 26.7,
+      "hit_at_5_pct": 35.0,
+      "mrr": 0.251
+    },
+    "lexical": {
+      "n": 27,
+      "hit_at_1_pct": 29.6,
+      "hit_at_3_pct": 33.3,
+      "hit_at_5_pct": 48.1,
+      "mrr": 0.34
+    },
+    "paraphrase": {
+      "n": 33,
+      "hit_at_1_pct": 15.2,
+      "hit_at_3_pct": 21.2,
+      "hit_at_5_pct": 24.2,
+      "mrr": 0.178
+    },
+    "misses": [
+      {
+        "q": "how recently must a shipping destination be added to count as newly added",
+        "style": "lexical",
+        "gold": "ORD",
+        "top": [
+          "RUNBOOK",
+          "RUNBOOK",
+          "RUNBOOK"
+        ],
+        "rank": null
+      },
+      {
+        "q": "can we release a pricey phone order to the warehouse if the delivery address showed up yesterday",
+        "style": "paraphrase",
+        "gold": "ORD",
+        "top": [
+          "RUNBOOK",
+          "RUNBOOK",
+          "RUNBOOK"
+        ],
+        "rank": null
+      },
+      {
+        "q": "expensive handset going to an address the customer only just put on file",
+        "style": "paraphrase",
+        "gold": "ORD",
+        "top": [
+          "RUNBOOK",
+          "RUNBOOK",
+          "RUNBOOK"
+        ],
+        "rank": null
+      },
+      {
+        "q": "do I need extra checks before letting a costly device leave the depot",
+        "style": "paraphrase",
+        "gold": "ORD",
+        "top": [
+          "SHIP",
+          "RUNBOOK",
+          "RUNBOOK"
+        ],
+        "rank": null
+      },
+      {
+        "q": "enhanced verification before fulfilment of a high-value order",
+        "style": "lexical",
+        "gold": "ORD",
+        "top": [
+          "RUNBOOK",
+          "RUNBOOK",
+          "RUNBOOK"
+        ],
+        "rank": null
+      },
+      {
+        "q": "authentication attempt fails then succeeds within minutes",
+        "style": "lexical",
+        "gold": "AUTH",
+        "top": [
+          "KBA",
+          "KBA",
+          "LOCK"
+        ],
+        "rank": null
+      },
+      {
+        "q": "caller got the passcode wrong then right a few minutes later",
+        "style": "paraphrase",
+        "gold": "AUTH",
+        "top": [
+          "LOCK",
+          "KBA",
+          "ORD"
+        ],
+        "rank": 4
+      },
+      {
+        "q": "someone flubbed the security question and then nailed it on the next go",
+        "style": "paraphrase",
+        "gold": "AUTH",
+        "top": [
+          "SE",
+          "SE",
+          "LOCK"
+        ],
+        "rank": null
+      },
+      {
+        "q": "elevated-risk session after a failed authentication",
+        "style": "lexical",
+        "gold": "AUTH",
+        "top": [
+          "SIM",
+          "KBA",
+          "SIM"
+        ],
+        "rank": 4
+      },
+      {
+        "q": "failed attempt counted against the session not the account",
+        "style": "lexical",
+        "gold": "AUTH",
+        "top": [
+          "KBA",
+          "SIM",
+          "KBA"
+        ],
+        "rank": 4
+      },
+      {
+        "q": "freight forwarder and reshipper destinations",
+        "style": "lexical",
+        "gold": "SHIP",
+        "top": [
+          "RUNBOOK",
+          "RUNBOOK",
+          "RUNBOOK"
+        ],
+        "rank": null
+      },
+      {
+        "q": "lots of different customers getting phones sent to the same house",
+        "style": "paraphrase",
+        "gold": "SHIP",
+        "top": [
+          "RUNBOOK",
+          "RUNBOOK",
+          "RUNBOOK"
+        ],
+        "rank": null
+      },
+      {
+        "q": "parcel mule receiving devices at a normal home and passing them on",
+        "style": "paraphrase",
+        "gold": "SHIP",
+        "top": [
+          "RUNBOOK",
+          "RUNBOOK",
+          "RUNBOOK"
+        ],
+        "rank": null
+      },
+      {
+        "q": "customer wants to move their number to a new chip right after the phone arrived",
+        "style": "paraphrase",
+        "gold": "SIM",
+        "top": [
+          "RUNBOOK",
+          "RUNBOOK",
+          "RUNBOOK"
+        ],
+        "rank": null
+      },
+      {
+        "q": "why shouldn't we text the line that's being swapped to confirm",
+        "style": "paraphrase",
+        "gold": "SIM",
+        "top": [
+          "RUNBOOK",
+          "RUNBOOK",
+          "RUNBOOK"
+        ],
+        "rank": null
+      },
+      {
+        "q": "remediation and documentation after an unauthorised number transfer",
+        "style": "lexical",
+        "gold": "SIM",
+        "top": [
+          "RUNBOOK",
+          "RUNBOOK",
+          "RUNBOOK"
+        ],
+        "rank": null
+      },
+      {
+        "q": "account lock in force when a privileged action completed",
+        "style": "lexical",
+        "gold": "LOCK",
+        "top": [
+          "INS",
+          "INS",
+          "ORD"
+        ],
+        "rank": 3
+      },
+      {
+        "q": "the customer had the freeze switched on but the upgrade still went through",
+        "style": "paraphrase",
+        "gold": "LOCK",
+        "top": [
+          "RUNBOOK",
+          "RUNBOOK",
+          "RUNBOOK"
+        ],
+        "rank": null
+      },
+      {
+        "q": "protection turned off by staff and then a swap happened straight after",
+        "style": "paraphrase",
+        "gold": "LOCK",
+        "top": [
+          "RUNBOOK",
+          "RUNBOOK",
+          "RUNBOOK"
+        ],
+        "rank": null
+      },
+      {
+        "q": "is the protection feature free for customers to turn on",
+        "style": "paraphrase",
+        "gold": "LOCK",
+        "top": [
+          "ORD",
+          "SE",
+          "SHIP"
+        ],
+        "rank": null
+      },
+      {
+        "q": "employee initiated disable needs a recorded reason",
+        "style": "lexical",
+        "gold": "LOCK",
+        "top": [
+          "RUNBOOK",
+          "RUNBOOK",
+          "RUNBOOK"
+        ],
+        "rank": null
+      },
+      {
+        "q": "social engineering indicators in a customer contact",
+        "style": "lexical",
+        "gold": "SE",
+        "top": [
+          "RUNBOOK",
+          "RUNBOOK",
+          "RUNBOOK"
+        ],
+        "rank": null
+      },
+      {
+        "q": "caller reading out a code that was texted to them",
+        "style": "paraphrase",
+        "gold": "SE",
+        "top": [
+          "RUNBOOK",
+          "RUNBOOK",
+          "RUNBOOK"
+        ],
+        "rank": null
+      },
+      {
+        "q": "customer says the loyalty team promised free iphones",
+        "style": "paraphrase",
+        "gold": "SE",
+        "top": [
+          "RUNBOOK",
+          "RUNBOOK",
+          "RUNBOOK"
+        ],
+        "rank": null
+      },
+      {
+        "q": "person sounds like someone is telling them what to say",
+        "style": "paraphrase",
+        "gold": "SE",
+        "top": [
+          "RUNBOOK",
+          "RUNBOOK",
+          "RUNBOOK"
+        ],
+        "rank": null
+      },
+      {
+        "q": "how many warning signs before we hold the request",
+        "style": "paraphrase",
+        "gold": "SE",
+        "top": [
+          "RUNBOOK",
+          "RUNBOOK",
+          "RUNBOOK"
+        ],
+        "rank": null
+      },
+      {
+        "q": "provider never asks for a one-time security code",
+        "style": "lexical",
+        "gold": "SE",
+        "top": [
+          "RUNBOOK",
+          "RUNBOOK",
+          "RUNBOOK"
+        ],
+        "rank": null
+      },
+      {
+        "q": "retail employee sim change far from assigned location",
+        "style": "lexical",
+        "gold": "INS",
+        "top": [
+          "RUNBOOK",
+          "RUNBOOK",
+          "RUNBOOK"
+        ],
+        "rank": null
+      },
+      {
+        "q": "store worker swapping numbers for customers across the country",
+        "style": "paraphrase",
+        "gold": "INS",
+        "top": [
+          "RUNBOOK",
+          "RUNBOOK",
+          "RUNBOOK"
+        ],
+        "rank": null
+      },
+      {
+        "q": "staff member moving lines for people who never visited their shop",
+        "style": "paraphrase",
+        "gold": "INS",
+        "top": [
+          "RUNBOOK",
+          "RUNBOOK",
+          "RUNBOOK"
+        ],
+        "rank": null
+      },
+      {
+        "q": "employee-attributed privileged actions and CPNI access",
+        "style": "lexical",
+        "gold": "INS",
+        "top": [
+          "LOCK",
+          "RUNBOOK",
+          "RUNBOOK"
+        ],
+        "rank": null
+      },
+      {
+        "q": "can a rep see account details before the caller is verified",
+        "style": "paraphrase",
+        "gold": "INS",
+        "top": [
+          "KBA",
+          "SIM",
+          "INS"
+        ],
+        "rank": 2
+      },
+      {
+        "q": "out-of-pattern sim change by an employee credential",
+        "style": "lexical",
+        "gold": "INS",
+        "top": [
+          "RUNBOOK",
+          "RUNBOOK",
+          "LOCK"
+        ],
+        "rank": null
+      },
+      {
+        "q": "is knowing someone's social security number enough to prove it's them after the leak",
+        "style": "paraphrase",
+        "gold": "KBA",
+        "top": [
+          "RUNBOOK",
+          "RUNBOOK",
+          "RUNBOOK"
+        ],
+        "rank": null
+      },
+      {
+        "q": "they gave the address the customer moved out of two years ago",
+        "style": "paraphrase",
+        "gold": "KBA",
+        "top": [
+          "RUNBOOK",
+          "RUNBOOK",
+          "RUNBOOK"
+        ],
+        "rank": null
+      },
+      {
+        "q": "answers matching a superseded profile",
+        "style": "lexical",
+        "gold": "KBA",
+        "top": [
+          "RUNBOOK",
+          "RUNBOOK",
+          "RUNBOOK"
+        ],
+        "rank": null
+      },
+      {
+        "q": "flawless rapid pass on exposed identity data",
+        "style": "lexical",
+        "gold": "KBA",
+        "top": [
+          "RUNBOOK",
+          "RUNBOOK",
+          "RUNBOOK"
+        ],
+        "rank": null
+      },
+      {
+        "q": "notify the account holder of a sim change request",
+        "style": "lexical",
+        "gold": "NOTIF",
+        "top": [
+          "SIM",
+          "INS",
+          "SIM"
+        ],
+        "rank": 4
+      },
+      {
+        "q": "do we have to tell the customer before a port actually happens",
+        "style": "paraphrase",
+        "gold": "NOTIF",
+        "top": [
+          "RUNBOOK",
+          "RUNBOOK",
+          "RUNBOOK"
+        ],
+        "rank": null
+      },
+      {
+        "q": "alerting the owner when someone asks to move their number",
+        "style": "paraphrase",
+        "gold": "NOTIF",
+        "top": [
+          "RUNBOOK",
+          "RUNBOOK",
+          "RUNBOOK"
+        ],
+        "rank": null
+      }
+    ],
+    "ms_per_query": 41.6
+  },
+  "dense_stratified": {
+    "all": {
+      "n": 60,
+      "hit_at_1_pct": 46.7,
+      "hit_at_3_pct": 71.7,
+      "hit_at_5_pct": 76.7,
+      "mrr": 0.589
+    },
+    "lexical": {
+      "n": 27,
+      "hit_at_1_pct": 81.5,
+      "hit_at_3_pct": 100.0,
+      "hit_at_5_pct": 100.0,
+      "mrr": 0.895
+    },
+    "paraphrase": {
+      "n": 33,
+      "hit_at_1_pct": 18.2,
+      "hit_at_3_pct": 48.5,
+      "hit_at_5_pct": 57.6,
+      "mrr": 0.338
+    },
+    "misses": [
+      {
+        "q": "expensive handset going to an address the customer only just put on file",
+        "style": "paraphrase",
+        "gold": "ORD",
+        "top": [
+          "SE",
+          "ESC",
+          "INS"
+        ],
+        "rank": null
+      },
+      {
+        "q": "do I need extra checks before letting a costly device leave the depot",
+        "style": "paraphrase",
+        "gold": "ORD",
+        "top": [
+          "RUNBOOK",
+          "RUNBOOK",
+          "RUNBOOK"
+        ],
+        "rank": null
+      },
+      {
+        "q": "caller got the passcode wrong then right a few minutes later",
+        "style": "paraphrase",
+        "gold": "AUTH",
+        "top": [
+          "LOCK",
+          "AUTH",
+          "KBA"
+        ],
+        "rank": 1
+      },
+      {
+        "q": "someone flubbed the security question and then nailed it on the next go",
+        "style": "paraphrase",
+        "gold": "AUTH",
+        "top": [
+          "RUNBOOK",
+          "RUNBOOK",
+          "RUNBOOK"
+        ],
+        "rank": null
+      },
+      {
+        "q": "is it ok for the rep to switch to an easier check after repeated misses",
+        "style": "paraphrase",
+        "gold": "AUTH",
+        "top": [
+          "INS",
+          "AUD",
+          "AUTH"
+        ],
+        "rank": 2
+      },
+      {
+        "q": "lots of different customers getting phones sent to the same house",
+        "style": "paraphrase",
+        "gold": "SHIP",
+        "top": [
+          "SE",
+          "SHIP",
+          "AUTH"
+        ],
+        "rank": 1
+      },
+      {
+        "q": "parcel mule receiving devices at a normal home and passing them on",
+        "style": "paraphrase",
+        "gold": "SHIP",
+        "top": [
+          "RUNBOOK",
+          "RUNBOOK",
+          "RUNBOOK"
+        ],
+        "rank": null
+      },
+      {
+        "q": "why shouldn't we text the line that's being swapped to confirm",
+        "style": "paraphrase",
+        "gold": "SIM",
+        "top": [
+          "SE",
+          "LOCK",
+          "SIM"
+        ],
+        "rank": 2
+      },
+      {
+        "q": "remediation and documentation after an unauthorised number transfer",
+        "style": "lexical",
+        "gold": "SIM",
+        "top": [
+          "AUTH",
+          "DOC",
+          "SIM"
+        ],
+        "rank": 2
+      },
+      {
+        "q": "the customer had the freeze switched on but the upgrade still went through",
+        "style": "paraphrase",
+        "gold": "LOCK",
+        "top": [
+          "RUNBOOK",
+          "RUNBOOK",
+          "RUNBOOK"
+        ],
+        "rank": null
+      },
+      {
+        "q": "protection turned off by staff and then a swap happened straight after",
+        "style": "paraphrase",
+        "gold": "LOCK",
+        "top": [
+          "AUTH",
+          "DOC",
+          "LOCK"
+        ],
+        "rank": 2
+      },
+      {
+        "q": "is the protection feature free for customers to turn on",
+        "style": "paraphrase",
+        "gold": "LOCK",
+        "top": [
+          "INS",
+          "RUNBOOK",
+          "KBA"
+        ],
+        "rank": null
+      },
+      {
+        "q": "caller reading out a code that was texted to them",
+        "style": "paraphrase",
+        "gold": "SE",
+        "top": [
+          "SIM",
+          "SE",
+          "KBA"
+        ],
+        "rank": 1
+      },
+      {
+        "q": "person sounds like someone is telling them what to say",
+        "style": "paraphrase",
+        "gold": "SE",
+        "top": [
+          "AUTH",
+          "SE",
+          "SE"
+        ],
+        "rank": 1
+      },
+      {
+        "q": "how many warning signs before we hold the request",
+        "style": "paraphrase",
+        "gold": "SE",
+        "top": [
+          "NOTIF",
+          "SIM",
+          "NOTIF"
+        ],
+        "rank": null
+      },
+      {
+        "q": "store worker swapping numbers for customers across the country",
+        "style": "paraphrase",
+        "gold": "INS",
+        "top": [
+          "ORD",
+          "SHIP",
+          "SHIP"
+        ],
+        "rank": null
+      },
+      {
+        "q": "staff member moving lines for people who never visited their shop",
+        "style": "paraphrase",
+        "gold": "INS",
+        "top": [
+          "SE",
+          "SE",
+          "DOC"
+        ],
+        "rank": null
+      },
+      {
+        "q": "can a rep see account details before the caller is verified",
+        "style": "paraphrase",
+        "gold": "INS",
+        "top": [
+          "KBA",
+          "INS",
+          "DOC"
+        ],
+        "rank": 1
+      },
+      {
+        "q": "is knowing someone's social security number enough to prove it's them after the leak",
+        "style": "paraphrase",
+        "gold": "KBA",
+        "top": [
+          "AUTH",
+          "SE",
+          "RUNBOOK"
+        ],
+        "rank": null
+      },
+      {
+        "q": "they gave the address the customer moved out of two years ago",
+        "style": "paraphrase",
+        "gold": "KBA",
+        "top": [
+          "INS",
+          "KBA",
+          "ESC"
+        ],
+        "rank": 1
+      },
+      {
+        "q": "notify the account holder of a sim change request",
+        "style": "lexical",
+        "gold": "NOTIF",
+        "top": [
+          "SIM",
+          "DOC",
+          "NOTIF"
+        ],
+        "rank": 2
+      },
+      {
+        "q": "do we have to tell the customer before a port actually happens",
+        "style": "paraphrase",
+        "gold": "NOTIF",
+        "top": [
+          "RUNBOOK",
+          "RUNBOOK",
+          "RUNBOOK"
+        ],
+        "rank": null
+      },
+      {
+        "q": "alerting the owner when someone asks to move their number",
+        "style": "paraphrase",
+        "gold": "NOTIF",
+        "top": [
+          "SE",
+          "SIM",
+          "ORD"
+        ],
+        "rank": 3
+      },
+      {
+        "q": "secondary review of a held action",
+        "style": "lexical",
+        "gold": "ESC",
+        "top": [
+          "LOCK",
+          "ESC",
+          "AUTH"
+        ],
+        "rank": 1
+      },
+      {
+        "q": "what if no rule covers this kind of request",
+        "style": "paraphrase",
+        "gold": "ESC",
+        "top": [
+          "NOTIF",
+          "DOC",
+          "SIM"
+        ],
+        "rank": null
+      },
+      {
+        "q": "can the person who made the request also approve releasing it",
+        "style": "paraphrase",
+        "gold": "ESC",
+        "top": [
+          "NOTIF",
+          "SIM",
+          "NOTIF"
+        ],
+        "rank": null
+      },
+      {
+        "q": "customer documentation of fraud at no cost",
+        "style": "lexical",
+        "gold": "DOC",
+        "top": [
+          "SIM",
+          "DOC",
+          "LOCK"
+        ],
+        "rank": 1
+      },
+      {
+        "q": "how does a victim report that their line was hijacked",
+        "style": "paraphrase",
+        "gold": "DOC",
+        "top": [
+          "SE",
+          "LOCK",
+          "SIM"
+        ],
+        "rank": 4
+      },
+      {
+        "q": "keeping the fraud record so nobody can edit it later",
+        "style": "paraphrase",
+        "gold": "DOC",
+        "top": [
+          "SIM",
+          "DOC",
+          "NOTIF"
+        ],
+        "rank": 1
+      },
+      {
+        "q": "review authentication methods annually",
+        "style": "lexical",
+        "gold": "AUD",
+        "top": [
+          "KBA",
+          "AUD",
+          "ESC"
+        ],
+        "rank": 1
+      },
+      {
+        "q": "how often do we re-check whether our verification methods still work",
+        "style": "paraphrase",
+        "gold": "AUD",
+        "top": [
+          "RUNBOOK",
+          "RUNBOOK",
+          "RUNBOOK"
+        ],
+        "rank": null
+      },
+      {
+        "q": "should a broken verification method stay available as a backup",
+        "style": "paraphrase",
+        "gold": "AUD",
+        "top": [
+          "ORD",
+          "AUTH",
+          "INS"
+        ],
+        "rank": 4
+      }
+    ]
+  },
+  "hybrid_stratified": {
+    "all": {
+      "n": 60,
+      "hit_at_1_pct": 50.0,
+      "hit_at_3_pct": 71.7,
+      "hit_at_5_pct": 73.3,
+      "mrr": 0.601
+    },
+    "lexical": {
+      "n": 27,
+      "hit_at_1_pct": 81.5,
+      "hit_at_3_pct": 100.0,
+      "hit_at_5_pct": 100.0,
+      "mrr": 0.901
+    },
+    "paraphrase": {
+      "n": 33,
+      "hit_at_1_pct": 24.2,
+      "hit_at_3_pct": 48.5,
+      "hit_at_5_pct": 51.5,
+      "mrr": 0.356
+    },
+    "misses": [
+      {
+        "q": "can we release a pricey phone order to the warehouse if the delivery address showed up yesterday",
+        "style": "paraphrase",
+        "gold": "ORD",
+        "top": [
+          "SHIP",
+          "ORD",
+          "ORD"
+        ],
+        "rank": 1
+      },
+      {
+        "q": "expensive handset going to an address the customer only just put on file",
+        "style": "paraphrase",
+        "gold": "ORD",
+        "top": [
+          "SHIP",
+          "SE",
+          "ESC"
+        ],
+        "rank": null
+      },
+      {
+        "q": "do I need extra checks before letting a costly device leave the depot",
+        "style": "paraphrase",
+        "gold": "ORD",
+        "top": [
+          "INS",
+          "RUNBOOK",
+          "SHIP"
+        ],
+        "rank": null
+      },
+      {
+        "q": "caller got the passcode wrong then right a few minutes later",
+        "style": "paraphrase",
+        "gold": "AUTH",
+        "top": [
+          "LOCK",
+          "AUTH",
+          "KBA"
+        ],
+        "rank": 1
+      },
+      {
+        "q": "someone flubbed the security question and then nailed it on the next go",
+        "style": "paraphrase",
+        "gold": "AUTH",
+        "top": [
+          "SE",
+          "RUNBOOK",
+          "LOCK"
+        ],
+        "rank": null
+      },
+      {
+        "q": "parcel mule receiving devices at a normal home and passing them on",
+        "style": "paraphrase",
+        "gold": "SHIP",
+        "top": [
+          "RUNBOOK",
+          "RUNBOOK",
+          "RUNBOOK"
+        ],
+        "rank": null
+      },
+      {
+        "q": "why shouldn't we text the line that's being swapped to confirm",
+        "style": "paraphrase",
+        "gold": "SIM",
+        "top": [
+          "SE",
+          "LOCK",
+          "SIM"
+        ],
+        "rank": 2
+      },
+      {
+        "q": "remediation and documentation after an unauthorised number transfer",
+        "style": "lexical",
+        "gold": "SIM",
+        "top": [
+          "DOC",
+          "AUTH",
+          "SIM"
+        ],
+        "rank": 2
+      },
+      {
+        "q": "the customer had the freeze switched on but the upgrade still went through",
+        "style": "paraphrase",
+        "gold": "LOCK",
+        "top": [
+          "RUNBOOK",
+          "RUNBOOK",
+          "RUNBOOK"
+        ],
+        "rank": null
+      },
+      {
+        "q": "protection turned off by staff and then a swap happened straight after",
+        "style": "paraphrase",
+        "gold": "LOCK",
+        "top": [
+          "DOC",
+          "AUTH",
+          "LOCK"
+        ],
+        "rank": 2
+      },
+      {
+        "q": "is the protection feature free for customers to turn on",
+        "style": "paraphrase",
+        "gold": "LOCK",
+        "top": [
+          "KBA",
+          "ORD",
+          "INS"
+        ],
+        "rank": null
+      },
+      {
+        "q": "caller reading out a code that was texted to them",
+        "style": "paraphrase",
+        "gold": "SE",
+        "top": [
+          "SIM",
+          "KBA",
+          "SE"
+        ],
+        "rank": 2
+      },
+      {
+        "q": "how many warning signs before we hold the request",
+        "style": "paraphrase",
+        "gold": "SE",
+        "top": [
+          "NOTIF",
+          "NOTIF",
+          "SIM"
+        ],
+        "rank": null
+      },
+      {
+        "q": "store worker swapping numbers for customers across the country",
+        "style": "paraphrase",
+        "gold": "INS",
+        "top": [
+          "SHIP",
+          "ORD",
+          "SHIP"
+        ],
+        "rank": null
+      },
+      {
+        "q": "staff member moving lines for people who never visited their shop",
+        "style": "paraphrase",
+        "gold": "INS",
+        "top": [
+          "SE",
+          "DOC",
+          "SE"
+        ],
+        "rank": null
+      },
+      {
+        "q": "can a rep see account details before the caller is verified",
+        "style": "paraphrase",
+        "gold": "INS",
+        "top": [
+          "KBA",
+          "INS",
+          "DOC"
+        ],
+        "rank": 1
+      },
+      {
+        "q": "is knowing someone's social security number enough to prove it's them after the leak",
+        "style": "paraphrase",
+        "gold": "KBA",
+        "top": [
+          "SE",
+          "AUTH",
+          "RUNBOOK"
+        ],
+        "rank": null
+      },
+      {
+        "q": "they gave the address the customer moved out of two years ago",
+        "style": "paraphrase",
+        "gold": "KBA",
+        "top": [
+          "INS",
+          "KBA",
+          "SHIP"
+        ],
+        "rank": 1
+      },
+      {
+        "q": "notify the account holder of a sim change request",
+        "style": "lexical",
+        "gold": "NOTIF",
+        "top": [
+          "SIM",
+          "NOTIF",
+          "DOC"
+        ],
+        "rank": 1
+      },
+      {
+        "q": "do we have to tell the customer before a port actually happens",
+        "style": "paraphrase",
+        "gold": "NOTIF",
+        "top": [
+          "RUNBOOK",
+          "RUNBOOK",
+          "RUNBOOK"
+        ],
+        "rank": null
+      },
+      {
+        "q": "alerting the owner when someone asks to move their number",
+        "style": "paraphrase",
+        "gold": "NOTIF",
+        "top": [
+          "SE",
+          "ORD",
+          "SIM"
+        ],
+        "rank": null
+      },
+      {
+        "q": "secondary review of a held action",
+        "style": "lexical",
+        "gold": "ESC",
+        "top": [
+          "LOCK",
+          "ESC",
+          "AUTH"
+        ],
+        "rank": 1
+      },
+      {
+        "q": "what if no rule covers this kind of request",
+        "style": "paraphrase",
+        "gold": "ESC",
+        "top": [
+          "SIM",
+          "NOTIF",
+          "SIM"
+        ],
+        "rank": null
+      },
+      {
+        "q": "can the person who made the request also approve releasing it",
+        "style": "paraphrase",
+        "gold": "ESC",
+        "top": [
+          "NOTIF",
+          "NOTIF",
+          "SIM"
+        ],
+        "rank": null
+      },
+      {
+        "q": "customer documentation of fraud at no cost",
+        "style": "lexical",
+        "gold": "DOC",
+        "top": [
+          "SIM",
+          "DOC",
+          "LOCK"
+        ],
+        "rank": 1
+      },
+      {
+        "q": "how does a victim report that their line was hijacked",
+        "style": "paraphrase",
+        "gold": "DOC",
+        "top": [
+          "SE",
+          "KBA",
+          "LOCK"
+        ],
+        "rank": null
+      },
+      {
+        "q": "keeping the fraud record so nobody can edit it later",
+        "style": "paraphrase",
+        "gold": "DOC",
+        "top": [
+          "SIM",
+          "DOC",
+          "SHIP"
+        ],
+        "rank": 1
+      },
+      {
+        "q": "review authentication methods annually",
+        "style": "lexical",
+        "gold": "AUD",
+        "top": [
+          "KBA",
+          "AUD",
+          "INS"
+        ],
+        "rank": 1
+      },
+      {
+        "q": "how often do we re-check whether our verification methods still work",
+        "style": "paraphrase",
+        "gold": "AUD",
+        "top": [
+          "RUNBOOK",
+          "RUNBOOK",
+          "RUNBOOK"
+        ],
+        "rank": null
+      },
+      {
+        "q": "should a broken verification method stay available as a backup",
+        "style": "paraphrase",
+        "gold": "AUD",
+        "top": [
+          "KBA",
+          "ORD",
+          "INS"
+        ],
+        "rank": 3
+      }
+    ]
+  }
+}

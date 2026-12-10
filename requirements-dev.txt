@@ -1,0 +1,8 @@
+-r requirements.txt
+# Retrieval experiments (FAISS, pgvector) and tests; not needed by the deployed API.
+langchain-community==0.4.2
+langchain-postgres==0.0.19
+faiss-cpu==1.16.1
+psycopg[binary]==3.3.10
+SQLAlchemy==2.1.10
+pytest==9.1.1

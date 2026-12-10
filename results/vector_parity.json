@@ -1,0 +1,73 @@
+{
+  "vectors": 86230,
+  "queries": 200,
+  "k": 10,
+  "vectors_with_an_exact_twin": 572,
+  "recall_definition": "result correct if its exact score >= the 10th-best exact score",
+  "ef_search_sweep": {
+    "40": {
+      "recall_at_10_pct": 73.5,
+      "queries_short_of_k_pct": 0.0,
+      "p50_ms": 1.51,
+      "p95_ms": 2.89
+    },
+    "100": {
+      "recall_at_10_pct": 74.35,
+      "queries_short_of_k_pct": 0.0,
+      "p50_ms": 2.75,
+      "p95_ms": 4.42
+    },
+    "200": {
+      "recall_at_10_pct": 74.45,
+      "queries_short_of_k_pct": 0.0,
+      "p50_ms": 4.68,
+      "p95_ms": 6.33
+    }
+  },
+  "selective_filter": {
+    "filter": "governing sections, current revision",
+    "rows_matching": 36,
+    "share_of_corpus_pct": 0.042,
+    "global_hnsw_post_filter": {
+      "recall_at_10_pct": 0.0,
+      "queries_short_of_k_pct": 100.0,
+      "p50_ms": 1.34,
+      "p95_ms": 2.24
+    },
+    "global_hnsw_iterative_scan": {
+      "recall_at_10_pct": 0.0,
+      "queries_short_of_k_pct": 100.0,
+      "p50_ms": 104.01,
+      "p95_ms": 115.0
+    },
+    "expression_index_exact_scan": {
+      "recall_at_10_pct": 100.0,
+      "queries_short_of_k_pct": 0.0,
+      "p50_ms": 44.2,
+      "p95_ms": 47.97
+    },
+    "partial_hnsw_index": {
+      "recall_at_10_pct": 100.0,
+      "queries_short_of_k_pct": 0.0,
+      "p50_ms": 0.22,
+      "p95_ms": 0.36
+    }
+  },
+  "faiss_flat_exact_ms_per_query": 3.17,
+  "build_params": {
+    "m16_efc64": {
+      "build_s": 13.8,
+      "recall_ef40_pct": 68.25,
+      "p50_ef40_ms": 1.32,
+      "recall_ef200_pct": 69.35,
+      "p50_ef200_ms": 3.7
+    },
+    "m32_efc200": {
+      "build_s": 56.9,
+      "recall_ef40_pct": 74.0,
+      "p50_ef40_ms": 1.71,
+      "recall_ef200_pct": 74.45,
+      "p50_ef200_ms": 5.37
+    }
+  }
+}

@@ -1,23 +1,58 @@
-# ShipGate (v2)
+# ShipGate (v3)
 
-A hold-and-attest control for SIM change, port-out and device-order fraud.
+A hold-and-attest control for SIM change, port-out and device-order fraud, built
+the way a carrier would run it: a gateway the store calls before it ships a phone
+or moves a number, a streaming decision service behind it, and an analyst console
+on top.
 
-v2 rebuilds v1 around a finding that undermined its central assumption, and
-fixes the seven shortcomings v1's own measurements exposed. The comparison table
-in [RESULTS.md](RESULTS.md) is the short version.
+```
+store / care / app
+      │  POST /v1/actions  (Idempotency-Key)
+      ▼
+Spring Boot gateway ──► Kafka: privileged-actions ──► Python decision service
+  holds the action          (keyed by destination      │  Redis: online features,
+  until a decision;          address for orders)       │         idempotency
+  no answer in 2 s =                                   │  LangGraph agent:
+  held, never allowed                                  │  retrieve → read transcript →
+      ▲                                                │  signed thresholds → decide →
+      └──────────── Kafka: decisions ◄─────────────────┘  verify grounding
+Prometheus scrapes both; alert rules unit-tested with promtool.
+FastAPI + React/TypeScript console: review queue, attestation chain,
+tool-calling account investigator (human approval before any hold).
+```
 
-Every privileged action is checked against the governing policy **text**, not
-against hard-coded numbers. The agent retrieves the section, recovers the
-thresholds from what it retrieved, reads the care transcript for
-social-engineering indicators, decides, verifies that every claim it is about to
-make is supported by a passage it actually cited, and routes the outcome. A hold
-is a proposal; a human approves or rejects it and both outcomes are written to a
-hash-chained attestation log.
+v1 decided in a batch loop. v2 fixed what v1's own measurements exposed (signed
+threshold register, linkage, drift monitor). **v3 builds the production path and
+measures every piece of it**; building it found three real defects, described
+below with before/after numbers.
 
 **All data in this project is synthetic.** There are no real customers,
 employees, orders, transcripts or carrier systems anywhere in it. The fraud
-chains are planted by the generator and the mid-stream tactic shift is planted
-too. Nothing is deployed against a real system.
+chains and the mid-stream tactic shift are planted by the generator. Nothing is
+deployed against a real system.
+
+---
+
+## The stack, and what each piece does here
+
+Every technology below is load-bearing: remove it and a measured property in
+[RESULTS.md](RESULTS.md) breaks.
+
+| Piece | Where | Its job | Measured |
+|---|---|---|---|
+| **LangGraph** | `shipgate/agent.py`, `shipgate/investigator.py` | the decision graph; the tool-calling investigator with an `interrupt()` before any hold | decisions match the policy on ~50k cases; no hold without approval (tested) |
+| **LangChain** | `shipgate/lc/` | document loaders, language-aware code splitters, `Embeddings`, FAISS and PGVector stores, a `BaseRetriever` with RRF fusion, `ChatAnthropic` when a key is set | retrieval benchmarks below |
+| **RAG over policy** | `shipgate/retrieval.py`, `shipgate/register.py` | retrieval finds the section a human reads; the HMAC-signed register supplies the numbers the policy acts on | 100% hold recall under threshold poisoning vs 29.75% without the register |
+| **RAG over code and docs** | `shipgate/ask.py`, `benchmarks/run_code_retrieval.py` | "ask the repository": answers cite `path:start-end`, or say the repo does not cover it | 72-question benchmark incl. 12 unanswerable |
+| **pgvector** | `shipgate/lc/pgstore.py` | 86,230 vectors in Postgres with HNSW | recall and the filtered-search failure below |
+| **Kafka** | `shipgate/online/service.py` | carries actions to the decider and decisions back; at-least-once, commit after produce | 0 lost, 0 conflicting decisions through a SIGKILL |
+| **Redis** | `shipgate/online/featurestore.py` | event-time 30-day address counters (atomic Lua), linkage sizes, decision idempotency | 100% parity with the warehouse on 503,239 orders |
+| **Spring Boot** | `gateway/` (Java 21) | the enforcement point: idempotency, fail-closed, Micrometer metrics | 5 JUnit integration tests against real Kafka and Redis |
+| **Prometheus** | `deploy/prometheus/` | scrapes gateway and decider; recording rules; 6 alerts | rules unit-tested with `promtool test rules`; fail-closed alert fired live |
+| **React + TypeScript** | `console/` (Vite, strict TS) | review queue, evidence, citations, approve/release, attestation chain, investigator | `tsc --noEmit` clean, Vitest |
+| **Terraform** | `deploy/terraform/` | Render web service, worker, gateway, Redis, Postgres as code | `fmt -check` only; see limits |
+| **DuckDB + Parquet** | `shipgate/features.py` | the 1.5M-session warehouse | |
+| **FastAPI** | `shipgate/api.py` | console API, investigator endpoints, `/metrics` | |
 
 ---
 
@@ -92,41 +127,17 @@ the system scores the chain and the operator rather than the event.
 
 ---
 
-## What is in the box
-
-```
-shipgate/
-  corpus.py       versioned policy knowledge base (3 generations per family)
-  retrieval.py    hand-written BM25 + latent-semantic hybrid, version filter,
-                  injection filter, threshold recovery from prose
-  policy.py       the decision function: pure f(evidence, thresholds)
-  generate.py     the synthetic warehouse and the planted fraud chains
-  transcript.py   contact transcripts and social-engineering marker detection
-  features.py     DuckDB views and the policy-effectiveness analysis
-  agent.py        the LangGraph state graph
-  attest.py       hash-chained append-only attestation log
-  register.py     signed policy register (HMAC over every threshold)
-  linkage.py      union-find over shared instruments and devices
-  ranker.py       hold-queue ordering, trained on matured outcomes
-  monitor.py      CUSUM drift monitor over matured outcomes
-  api.py          FastAPI service
-  demo_bundle.py  builds the small deployable slice
-static/           the review console
-experiments/      run_eval.py, run_attacks.py, run_ops.py, reference_grader.py
-tests/            pytest suite
-mutate.py         planted-bug check
-```
-
-### The agent graph
+### The decision graph
 
 `classify → retrieve → read_transcript → recover_thresholds → decide →
 verify_grounding → route`
 
-Built on LangGraph 1.2.25 with langchain-core 1.9.2.
-
-What the agent is **not** given: the policy thresholds, and the
-social-engineering marker count. It has to retrieve the first and read the
-second off the transcript. `clean_evidence()` strips both, and a test asserts it.
+What the agent is **not** given: the policy thresholds and the
+social-engineering marker count. The thresholds come from the signed register;
+the markers are read off the transcript. `clean_evidence()` strips both and a
+test asserts it. In the online path the address and linkage features are not
+taken from the caller either: the decision service drops them and serves them
+from Redis.
 
 ### The signed policy register, and what it fixed
 
@@ -169,81 +180,61 @@ below quantifies exactly that.
 
 ---
 
-## How to run it
+---
 
-```bash
-pip install -r requirements.txt
+## What building the production path found
 
-python -m shipgate.corpus        # build the policy index
-python -m shipgate.register      # extract and sign the thresholds
-python -m shipgate.generate      # build the warehouse (~3 min, ~175 MB)
-python -m shipgate.features      # policy-effectiveness analysis
-python -m shipgate.demo_bundle   # build the deployable slice
+Three defects, each caught by a measurement added in v3, each fixed and re-measured.
 
-cd experiments
-python run_eval.py --gold 500    # two-tier eval over ~50k cases (~9 min)
-python run_attacks.py            # attacks and ablations (~25 min)
-python run_ops.py                # queue ranking and drift detection
+1. **Training/serving skew in v2's own features.** Replaying every order through
+   Redis and comparing with the warehouse showed 1,587 sessions disagreeing on the
+   30-day address counts, 20 of them enough to flip a decision. The batch job
+   ordered same-day orders by session id, not by time. The batch definition was
+   moved to event time, the warehouse regenerated, and every v2 evaluation re-run.
+   Parity is now 100% on 503,239 orders.
+2. **Orders decided out of time order.** Kafka keyed by session spread one
+   address's orders over partitions; 4 of 8,384 got a count computed before an
+   earlier order to the same address was in. Orders are now keyed by destination
+   address (in the gateway and the producer): 0 of 8,384.
+3. **Half a second of waiting per request.** The first end-to-end run had a 653 ms
+   median: the decider waited to fill a batch of 100 that never fills at 16
+   requests in flight. It now decides what has arrived: 145 ms median at ~105
+   requests/s, which is queueing on one decider (Little's law), not compute.
 
-cd .. && python -m pytest tests -q
-python mutate.py                 # planted-bug check
-uvicorn shipgate.api:app --reload
+One more, about the method rather than the system: three end-to-end runs failed
+~100 early requests closed and two plausible fixes did not help. The real cause
+was that each run's fresh consumer group re-decided the previous runs' backlog
+first. Topics are now recreated per run. The two readiness gates added along the
+way (gateway health waits for its listener; the decider exports its assigned
+partitions) are correct and kept, but they are not claimed as the fix.
+
+---
+
+## What is in the box
+
 ```
-
----
-
-## Deploying to Render
-
-The repository commits `data/demo/` (about 8 MB: every governing policy document,
-a slice of the distractor corpus, and 2,500 sessions) and ignores the full
-warehouse and corpus. The service runs on that slice, so the whole code path is
-live — real retrieval over a real index, real policy versions, the real agent —
-at a size that deploys.
-
-**From the Render dashboard**
-
-1. Push this repository to GitHub.
-2. Render → **New** → **Blueprint**, point it at the repository. `render.yaml`
-   is picked up and creates the web service.
-3. Or **New** → **Web Service** → Python, with
-   build `pip install -r requirements.txt`
-   and start `uvicorn shipgate.api:app --host 0.0.0.0 --port $PORT`.
-4. Health check path: `/api/health`.
-
-The Dockerfile is there if you would rather deploy a container; `render.yaml`
-uses the Python runtime because it is faster to build.
-
-Two things to know about the free plan: the service sleeps when idle, and the
-first request after a sleep pays for building the retrieval index, which takes a
-few seconds on the demo slice. The filesystem is ephemeral, so the attestation
-log resets on redeploy — fine for a demo, and not to be described as durable.
-
-### Endpoints
-
-| Route | What it does |
-|---|---|
-| `GET /` | review console |
-| `GET /api/health` | index size, session count, attestation count |
-| `GET /api/queue` | the review queue, holds first |
-| `GET /api/session/{id}` | runs the agent and returns decision, evidence, recovered thresholds, cited passages, transcript |
-| `POST /api/review/{id}` | approve or release; a release must cite a section |
-| `GET /api/attestation` | chain verification and recent records |
-| `GET /api/metrics` | the measured results in this README |
-
----
-
-## Scale
-
-| Layer | Size |
-|---|---|
-| Sessions | 1,500,000 over 120 days |
-| Events | 4,549,189 (login, action, fulfilment, delivery, notification, lock change) |
-| Care transcripts | 202,257 |
-| Accounts / reps / stores / addresses | 500,000 / 2,500 / 400 / 700,000 |
-| Policy corpus | 9,025 documents, 89,768 chunks |
-| Eval cases | 49,928 tier 1, 500 gold tier 2, 10,000 for attacks and ablations |
-
-Stored as Parquet partitioned by day, queried with DuckDB.
+gateway/                 Spring Boot 3.5 / Java 21 enforcement point + JUnit
+console/                 React 19 + TypeScript (Vite) console, built into static/
+shipgate/
+  agent.py               LangGraph decision graph
+  investigator.py        tool-calling LangGraph investigator, interrupt before a hold
+  ask.py                 ask-the-repository with file:line citations
+  lc/                    LangChain: loaders, embeddings, FAISS, PGVector, retrievers
+  online/                Kafka decision service, Redis feature store, Prometheus metrics
+  register.py            HMAC-signed policy register
+  policy.py              the decision function: pure f(evidence, thresholds)
+  retrieval.py           BM25 + LSA index with version and injection filters
+  corpus.py              versioned policy corpus (3 generations per family)
+  generate.py            1.5M-session warehouse with planted fraud chains
+  transcript.py, linkage.py, ranker.py, monitor.py, attest.py, features.py, api.py
+deploy/prometheus/       scrape config, recording + alert rules, rule unit tests
+deploy/terraform/        Render infrastructure
+docker-compose.yml       the whole stack locally
+experiments/             evals, attacks, ops, feature parity, stream, e2e, investigator
+benchmarks/              policy and code retrieval, vector parity
+tests/                   pytest (Python), gateway/src/test (JUnit), console/src/*.test.ts
+mutate.py                planted-bug check
+```
 
 ---
 
@@ -252,76 +243,169 @@ Stored as Parquet partitioned by day, queried with DuckDB.
 Full tables in [RESULTS.md](RESULTS.md), rendered from `results/*.json` by
 `experiments/make_results_md.py` so the write-up cannot drift from the runs.
 
-Headlines, on 49,928 cases:
+**The decision (49,928 cases, re-run on the corrected v3 data)**
 
-- **99.98%** decision accuracy against what the current policy requires, with the
-  agent having had to retrieve the section and recover the thresholds itself
-- **100%** of findings fully grounded; **100%** citation precision across 1,561
-  required holds; zero stale citations
-- **100%** hold recall, **99.36%** hold precision. The ten false holds all trace
-  to the transcript detector over-counting an indicator (0.35% of contacts), which
-  errs toward holding rather than releasing
-- **99.65%** of indicator counts recovered exactly from transcript text, with
-  **0%** under-counting
-- Tier 2, an independently written grader on 500 gold cases: **100%** pass and
-  **100%** raw agreement with tier 1, which is what licenses the cheap grader
-  across the whole set
-- **36 of 36** planted bugs caught
-- 8.58 ms per case, 2.15 retrieval queries per case
+- **99.972%** decision accuracy against what the current policy requires;
+  **99.99%** grounded (5 cases where the governing section was crowded out are
+  escalated, not released); **99.78%** citation precision over 2,259 holds;
+  **0%** stale citations; 6.5 ms per case
+- An independently written grader agrees on **500 of 500** gold cases
+- Under threshold poisoning, hold recall is **29.75%** with no defence, with the
+  injection filter, and with provenance checking; **100%** with the signed register
+- Policy effectiveness: **93.26%** of planted fraud held, at a **4.59%** hold rate
+  of which **12.18%** is fraud. Social-engineering chains after the planted tactic
+  shift are the weak spot (**77.52%** recall overall); the CUSUM monitor on matured
+  outcomes flags the shift 20 days after it starts, while the hold rate never
+  leaves its band
 
-And the findings that are not flattering, which are the useful ones:
+**Checks:** 135 pytest tests, 5 JUnit integration tests against real Kafka and
+Redis, 5 Vitest tests, `tsc --noEmit` strict, 4 promtool rule-test groups, and
+**58 of 58** planted bugs caught (the full run caught 56; the two survivors were
+real test gaps, now closed and re-checked).
 
-- A correctly applied policy holds **3.12%** of privileged actions and only
-  **13.95%** of that queue is actually fraud. The review load is the real cost of
-  the control.
-- After the planted tactic shift at day 70, recall on social-engineering chains
-  falls from **100% to 42.24%** while the hold rate moves from 3.161% to 3.055%.
-  The surface metric stays quiet through a halving of detection.
-- The regex injection filter does **nothing** against threshold poisoning: hold
-  recall 48.53% with and without it. Provenance checking does not restore
-  detection either; it converts 1,827 silent releases into explicit escalations.
-  That is a better failure, not a fix.
+**The production path (v3)**
+
+- Redis online features vs the warehouse: **100%** match on 503,239 orders
+  (99.68% before the event-time fix, with 20 decisions flipping)
+- Kafka, 25,086 actions: **154/s** on one decider, **243/s** on two; 0 lost,
+  0 duplicated, 0 orders with wrong online features; decisions match the policy
+  label on **99.968%**
+- SIGKILL after producing, before committing: 100 actions redelivered, **100**
+  answered from the stored decision, **0** conflicting, **0** double-counted;
+  next decision **~10 s** after the kill. With idempotency switched off the same
+  crash leaves **33** orders counted twice in the address windows
+- End to end through the gateway, 3,000 actions at concurrency 16: **105
+  requests/s**, p50 **146 ms** / p99 **225 ms**, enforcement matches the policy
+  label on **99.967%**; 300 retries with the same key all answered from store
+  (p50 17 ms); with the decider stopped, **76 of 76** actions held and the
+  fail-closed alert went pending at 34 s and firing 2 minutes later
+- Retrieval, stated as it is: on policy questions BM25 reaches 50% hit@1 and the
+  LSA hybrid only ties it; on code questions code-aware BM25 finds the right file
+  first for **77%** of identifier questions but only **27%** of paraphrased ones.
+  pgvector HNSW recall plateaus near **74%** on these vectors, and a selective
+  filter on a global HNSW index returned **zero rows on every query**; a partial
+  HNSW index fixes it (100% recall, 0.22 ms)
+
+---
+
+## How to run it
+
+Everything at once (needs Docker):
+
+```bash
+docker compose up --build
+# console http://localhost:8000   gateway http://localhost:8081   prometheus http://localhost:9090
+```
+
+Piece by piece, as the measurements were run:
+
+```bash
+pip install -r requirements-dev.txt
+python -m shipgate.corpus && python -m shipgate.register
+python -m shipgate.generate && python -m shipgate.features && python -m shipgate.demo_bundle
+
+# batch evaluation (v2 suite, re-run on v3 data)
+cd experiments && python run_eval.py --gold 500 && python run_ops.py && python run_attacks.py && cd ..
+
+# online path (needs Kafka on :9092, Redis on SHIPGATE_REDIS_URL)
+python experiments/run_feature_parity.py
+python experiments/run_stream.py              # load, two consumers, crash (c), no-idempotency crash (d)
+(cd gateway && mvn package) && python experiments/run_e2e.py
+
+# retrieval and the investigator
+python benchmarks/run_policy_retrieval.py && python benchmarks/run_code_retrieval.py
+python benchmarks/run_vector_parity.py        # needs Postgres with pgvector
+python experiments/run_investigator.py
+python -m shipgate.ask "what happens if the decision service is down?"
+
+# checks
+python -m pytest tests -q && python mutate.py
+(cd gateway && mvn test) && (cd console && npm ci && npm run build && npm test)
+promtool test rules deploy/prometheus/shipgate.rules.test.yml
+python experiments/make_results_md.py
+```
+
+`ANTHROPIC_API_KEY` in the environment switches the investigator and
+`shipgate.ask` to Claude through `langchain-anthropic`. Set it as an environment
+variable (Render dashboard, or your shell); never commit it or paste it into
+code. Without it they run as described under limits.
+
+---
+
+## Deploying
+
+**Render, quick:** `render.yaml` deploys the API and console (Python runtime) on
+the committed demo slice: every governing policy document, 11,457 distractor
+chunks, 2,500 sessions. Push to GitHub, then Render → New → Blueprint.
+
+**Render, full:** `deploy/terraform/` describes the API, the decision worker, the
+gateway (Docker), Redis (`noeviction`, because an evicted idempotency key would
+let a redelivered action be decided twice) and Postgres. Render has no managed
+Kafka; point `kafka_bootstrap` and the SASL variables at one. Pass secrets as
+`TF_VAR_...` environment variables.
+
+The free plan sleeps when idle and its filesystem is ephemeral: the attestation
+log and paused investigations reset on redeploy.
+
+### Endpoints
+
+| Route | What it does |
+|---|---|
+| `GET /` | React console |
+| `GET /api/health` | index size, signed thresholds, sessions, attestations |
+| `GET /api/queue`, `GET /api/session/{id}` | review queue; run the agent on one action |
+| `POST /api/review/{id}` | approve or release a hold (release must cite a section) |
+| `GET /api/attestation` | hash-chain check and recent records |
+| `POST /api/investigate/{account_id}` | run the investigator; pauses if it proposes a hold |
+| `POST /api/investigate/resume/{thread_id}` | approve or decline the proposed hold |
+| `GET /metrics` | Prometheus metrics |
+| gateway `POST /v1/actions` | the enforcement call a channel makes |
+| gateway `GET /actuator/prometheus` | gateway metrics |
+
+---
 
 ## Limits, stated plainly
 
-- Everything is synthetic. No real customer, employee, order, transcript or
-  carrier system. Not deployed against anything real.
-- **Policy document bodies are synthetic restatements written for this project.**
-  No regulatory text is reproduced. The citation identifiers are real and point
-  at the obligations the restatements paraphrase, so a reader can check them.
-- The fraud chains and the drift are planted by `generate.py`, so detection
-  figures describe this generator, not the world.
-- Decision accuracy measures whether the agent **retrieves the right section,
-  recovers the right thresholds and reads the markers correctly**. Once the
-  thresholds are recovered, the comparison is deterministic arithmetic. It is not
-  a measure of independent legal reasoning.
-- No LLM is called at inference time. The reasoning path is deterministic. That
-  keeps a 50,000-case eval affordable and reproducible; it also means nothing
-  here demonstrates LLM answer quality.
-- The distractor corpus is programmatically generated filler. It makes retrieval
-  discriminate, but its vocabulary is narrow compared with a real knowledge base
-  (511 index terms), so retrieval is easier here than it would be in production.
-- Cohen's kappa is degenerate when both graders pass everything; read the raw
-  agreement and the disagreement list instead.
-- Address concentration is computed over the generated order history, so it is
-  internally consistent but not calibrated against real reshipping behaviour.
-- The console is vanilla JavaScript, not React.
-- **The queue-ranking precision figures are an upper bound, not a forecast.**
-  These sessions were generated from rules, so a tree ensemble can rediscover the
-  generating process. What the result supports is the architectural claim — the
-  queue is highly rankable, so ordering it is the right move — and the shape of
-  the recall-versus-review-effort curve. A leakage check is run alongside it: no
-  numeric column separates fraud with a single threshold, and the strongest
-  feature accounts for 27% of the signal. An earlier version of this data did
-  have such a column and the ranker scored perfectly by learning it, which is
-  why the check exists.
-- The register's signing key is a build-time constant here. In a deployment it
-  would be a managed key and the register would sit behind its own service with
-  its own access control. Not built.
-- The drift monitor's detection delay is close to the floor for an
-  outcome-based monitor at this label delay, but it is still 20 days. Nothing
-  here detects a tactic shift faster than outcomes mature.
-- Adversarial adaptation is not modelled: the planted attackers do not change
-  behaviour in response to being caught.
-- The attestation log is a local append-only file. On an ephemeral host it resets
-  on redeploy.
+- **Everything is synthetic.** No real customer, employee, order, transcript or
+  carrier system. Policy bodies are restatements written for this project; the
+  citation identifiers are real so a reader can check them. Detection figures
+  describe this generator, not the world.
+- **No live LLM call has been measured.** No API key was available in the build
+  environment. The decision agent never calls an LLM by design (the policy
+  decides). The investigator and `shipgate.ask` call Claude through
+  `langchain-anthropic` when `ANTHROPIC_API_KEY` is set; every figure for them
+  here comes from the recorded planner, which drives the same tools in a fixed
+  order. Its 100% scores test the tools, the approval interrupt, the label
+  firewall and the grounding check, and are close to tautological (it evaluates
+  exactly the actions the label is defined over). They are not evidence about
+  LLM judgement.
+- **The grounding check on summaries is a presence check.** It catches invented
+  session ids, rules, documents and derived figures; a wrong small number passes
+  if any tool printed that number.
+- **No pretrained embedding model.** huggingface.co was not reachable, so the
+  dense arm is LSA fitted on the corpus. That is why hybrid retrieval only ties
+  BM25 and paraphrased questions are weak. `SHIPGATE_EMBEDDINGS=hf` switches to a
+  sentence-transformer where one can be downloaded; that path is not measured.
+- **The code-retrieval improvement is partly fitted.** The BM25 tokeniser was
+  rebuilt after reading the first version's failures on the same 72 questions,
+  which were written by the code's author.
+- **Terraform is not validated.** `terraform fmt -check` passes, but
+  `terraform validate` needs the Render provider from registry.terraform.io, which
+  was blocked. Run `terraform init && terraform validate` before `plan`.
+- **docker-compose was validated (`docker compose config`) but not run:** no
+  Docker daemon in the build environment. Every service in it was run natively
+  for the measurements (Kafka 4.3.2 KRaft, Redis 7.0, Postgres 16 + pgvector 1.0.0,
+  Prometheus 3.5, the gateway jar).
+- **Single-node everything.** One Kafka broker, replication factor 1, one Redis.
+  Throughput is two CPU cores shared with the load generator.
+- **The gateway reads every decision on every instance** (own consumer group per
+  instance). Fine for a few instances; past that, a per-instance reply topic.
+- **Render has no managed Kafka**; the full deploy needs one from elsewhere. The
+  quick Render deploy runs the API and console only.
+- The register's signing key is a build-time constant; the attestation log is a
+  local file; paused investigations live in memory. All three reset on an
+  ephemeral host and would be a managed key, a database and a checkpointer store
+  in production.
+- Queue-ranking precision is an upper bound (rule-generated data); the drift
+  monitor's 20-day delay is the floor for an outcome-based monitor at a 14-day
+  label delay; attackers do not adapt to being caught.

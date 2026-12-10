@@ -8,7 +8,7 @@
   },
   "policy_effectiveness_overall": {
     "tp": 8393.0,
-    "fp": 60506.0,
+    "fp": 60502.0,
     "fn": 607.0,
     "recall_pct": 93.26,
     "precision_pct": 12.18,
@@ -133,7 +133,7 @@
     },
     {
       "label_rules": "R_SHIP",
-      "n": 9178
+      "n": 9174
     },
     {
       "label_rules": "R_ORD",
@@ -149,7 +149,7 @@
     },
     {
       "label_rules": "R_LOCK",
-      "n": 1722
+      "n": 1721
     },
     {
       "label_rules": "R_SE",
@@ -270,25 +270,25 @@
       "fraud_orders": 7.0
     },
     {
-      "ship_addr_id": 41353,
-      "orders": 10,
-      "accounts": 10,
-      "fraud_orders": 8.0
-    },
-    {
-      "ship_addr_id": 434585,
+      "ship_addr_id": 133596,
       "orders": 10,
       "accounts": 10,
       "fraud_orders": 7.0
     },
     {
-      "ship_addr_id": 483215,
+      "ship_addr_id": 111165,
       "orders": 10,
       "accounts": 10,
       "fraud_orders": 7.0
     },
     {
       "ship_addr_id": 697890,
+      "orders": 10,
+      "accounts": 10,
+      "fraud_orders": 7.0
+    },
+    {
+      "ship_addr_id": 483215,
       "orders": 10,
       "accounts": 10,
       "fraud_orders": 7.0

@@ -1,0 +1,19 @@
+{
+  "first_run_poll_timeout_0_5s": {
+    "load": {
+      "wall_s": 124.1,
+      "requests_per_s": 24.2,
+      "latency_ms_p50": 653.5,
+      "latency_ms_p95": 712.3,
+      "latency_ms_p99": 759.0,
+      "enforcement_counts": {
+        "HELD_FOR_REVIEW": 149,
+        "PROCEED": 2766,
+        "ESCALATED": 85
+      },
+      "enforcement_matches_policy_label_pct": 99.967,
+      "fail_closed": 0
+    }
+  },
+  "later_runs_note": "Runs 2-4 failed 94-129 early requests closed. Cause, found on the fourth: each run started the decider under a fresh consumer group reading from the earliest offset, so it first re-decided every earlier run's backlog while new requests waited past the 2 s timeout. Fixed by recreating the topics per run. Two readiness gates added while diagnosing (gateway health waits for its listener's partitions; decider exports assigned partitions) are kept because they are correct, but they were not the cause."
+}

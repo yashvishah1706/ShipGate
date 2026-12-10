@@ -185,6 +185,41 @@ def metrics():
     return out
 
 
+_investigator = None
+
+
+def _inv():
+    global _investigator
+    if _investigator is None:
+        from .investigator import Investigator
+        _investigator = Investigator()
+    return _investigator
+
+
+@app.post("/api/investigate/{account_id}")
+def investigate(account_id: int):
+    """Run the tool-calling investigator. A proposed hold pauses for approval."""
+    return _inv().start(account_id)
+
+
+class Approval(BaseModel):
+    approve: bool
+    reviewer: str
+
+
+@app.post("/api/investigate/resume/{thread_id}")
+def investigate_resume(thread_id: str, body: Approval):
+    try:
+        return _inv().resume(thread_id, body.approve, body.reviewer)
+    except (KeyError, IndexError):
+        raise HTTPException(404, "no paused investigation with that id (threads live in memory)")
+
+
+from prometheus_client import make_asgi_app  # noqa: E402
+
+app.mount("/metrics", make_asgi_app())
+
+
 @app.get("/")
 def root():
     f = STATIC / "index.html"

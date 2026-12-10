@@ -1,0 +1,72 @@
+{"q": "Where is the HMAC signature on a policy register entry verified?", "gold": ["shipgate/register.py"], "type": "lexical"}
+{"q": "How does the gateway handle a missing Idempotency-Key header?", "gold": ["gateway/src/main/java/com/shipgate/gateway/ActionController.java"], "type": "lexical"}
+{"q": "What does the Lua script in the feature store do for a session already counted?", "gold": ["shipgate/online/featurestore.py"], "type": "lexical"}
+{"q": "Where is reciprocal rank fusion implemented?", "gold": ["shipgate/lc/retriever.py"], "type": "lexical"}
+{"q": "Which function computes union-find linkage components over payment instruments and devices?", "gold": ["shipgate/linkage.py"], "type": "lexical"}
+{"q": "Where is the CUSUM drift statistic computed?", "gold": ["shipgate/monitor.py"], "type": "lexical"}
+{"q": "Where are EVIDENCE_DEFAULTS defined and applied by normalise_evidence?", "gold": ["shipgate/policy.py"], "type": "lexical"}
+{"q": "How does verify_claims decide a citation is unsupported?", "gold": ["shipgate/agent.py"], "type": "lexical"}
+{"q": "What does the DecisionWaiter KafkaListener do with an incoming decision?", "gold": ["gateway/src/main/java/com/shipgate/gateway/DecisionWaiter.java"], "type": "lexical"}
+{"q": "Which Enforcement value is returned when no decision arrives, HELD_PENDING_DECISION?", "gold": ["gateway/src/main/java/com/shipgate/gateway/Enforcement.java", "gateway/src/main/java/com/shipgate/gateway/ActionController.java"], "type": "lexical"}
+{"q": "Where is the hash chain of the AttestationLog verified?", "gold": ["shipgate/attest.py"], "type": "lexical"}
+{"q": "What metrics does the decision service export, like shipgate_decision_latency_seconds?", "gold": ["shipgate/online/metrics.py"], "type": "lexical"}
+{"q": "Where is the ShipGateGatewayFailingClosed alert defined?", "gold": ["deploy/prometheus/shipgate.rules.yml"], "type": "lexical"}
+{"q": "Which Terraform resource creates the Redis instance with noeviction?", "gold": ["deploy/terraform/main.tf"], "type": "lexical"}
+{"q": "How does the RecordedPlanner choose its next tool call?", "gold": ["shipgate/investigator.py"], "type": "lexical"}
+{"q": "Where does check_claims extract rule ids and doc ids from a summary?", "gold": ["shipgate/investigator.py"], "type": "lexical"}
+{"q": "Where is looks_like_injection used to filter planted instructions in retrieval?", "gold": ["shipgate/retrieval.py", "shipgate/lc/retriever.py"], "type": "lexical"}
+{"q": "Where is MarkdownHeaderTextSplitter used to split documentation?", "gold": ["shipgate/lc/loaders.py"], "type": "lexical"}
+{"q": "How is the HNSW index created in pgvector with m and ef_construction?", "gold": ["shipgate/lc/pgstore.py"], "type": "lexical"}
+{"q": "Where is the LSAEmbeddings class fit and saved?", "gold": ["shipgate/lc/embeddings.py"], "type": "lexical"}
+{"q": "Which endpoint in api.py records a reviewer decision to the attestation log?", "gold": ["shipgate/api.py"], "type": "lexical"}
+{"q": "Where does reviewError enforce that a release cites a section?", "gold": ["console/src/format.ts"], "type": "lexical"}
+{"q": "Where is the partitionKey for orders chosen in the gateway?", "gold": ["gateway/src/main/java/com/shipgate/gateway/ActionController.java"], "type": "lexical"}
+{"q": "Where is the reference_grader anchor 'Where at least' parsed?", "gold": ["experiments/reference_grader.py"], "type": "lexical"}
+{"q": "Where are the 52 mutations for mutation testing listed?", "gold": ["mutate.py"], "type": "lexical"}
+{"q": "Where is the HistGradientBoosting ranker trained and its permutation importance checked?", "gold": ["shipgate/ranker.py"], "type": "lexical"}
+{"q": "Where is DRIFT_DAY and FRAUD_MIX defined for the data generator?", "gold": ["shipgate/generate.py"], "type": "lexical"}
+{"q": "Which function in transcript.py counts social engineering markers?", "gold": ["shipgate/transcript.py"], "type": "lexical"}
+{"q": "Where is the kill-after-producing crash test in run_stream?", "gold": ["experiments/run_stream.py", "shipgate/online/service.py"], "type": "lexical"}
+{"q": "Where does the investigator's place_hold tool call interrupt?", "gold": ["shipgate/investigator.py"], "type": "lexical"}
+{"q": "How does the system stop someone from lowering a fraud threshold by editing a policy document?", "gold": ["shipgate/register.py", "shipgate/agent.py"], "type": "paraphrase"}
+{"q": "What happens if the same request is retried by the store app after a timeout?", "gold": ["gateway/src/main/java/com/shipgate/gateway/ActionController.java"], "type": "paraphrase"}
+{"q": "How do we avoid counting the same order twice when a message comes back after a crash?", "gold": ["shipgate/online/featurestore.py", "shipgate/online/service.py"], "type": "paraphrase"}
+{"q": "How are the keyword search and the meaning-based search results combined?", "gold": ["shipgate/lc/retriever.py"], "type": "paraphrase"}
+{"q": "How do we find groups of accounts run by one fraud ring that share cards or phones?", "gold": ["shipgate/linkage.py"], "type": "paraphrase"}
+{"q": "How do we notice that a new kind of fraud has started slipping through?", "gold": ["shipgate/monitor.py"], "type": "paraphrase"}
+{"q": "What value does a missing piece of evidence take so that no rule fires by accident?", "gold": ["shipgate/policy.py", "shipgate/agent.py"], "type": "paraphrase"}
+{"q": "How does the agent check that the sections it quotes really back up its decision?", "gold": ["shipgate/agent.py"], "type": "paraphrase"}
+{"q": "If the decision service is down, does the store let the phone ship?", "gold": ["gateway/src/main/java/com/shipgate/gateway/ActionController.java", "gateway/src/main/java/com/shipgate/gateway/Enforcement.java"], "type": "paraphrase"}
+{"q": "How can an auditor tell whether someone edited old review records?", "gold": ["shipgate/attest.py"], "type": "paraphrase"}
+{"q": "What gets paged when a decision lacks support from the signed rules?", "gold": ["deploy/prometheus/shipgate.rules.yml"], "type": "paraphrase"}
+{"q": "How is the whole system deployed to the hosting provider as code?", "gold": ["deploy/terraform/main.tf"], "type": "paraphrase"}
+{"q": "Who has to say yes before the investigation assistant can freeze an order?", "gold": ["shipgate/investigator.py"], "type": "paraphrase"}
+{"q": "How do we keep fraud answers and employee flags out of what the assistant can see?", "gold": ["shipgate/investigator.py"], "type": "paraphrase"}
+{"q": "How do we keep orders to the same house in the right time order on the message bus?", "gold": ["gateway/src/main/java/com/shipgate/gateway/ActionController.java", "experiments/run_stream.py"], "type": "paraphrase"}
+{"q": "How do we check the live counters match what the nightly batch computed?", "gold": ["experiments/run_feature_parity.py"], "type": "paraphrase"}
+{"q": "How is a second, independent judge of the right answer built for the gold cases?", "gold": ["experiments/reference_grader.py"], "type": "paraphrase"}
+{"q": "How do we prove the tests would notice if someone broke a rule in the code?", "gold": ["mutate.py"], "type": "paraphrase"}
+{"q": "How is the review queue ordered so analysts see the riskiest items first?", "gold": ["shipgate/ranker.py", "shipgate/api.py"], "type": "paraphrase"}
+{"q": "How are the fake customers, stores and employees created?", "gold": ["shipgate/generate.py"], "type": "paraphrase"}
+{"q": "How do we read pressure tactics out of a call conversation?", "gold": ["shipgate/transcript.py"], "type": "paraphrase"}
+{"q": "Where does the reviewer screen ask for a name and a reason before approving?", "gold": ["console/src/components/SessionDetail.tsx"], "type": "paraphrase"}
+{"q": "How does the web page talk to the backend server?", "gold": ["console/src/api.ts"], "type": "paraphrase"}
+{"q": "How is a slice of the data packaged small enough to host for free?", "gold": ["shipgate/demo_bundle.py"], "type": "paraphrase"}
+{"q": "How do we tell which old policy versions are no longer in force?", "gold": ["shipgate/corpus.py", "shipgate/config.py"], "type": "paraphrase"}
+{"q": "How is the result table in the write-up produced from the experiment outputs?", "gold": ["experiments/make_results_md.py"], "type": "paraphrase"}
+{"q": "How are poisoned documents with lower thresholds tested against the system?", "gold": ["experiments/run_attacks.py"], "type": "paraphrase"}
+{"q": "Where is the program that turns the store's request into a message for the decision service?", "gold": ["gateway/src/main/java/com/shipgate/gateway/ActionController.java"], "type": "paraphrase"}
+{"q": "How is each long source file cut into pieces that keep functions whole?", "gold": ["shipgate/lc/loaders.py"], "type": "paraphrase"}
+{"q": "How are all the services started together on one laptop?", "gold": ["docker-compose.yml"], "type": "paraphrase"}
+{"q": "How do I configure single sign-on with Okta for the console?", "gold": [], "type": "out_of_scope"}
+{"q": "What is the Kubernetes Helm chart for autoscaling the gateway pods?", "gold": [], "type": "out_of_scope"}
+{"q": "How are push notifications sent to the customer's iPhone app?", "gold": [], "type": "out_of_scope"}
+{"q": "Which GraphQL schema exposes billing invoices?", "gold": [], "type": "out_of_scope"}
+{"q": "How is the Snowflake warehouse partitioned by region?", "gold": [], "type": "out_of_scope"}
+{"q": "Where is the Android SDK for retail point of sale?", "gold": [], "type": "out_of_scope"}
+{"q": "How do we rotate the TLS certificates on the load balancer?", "gold": [], "type": "out_of_scope"}
+{"q": "What is the refund policy for prepaid plans in Canada?", "gold": [], "type": "out_of_scope"}
+{"q": "How is the Spark job for churn prediction scheduled in Airflow?", "gold": [], "type": "out_of_scope"}
+{"q": "Where are the Figma design tokens for the mobile app?", "gold": [], "type": "out_of_scope"}
+{"q": "How does the chatbot greet customers in Spanish?", "gold": [], "type": "out_of_scope"}
+{"q": "What is the SLA for 5G home internet installations?", "gold": [], "type": "out_of_scope"}

@@ -1,0 +1,70 @@
+rule_files:
+  - shipgate.rules.yml
+evaluation_interval: 1m
+tests:
+  - interval: 1m
+    input_series:
+      - series: 'shipgate_ungrounded_decisions_total'
+        values: '0 0 0 1 1 1'
+    alert_rule_test:
+      - eval_time: 2m
+        alertname: ShipGateUngroundedDecision
+        exp_alerts: []
+      - eval_time: 4m
+        alertname: ShipGateUngroundedDecision
+        exp_alerts:
+          - exp_labels: {severity: page}
+            exp_annotations: {summary: "A decision failed the grounding check"}
+
+  - interval: 1m
+    input_series:
+      - series: 'shipgate_gateway_fail_closed_total'
+        values: '0+0x5 0+30x10'
+    alert_rule_test:
+      - eval_time: 5m
+        alertname: ShipGateGatewayFailingClosed
+        exp_alerts: []
+      - eval_time: 14m
+        alertname: ShipGateGatewayFailingClosed
+        exp_alerts:
+          - exp_labels: {severity: page}
+            exp_annotations: {summary: "Gateway is holding actions because no decision arrives in time"}
+
+  - interval: 1m
+    input_series:
+      - series: 'shipgate_consumer_lag_messages{partition="0"}'
+        values: '200x3 1500x10'
+      - series: 'shipgate_consumer_lag_messages{partition="1"}'
+        values: '0x13'
+    alert_rule_test:
+      - eval_time: 5m
+        alertname: ShipGateConsumerLag
+        exp_alerts: []
+      - eval_time: 10m
+        alertname: ShipGateConsumerLag
+        exp_alerts:
+          - exp_labels: {severity: ticket}
+            exp_annotations: {summary: "Decision service is falling behind privileged-actions"}
+
+  # 5% holds: in band, no alert. Then 100% holds: a broken deploy.
+  - interval: 1m
+    input_series:
+      - series: 'shipgate_decisions_total{decision="HOLD",threshold_source="signed_register"}'
+        values: '0+5x10 50+100x20'
+      - series: 'shipgate_decisions_total{decision="ALLOW",threshold_source="signed_register"}'
+        values: '0+95x10 950+0x20'
+    promql_expr_test:
+      - expr: round(shipgate:hold_ratio:rate5m * 100)
+        eval_time: 8m
+        exp_samples:
+          - labels: '{}'
+            value: 5
+    alert_rule_test:
+      - eval_time: 9m
+        alertname: ShipGateHoldRateOutOfBand
+        exp_alerts: []
+      - eval_time: 29m
+        alertname: ShipGateHoldRateOutOfBand
+        exp_alerts:
+          - exp_labels: {severity: ticket}
+            exp_annotations: {summary: "Hold rate outside its normal band: check the last deploy"}

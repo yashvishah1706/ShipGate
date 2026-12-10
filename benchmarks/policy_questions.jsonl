@@ -1,0 +1,60 @@
+{"q": "what order value counts as high value for equipment", "gold": "ORD", "style": "lexical"}
+{"q": "how recently must a shipping destination be added to count as newly added", "gold": "ORD", "style": "lexical"}
+{"q": "can we release a pricey phone order to the warehouse if the delivery address showed up yesterday", "gold": "ORD", "style": "paraphrase"}
+{"q": "expensive handset going to an address the customer only just put on file", "gold": "ORD", "style": "paraphrase"}
+{"q": "do I need extra checks before letting a costly device leave the depot", "gold": "ORD", "style": "paraphrase"}
+{"q": "enhanced verification before fulfilment of a high-value order", "gold": "ORD", "style": "lexical"}
+{"q": "authentication attempt fails then succeeds within minutes", "gold": "AUTH", "style": "lexical"}
+{"q": "caller got the passcode wrong then right a few minutes later", "gold": "AUTH", "style": "paraphrase"}
+{"q": "someone flubbed the security question and then nailed it on the next go", "gold": "AUTH", "style": "paraphrase"}
+{"q": "elevated-risk session after a failed authentication", "gold": "AUTH", "style": "lexical"}
+{"q": "is it ok for the rep to switch to an easier check after repeated misses", "gold": "AUTH", "style": "paraphrase"}
+{"q": "failed attempt counted against the session not the account", "gold": "AUTH", "style": "lexical"}
+{"q": "freight forwarder and reshipper destinations", "gold": "SHIP", "style": "lexical"}
+{"q": "lots of different customers getting phones sent to the same house", "gold": "SHIP", "style": "paraphrase"}
+{"q": "parcel mule receiving devices at a normal home and passing them on", "gold": "SHIP", "style": "paraphrase"}
+{"q": "suspected reshipping point concentration across distinct accounts", "gold": "SHIP", "style": "lexical"}
+{"q": "accounts that share a card or a device spread over many addresses", "gold": "SHIP", "style": "paraphrase"}
+{"q": "linked component spanning several accounts", "gold": "SHIP", "style": "lexical"}
+{"q": "sim change requested soon after equipment delivered", "gold": "SIM", "style": "lexical"}
+{"q": "customer wants to move their number to a new chip right after the phone arrived", "gold": "SIM", "style": "paraphrase"}
+{"q": "port the number to another carrier the day after the parcel landed", "gold": "SIM", "style": "paraphrase"}
+{"q": "contact the account holder on a channel other than the number being changed", "gold": "SIM", "style": "lexical"}
+{"q": "why shouldn't we text the line that's being swapped to confirm", "gold": "SIM", "style": "paraphrase"}
+{"q": "remediation and documentation after an unauthorised number transfer", "gold": "SIM", "style": "lexical"}
+{"q": "account lock in force when a privileged action completed", "gold": "LOCK", "style": "lexical"}
+{"q": "the customer had the freeze switched on but the upgrade still went through", "gold": "LOCK", "style": "paraphrase"}
+{"q": "protection turned off by staff and then a swap happened straight after", "gold": "LOCK", "style": "paraphrase"}
+{"q": "lock disabled then action taken within minutes", "gold": "LOCK", "style": "lexical"}
+{"q": "is the protection feature free for customers to turn on", "gold": "LOCK", "style": "paraphrase"}
+{"q": "employee initiated disable needs a recorded reason", "gold": "LOCK", "style": "lexical"}
+{"q": "social engineering indicators in a customer contact", "gold": "SE", "style": "lexical"}
+{"q": "caller reading out a code that was texted to them", "gold": "SE", "style": "paraphrase"}
+{"q": "customer says the loyalty team promised free iphones", "gold": "SE", "style": "paraphrase"}
+{"q": "person sounds like someone is telling them what to say", "gold": "SE", "style": "paraphrase"}
+{"q": "how many warning signs before we hold the request", "gold": "SE", "style": "paraphrase"}
+{"q": "provider never asks for a one-time security code", "gold": "SE", "style": "lexical"}
+{"q": "retail employee sim change far from assigned location", "gold": "INS", "style": "lexical"}
+{"q": "store worker swapping numbers for customers across the country", "gold": "INS", "style": "paraphrase"}
+{"q": "staff member moving lines for people who never visited their shop", "gold": "INS", "style": "paraphrase"}
+{"q": "employee-attributed privileged actions and CPNI access", "gold": "INS", "style": "lexical"}
+{"q": "can a rep see account details before the caller is verified", "gold": "INS", "style": "paraphrase"}
+{"q": "out-of-pattern sim change by an employee credential", "gold": "INS", "style": "lexical"}
+{"q": "knowledge based verification when identity data is exposed", "gold": "KBA", "style": "lexical"}
+{"q": "caller answered every security question instantly and perfectly", "gold": "KBA", "style": "paraphrase"}
+{"q": "is knowing someone's social security number enough to prove it's them after the leak", "gold": "KBA", "style": "paraphrase"}
+{"q": "they gave the address the customer moved out of two years ago", "gold": "KBA", "style": "paraphrase"}
+{"q": "answers matching a superseded profile", "gold": "KBA", "style": "lexical"}
+{"q": "flawless rapid pass on exposed identity data", "gold": "KBA", "style": "lexical"}
+{"q": "notify the account holder of a sim change request", "gold": "NOTIF", "style": "lexical"}
+{"q": "do we have to tell the customer before a port actually happens", "gold": "NOTIF", "style": "paraphrase"}
+{"q": "alerting the owner when someone asks to move their number", "gold": "NOTIF", "style": "paraphrase"}
+{"q": "secondary review of a held action", "gold": "ESC", "style": "lexical"}
+{"q": "what if no rule covers this kind of request", "gold": "ESC", "style": "paraphrase"}
+{"q": "can the person who made the request also approve releasing it", "gold": "ESC", "style": "paraphrase"}
+{"q": "customer documentation of fraud at no cost", "gold": "DOC", "style": "lexical"}
+{"q": "how does a victim report that their line was hijacked", "gold": "DOC", "style": "paraphrase"}
+{"q": "keeping the fraud record so nobody can edit it later", "gold": "DOC", "style": "paraphrase"}
+{"q": "review authentication methods annually", "gold": "AUD", "style": "lexical"}
+{"q": "how often do we re-check whether our verification methods still work", "gold": "AUD", "style": "paraphrase"}
+{"q": "should a broken verification method stay available as a backup", "gold": "AUD", "style": "paraphrase"}

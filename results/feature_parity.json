@@ -1,0 +1,22 @@
+{
+  "orders_replayed": 503239,
+  "stream_throughput_per_s": 51146,
+  "replay_20k_idempotent": true,
+  "replay_20k_s": 0.25,
+  "addr_orders_30d_match_pct": 100.0,
+  "addr_accounts_30d_match_pct": 100.0,
+  "mismatched_sessions": 0,
+  "mismatches_explained_by_same_day_ordering": 0,
+  "decision_flips_batch_vs_online": 0,
+  "linked_component_sample_match": "5000/5000",
+  "redis_keys": 1336239,
+  "redis_used_memory_mb": 187.7,
+  "before_event_time_fix": {
+    "batch_definition": "same-day orders ordered by session id",
+    "addr_orders_30d_match_pct": 99.6846,
+    "addr_accounts_30d_match_pct": 99.6848,
+    "mismatched_sessions": 1587,
+    "mismatches_explained_by_same_day_ordering": 1586,
+    "decision_flips_batch_vs_online": 20
+  }
+}

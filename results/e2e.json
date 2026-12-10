@@ -1,0 +1,62 @@
+{
+  "requests": 3000,
+  "concurrency": 16,
+  "load": {
+    "wall_s": 28.5,
+    "requests_per_s": 105.1,
+    "latency_ms_p50": 145.6,
+    "latency_ms_p95": 192.2,
+    "latency_ms_p99": 224.9,
+    "enforcement_counts": {
+      "PROCEED": 2766,
+      "HELD_FOR_REVIEW": 149,
+      "ESCALATED": 85
+    },
+    "enforcement_matches_policy_label_pct": 99.967,
+    "fail_closed": 0,
+    "fail_closed_request_index_range": [
+      null,
+      null
+    ]
+  },
+  "retry_storm": {
+    "retries": 300,
+    "answered_from_store": 300,
+    "same_enforcement_as_first": 300,
+    "latency_ms_p50": 16.6
+  },
+  "prometheus_during_load": {
+    "targets_up": {
+      "shipgate-gateway": "1",
+      "shipgate-decider": "1"
+    },
+    "decisions_total": {
+      "ALLOW": "2766",
+      "HOLD": "149",
+      "ABSTAIN": "85"
+    },
+    "hold_ratio_rate5m": "0.05115221695626356",
+    "decision_p99_s_rate5m": "0.015178571428571321",
+    "gateway_p99_s_rate5m": "0.21740475509375012",
+    "gateway_replays": "300"
+  },
+  "decider_down": {
+    "requests": 76,
+    "fail_closed": 76,
+    "proceeded_without_decision": 0,
+    "alert_state_transitions_s": [
+      [
+        2.0,
+        "inactive"
+      ],
+      [
+        34.3,
+        "pending"
+      ],
+      [
+        153.3,
+        "firing"
+      ]
+    ]
+  }
+}

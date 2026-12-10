@@ -1,0 +1,113 @@
+{
+  "chunks": 377,
+  "files": 60,
+  "questions": 72,
+  "tfidf_v0": {
+    "all_in_scope": {
+      "n": 60,
+      "file_hit_at_1_pct": 43.3,
+      "file_hit_at_3_pct": 58.3,
+      "mrr": 0.522
+    },
+    "lexical_questions": {
+      "n": 30,
+      "file_hit_at_1_pct": 66.7,
+      "file_hit_at_3_pct": 90.0,
+      "mrr": 0.786
+    },
+    "paraphrase_questions": {
+      "n": 30,
+      "file_hit_at_1_pct": 20.0,
+      "file_hit_at_3_pct": 26.7,
+      "mrr": 0.258
+    },
+    "abstention": {
+      "threshold_from_dev": 0.0651,
+      "test_out_of_scope_abstained": "0/6",
+      "test_in_scope_wrongly_abstained": "1/30",
+      "test_answer_or_abstain_correct_pct": 41.7
+    },
+    "example_citation": "experiments/make_results_md.py:105-120"
+  },
+  "bm25_code": {
+    "all_in_scope": {
+      "n": 60,
+      "file_hit_at_1_pct": 51.7,
+      "file_hit_at_3_pct": 71.7,
+      "mrr": 0.623
+    },
+    "lexical_questions": {
+      "n": 30,
+      "file_hit_at_1_pct": 76.7,
+      "file_hit_at_3_pct": 90.0,
+      "mrr": 0.843
+    },
+    "paraphrase_questions": {
+      "n": 30,
+      "file_hit_at_1_pct": 26.7,
+      "file_hit_at_3_pct": 53.3,
+      "mrr": 0.403
+    },
+    "abstention": {
+      "threshold_from_dev": 8.3618,
+      "test_out_of_scope_abstained": "4/6",
+      "test_in_scope_wrongly_abstained": "1/30",
+      "test_answer_or_abstain_correct_pct": 52.8
+    },
+    "example_citation": "experiments/make_results_md.py:105-120"
+  },
+  "dense_lsa": {
+    "all_in_scope": {
+      "n": 60,
+      "file_hit_at_1_pct": 36.7,
+      "file_hit_at_3_pct": 56.7,
+      "mrr": 0.492
+    },
+    "lexical_questions": {
+      "n": 30,
+      "file_hit_at_1_pct": 56.7,
+      "file_hit_at_3_pct": 80.0,
+      "mrr": 0.709
+    },
+    "paraphrase_questions": {
+      "n": 30,
+      "file_hit_at_1_pct": 16.7,
+      "file_hit_at_3_pct": 33.3,
+      "mrr": 0.275
+    },
+    "abstention": {
+      "threshold_from_dev": 8.3618,
+      "test_out_of_scope_abstained": "4/6",
+      "test_in_scope_wrongly_abstained": "1/30",
+      "test_answer_or_abstain_correct_pct": 41.7
+    },
+    "example_citation": "experiments/make_results_md.py:105-120"
+  },
+  "hybrid_bm25_lsa": {
+    "all_in_scope": {
+      "n": 60,
+      "file_hit_at_1_pct": 45.0,
+      "file_hit_at_3_pct": 63.3,
+      "mrr": 0.567
+    },
+    "lexical_questions": {
+      "n": 30,
+      "file_hit_at_1_pct": 73.3,
+      "file_hit_at_3_pct": 90.0,
+      "mrr": 0.833
+    },
+    "paraphrase_questions": {
+      "n": 30,
+      "file_hit_at_1_pct": 16.7,
+      "file_hit_at_3_pct": 36.7,
+      "mrr": 0.301
+    },
+    "abstention": {
+      "threshold_from_dev": 8.3618,
+      "test_out_of_scope_abstained": "4/6",
+      "test_in_scope_wrongly_abstained": "1/30",
+      "test_answer_or_abstain_correct_pct": 47.2
+    },
+    "example_citation": "experiments/make_results_md.py:105-120"
+  }
+}
