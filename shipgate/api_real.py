@@ -102,7 +102,7 @@ def payrisk_sample(limit: int = 300):
     rows = _json(REAL / "payrisk_sample.json")
     if rows is None:
         return {"available": False, "items": [],
-                "note": "transaction-level sample not shipped in this deploy (Kaggle data licence); aggregates are on /api/real/overview"}
+                "note": "The individual transactions can't be published (Kaggle data licence), so this chart only appears when the project runs on its own computer. The totals above are all real."}
     return {"available": True, "items": rows[:limit]}
 
 
