@@ -200,8 +200,9 @@ def main():
         d = dec.get(m["idempotency_key"])
         if d and m["_kind"] == "real":
             n_real += 1
-        # every attack, every held real order, and one in four of the rest
-        if d and (m["_kind"] != "real" or d["decision"] != "ALLOW" or n_real % 4 == 0):
+        # every attack, and one in four real orders whatever their decision, so
+        # the replay shows the real false-hold rate
+        if d and (m["_kind"] != "real" or n_real % 4 == 0):
             sample.append({"key": m["idempotency_key"], "kind": m["_kind"], "action_type": m["action_type"],
                            "day": m["_t"][0], "minute": m["_t"][1], "account_id": m["account_id"],
                            "value_usd": m["evidence"].get("order_value_usd"),

@@ -26,7 +26,9 @@ export function Live() {
       buf.current.push(...r.items);
     }).catch((e: Error) => setErr(e.message)).finally(() => { loading.current = false; });
   }, []);
-  useEffect(refill, [refill]);
+  // Start a third of the way in: the first weeks of the store's history are all
+  // first orders, which is not what a typical day looks like.
+  useEffect(() => { offset.current = 3000; refill(); }, [refill]);
 
   const feed = useCallback(() => {
     if (buf.current.length < 150) refill();
