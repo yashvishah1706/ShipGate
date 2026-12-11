@@ -1,10 +1,13 @@
-import { Activity, BookOpenText, ClipboardCheck, Database, Network, SearchCheck, ShieldCheck } from "lucide-react";
+import { Activity, Sparkles, BookOpenText, ClipboardCheck, Database, Network, SearchCheck, ShieldCheck } from "lucide-react";
 import {
   Sidebar, SidebarContent, SidebarFooter, SidebarGroup, SidebarGroupContent, SidebarGroupLabel, SidebarHeader,
   SidebarMenu, SidebarMenuButton, SidebarMenuItem, SidebarRail,
 } from "@/components/ui/sidebar";
 
 export const NAV = [
+  { group: "Start", items: [
+    { id: "overview", name: "Overview", icon: Sparkles },
+  ] },
   { group: "Operate", items: [
     { id: "live", name: "Live decisions", icon: Activity },
     { id: "review", name: "Review queue", icon: ClipboardCheck },
@@ -25,7 +28,7 @@ export function AppSidebar({ view }: { view: ViewId }) {
       <SidebarHeader>
         <SidebarMenu>
           <SidebarMenuItem>
-            <SidebarMenuButton size="lg" render={<a href="#live" />}>
+            <SidebarMenuButton size="lg" render={<a href="#overview" />}>
               <div className="flex aspect-square size-8 items-center justify-center rounded-lg bg-primary text-primary-foreground">
                 <ShieldCheck className="size-4" />
               </div>

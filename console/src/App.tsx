@@ -17,13 +17,14 @@ import { Review } from "@/views/Review";
 import { Investigate } from "@/views/Investigate";
 import { Law } from "@/views/Law";
 import { Proof } from "@/views/Proof";
+import { Overview } from "@/views/Overview";
 
 // The 3D and chart libraries are large: load them only when those pages open.
 const Rings = lazy(() => import("@/views/Rings").then((m) => ({ default: m.Rings })));
 const RealData = lazy(() => import("@/views/RealData").then((m) => ({ default: m.RealData })));
 
 const ALL = NAV.flatMap((g) => g.items.map((i) => ({ ...i, group: g.group })));
-const fromHash = (): ViewId => (ALL.find((v) => v.id === window.location.hash.slice(1))?.id ?? "live") as ViewId;
+const fromHash = (): ViewId => (ALL.find((v) => v.id === window.location.hash.slice(1))?.id ?? "overview") as ViewId;
 
 function ThemeToggle() {
   const { resolvedTheme, setTheme } = useTheme();
@@ -90,6 +91,9 @@ export function App() {
                 <ThemeToggle />
               </div>
             </header>
+            {view === "overview" ? (
+              <ErrorBoundary resetKey={view}><Overview /></ErrorBoundary>
+            ) : (
             <div className="mx-auto w-full max-w-[1400px] flex-1 p-4 md:p-6 lg:p-8">
               <ErrorBoundary resetKey={view}>
                 <Suspense fallback={<LoadingBlock rows={3} height="h-40" />}>
@@ -103,6 +107,7 @@ export function App() {
                 </Suspense>
               </ErrorBoundary>
             </div>
+            )}
           </SidebarInset>
         </SidebarProvider>
         <Toaster richColors position="bottom-right" />
