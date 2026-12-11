@@ -44,7 +44,7 @@ export const real = {
     j<{ items: RegHit[] }>(`/api/real/regulation/search?q=${encodeURIComponent(q)}&current_only=${currentOnly}`),
   changed: () => j<{ items: Array<{ citation: string; before: string | null; now: string | null }> }>("/api/real/regulation/changed"),
   payrisk: () => j<{ available: boolean; items: PayRow[]; note?: string }>("/api/real/payrisk/sample?limit=3000"),
-  rings: () => j<{ available: boolean; items: Ring[]; note?: string }>("/api/real/rings"),
+  rings: () => j<{ available: boolean; source?: "ieee" | "test"; items: Ring[]; note?: string }>("/api/real/rings"),
   recordkeeping: () => j<Json>("/api/real/recordkeeping"),
   proof: () => j<Json>("/api/proof"),
 };

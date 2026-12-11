@@ -109,9 +109,15 @@ def payrisk_sample(limit: int = 300):
 @router.get("/rings")
 def rings():
     rows = _json(REAL / "rings.json")
-    if rows is None:
-        return {"available": False, "items": [], "note": "rings not shipped in this deploy (Kaggle data licence)"}
-    return {"available": True, "items": rows}
+    if rows is not None:
+        return {"available": True, "source": "ieee", "items": rows}
+    # The Kaggle rings cannot be published; fall back to ShipGate's own test
+    # accounts' linked groups (shipgate/real/test_rings.py), labelled as such.
+    test = _json(DATA / "demo" / "test_rings.json")
+    if test is not None:
+        return {"available": True, "source": "test", "items": test,
+                "note": "Real IEEE-CIS rings are not shipped in this deploy (Kaggle data licence)."}
+    return {"available": False, "items": [], "note": "rings not shipped in this deploy (Kaggle data licence)"}
 
 
 @router.get("/recordkeeping")

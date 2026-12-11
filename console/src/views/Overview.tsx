@@ -117,7 +117,7 @@ export function Overview() {
         <div className="mt-8 grid gap-4 md:grid-cols-3">
           {[
             { h: "investigate", icon: SearchCheck, t: "Investigate an account", b: "An agent works through one account step by step, and asks before it holds anything." },
-            { h: "rings", icon: Network, t: "Fraud rings in 3D", b: "Real card holders tied together by shared devices and email, with confirmed fraud in amber." },
+            { h: "rings", icon: Network, t: "Fraud rings in 3D", b: "Groups tied together by a shared card or device, with fraud lit up in amber." },
             { h: "proof", icon: ShieldCheck, t: "How we know it works", b: "Every claim on this site, with the measurement behind it." },
           ].map((c) => (
             <button key={c.h} onClick={() => go(c.h)} className="group rounded-2xl border bg-card p-6 text-left transition-all duration-300 hover:-translate-y-1 hover:border-primary/40">

@@ -121,7 +121,8 @@ export interface PayRow {
 }
 export interface Ring {
   id: number; holders: number; fraud_transactions: number; transactions: number;
-  nodes: Array<{ id: number; tx: number; fraud: number; amount: number; network: string; email: string }>;
+  nodes: Array<{ id: number; tx: number; fraud: number; amount: number; network?: string; email?: string;
+    held?: number; tenure_days?: number; fraud_type?: string }>;
   edges: Array<{ a: number; b: number; via: string }>;
 }
 export type Json = Record<string, unknown>;

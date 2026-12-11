@@ -120,7 +120,7 @@ function Scene({ ring, via, onPick, resetKey }: { ring: Ring; via: string; onPic
       el.removeChild(renderer.domElement);
     };
   }, [ring, via, onPick, resetKey]);
-  return <div ref={host} className="h-[480px] w-full" role="img" aria-label="3D view of linked card holders" />;
+  return <div ref={host} className="h-[480px] w-full" role="img" aria-label="3D view of linked accounts" />;
 }
 
 export function Rings() {
@@ -130,6 +130,8 @@ export function Rings() {
   const [node, setNode] = useState<Node | null>(null);
   const [reset, setReset] = useState(0);
   const ring = d.data?.items[sel];
+  const test = d.data?.source === "test";
+  const who = test ? "accounts" : "card holders";
   const totals = useMemo(() => {
     const it = d.data?.items ?? [];
     return { rings: it.length, fraud: it.filter((r) => r.fraud_transactions > 0).length, holders: it.reduce((a, r) => a + r.holders, 0) };
@@ -137,10 +139,24 @@ export function Rings() {
 
   return (
     <>
-      <PageHeader title="Fraud rings: card holders tied together">
-        Real card holders from the IEEE-CIS transactions, joined when they share a device fingerprint or an email
-        domain with the same billing zip. Amber spheres have confirmed fraud. Drag to turn, scroll to zoom.
-      </PageHeader>
+      {test ? (
+        <PageHeader title="Fraud rings: accounts tied together">
+          ShipGate's test carrier accounts, joined when they share a payment card or a phone. Amber spheres are accounts
+          with fraudulent SIM changes, transfers or orders. Drag to turn, scroll to zoom.
+        </PageHeader>
+      ) : (
+        <PageHeader title="Fraud rings: card holders tied together">
+          Real card holders from the IEEE-CIS transactions, joined when they share a device fingerprint or an email
+          domain with the same billing zip. Amber spheres have confirmed fraud. Drag to turn, scroll to zoom.
+        </PageHeader>
+      )}
+      {test && (
+        <div className="mb-4 flex items-start gap-2 rounded-lg border border-dashed px-4 py-3 text-sm text-muted-foreground">
+          <Badge variant="outline" className="shrink-0">Test data</Badge>
+          <span>{d.data!.note} These groups come from ShipGate's own test accounts instead. Run the project on your own
+            computer to see the real card-holder rings.</span>
+        </div>
+      )}
       {d.loading && <LoadingBlock rows={1} height="h-[480px]" />}
       {d.error && <ErrorState message={d.error} onRetry={d.retry} />}
       {d.data && !d.data.available && (
@@ -152,7 +168,7 @@ export function Rings() {
           <div className="mb-4 grid grid-cols-3 gap-3">
             <Stat label="Linked groups shown" value={totals.rings} />
             <Stat label="With confirmed fraud" value={totals.fraud} tone="hold" />
-            <Stat label="Card holders" value={totals.holders} />
+            <Stat label={test ? "Accounts" : "Card holders"} value={totals.holders} />
           </div>
           <div className="grid gap-4 lg:grid-cols-[280px_1fr]">
             <Card className="h-fit">
@@ -162,7 +178,7 @@ export function Rings() {
                   {d.data!.items.map((r, i) => (
                     <button key={r.id} onClick={() => { setSel(i); setNode(null); }}
                       className={cn("flex w-full items-center justify-between rounded-lg px-3 py-2.5 text-left hover:bg-accent", i === sel && "bg-accent ring-1 ring-ring/40")}>
-                      <div><div className="text-sm font-medium">{r.holders} card holders</div><div className="text-xs text-muted-foreground">{r.transactions} transactions</div></div>
+                      <div><div className="text-sm font-medium">{r.holders} {who}</div><div className="text-xs text-muted-foreground">{r.transactions} {test ? "actions" : "transactions"}</div></div>
                       {r.fraud_transactions > 0 ? <Badge className="bg-hold text-primary-foreground">{r.fraud_transactions} fraud</Badge> : <Badge variant="outline">clean</Badge>}
                     </button>
                   ))}
@@ -171,20 +187,22 @@ export function Rings() {
             </Card>
             <Card className="overflow-hidden">
               <CardHeader className="flex flex-row items-center justify-between gap-3">
-                <div><CardTitle className="text-base">{ring.holders} card holders, {ring.fraud_transactions} fraudulent transactions</CardTitle>
+                <div><CardTitle className="text-base">{ring.holders} {who}, {ring.fraud_transactions} fraudulent {test ? "actions" : "transactions"}</CardTitle>
                   <CardDescription>{ring.edges.length} links</CardDescription></div>
                 <div className="flex items-center gap-2">
                   <ToggleGroup value={[via]} onValueChange={(v) => v[0] && setVia(v[0])} variant="outline" size="sm" aria-label="Which links to show">
                     <ToggleGroupItem value="all">All links</ToggleGroupItem>
                     <ToggleGroupItem value="device"><span className="mr-1 size-2 rounded-full bg-esc" />Device</ToggleGroupItem>
-                    <ToggleGroupItem value="email+zip"><span className="mr-1 size-2 rounded-full bg-allow" />Email + zip</ToggleGroupItem>
+                    {test ? <ToggleGroupItem value="payment"><span className="mr-1 size-2 rounded-full bg-allow" />Payment card</ToggleGroupItem>
+                      : <ToggleGroupItem value="email+zip"><span className="mr-1 size-2 rounded-full bg-allow" />Email + zip</ToggleGroupItem>}
                   </ToggleGroup>
                   <Button variant="ghost" size="icon" aria-label="Reset view" onClick={() => setReset((x) => x + 1)}><RefreshCcw /></Button>
                 </div>
               </CardHeader>
               <CardContent className="p-0"><Scene ring={ring} via={via} onPick={setNode} resetKey={reset} /></CardContent>
               <div className="min-h-12 border-t px-6 py-3 text-sm text-muted-foreground">
-                {node ? <span className="text-foreground">Card holder {node.id}: {node.tx} transactions, {usd(node.amount)} spent, <span className={node.fraud ? "text-hold" : ""}>{node.fraud} confirmed fraud</span>, {node.network} card, {node.email}</span>
+                {node && test ? <span className="text-foreground">Account {node.id}: customer for {node.tenure_days} days, {node.tx} SIM changes, transfers or orders, {node.held} held by ShipGate, <span className={node.fraud ? "text-hold" : ""}>{node.fraud ? `${node.fraud} fraudulent (${node.fraud_type})` : "none fraudulent"}</span></span>
+                  : node ? <span className="text-foreground">Card holder {node.id}: {node.tx} transactions, {usd(node.amount)} spent, <span className={node.fraud ? "text-hold" : ""}>{node.fraud} confirmed fraud</span>, {node.network} card, {node.email}</span>
                   : "Point at a sphere for its details."}
               </div>
             </Card>
