@@ -1,0 +1,169 @@
+{
+  "source": "IEEE-CIS Fraud Detection (Kaggle, Vesta), train_transaction + train_identity",
+  "transactions": 590540,
+  "fraud": 20663,
+  "fraud_rate_pct": 3.499,
+  "with_identity_fields": 144233,
+  "split": "out of time: first 75% train, last 25% test",
+  "train_rows": 442905,
+  "test_rows": 147635,
+  "test_days": [
+    130,
+    182
+  ],
+  "model": {
+    "roc_auc": 0.9237,
+    "pr_auc": 0.5998,
+    "review_0.5pct": {
+      "fraud_recall_pct": 13.57,
+      "precision_pct": 93.77,
+      "fraud_dollars_caught_pct": 7.65
+    },
+    "review_1pct": {
+      "fraud_recall_pct": 26.2,
+      "precision_pct": 90.51,
+      "fraud_dollars_caught_pct": 16.8
+    },
+    "review_2pct": {
+      "fraud_recall_pct": 44.18,
+      "precision_pct": 76.32,
+      "fraud_dollars_caught_pct": 37.0
+    },
+    "review_5pct": {
+      "fraud_recall_pct": 64.33,
+      "precision_pct": 44.45,
+      "fraud_dollars_caught_pct": 62.24
+    },
+    "roc_auc_by_test_block": [
+      0.9402,
+      0.9279,
+      0.9069,
+      0.9173
+    ]
+  },
+  "model_without_linkage": {
+    "roc_auc": 0.9224,
+    "pr_auc": 0.5962,
+    "review_0.5pct": {
+      "fraud_recall_pct": 13.43,
+      "precision_pct": 92.82,
+      "fraud_dollars_caught_pct": 7.64
+    },
+    "review_1pct": {
+      "fraud_recall_pct": 26.04,
+      "precision_pct": 89.97,
+      "fraud_dollars_caught_pct": 15.97
+    },
+    "review_2pct": {
+      "fraud_recall_pct": 43.92,
+      "precision_pct": 75.88,
+      "fraud_dollars_caught_pct": 36.17
+    },
+    "review_5pct": {
+      "fraud_recall_pct": 64.9,
+      "precision_pct": 44.84,
+      "fraud_dollars_caught_pct": 62.66
+    }
+  },
+  "baseline_amount_and_card_type": {
+    "roc_auc": 0.7624,
+    "pr_auc": 0.1315,
+    "review_0.5pct": {
+      "fraud_recall_pct": 4.61,
+      "precision_pct": 31.84,
+      "fraud_dollars_caught_pct": 12.17
+    },
+    "review_1pct": {
+      "fraud_recall_pct": 7.43,
+      "precision_pct": 25.68,
+      "fraud_dollars_caught_pct": 13.55
+    },
+    "review_2pct": {
+      "fraud_recall_pct": 12.76,
+      "precision_pct": 22.05,
+      "fraud_dollars_caught_pct": 16.65
+    },
+    "review_5pct": {
+      "fraud_recall_pct": 24.69,
+      "precision_pct": 17.06,
+      "fraud_dollars_caught_pct": 26.61
+    }
+  },
+  "linkage_fraud_rate_by_component_size": {
+    "1": {
+      "transactions": 335273,
+      "fraud_rate_pct": 2.37
+    },
+    "2": {
+      "transactions": 24226,
+      "fraud_rate_pct": 3.16
+    },
+    "3-4": {
+      "transactions": 23913,
+      "fraud_rate_pct": 2.44
+    },
+    "5-9": {
+      "transactions": 22313,
+      "fraud_rate_pct": 3.38
+    },
+    "10-20": {
+      "transactions": 18631,
+      "fraud_rate_pct": 2.7
+    },
+    ">20": {
+      "transactions": 166184,
+      "fraud_rate_pct": 6.08
+    }
+  },
+  "top_features_by_gain": [
+    {
+      "feature": "V258",
+      "gain_share_pct": 5.16
+    },
+    {
+      "feature": "card1_freq",
+      "gain_share_pct": 3.33
+    },
+    {
+      "feature": "card1",
+      "gain_share_pct": 2.91
+    },
+    {
+      "feature": "TransactionAmt",
+      "gain_share_pct": 2.83
+    },
+    {
+      "feature": "card2",
+      "gain_share_pct": 2.77
+    },
+    {
+      "feature": "V246",
+      "gain_share_pct": 2.74
+    },
+    {
+      "feature": "addr1",
+      "gain_share_pct": 2.5
+    },
+    {
+      "feature": "card_key_freq",
+      "gain_share_pct": 2.48
+    },
+    {
+      "feature": "C1",
+      "gain_share_pct": 2.48
+    },
+    {
+      "feature": "C13",
+      "gain_share_pct": 2.28
+    },
+    {
+      "feature": "addr1_freq",
+      "gain_share_pct": 1.97
+    },
+    {
+      "feature": "DeviceInfo",
+      "gain_share_pct": 1.96
+    }
+  ],
+  "train_seconds": 396.9
+}

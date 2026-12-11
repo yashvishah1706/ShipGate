@@ -393,6 +393,7 @@ def main():
             w("")
 
     v3_sections(w)
+    v4_sections(w)
     (ROOT / "RESULTS.md").write_text("\n".join(L) + "\n")
     print(f"wrote RESULTS.md ({len(L)} lines)")
 
@@ -576,6 +577,42 @@ def v3_sections(w):
           "so its lead is partly fitted. A paraphrased question finds the right file first about a "
           "quarter of the time: that is the gap a pretrained code embedding or an LLM query "
           "rewrite would have to close, and neither was available here.\n")
+
+
+
+
+def v4_sections(w):
+    ro, pr, rr = load("real_orders.json"), load("real_payrisk.json"), load("retrieval_real_regulation.json")
+    w("---\n\n# v4: real data\n")
+    w("Sources, licences and what was added: REAL_DATA.md.\n")
+    if rr:
+        w("## Retrieval over the real regulations\n")
+        w(f"{rr['chunks']} paragraph chunks (FCC 23-95, 47 CFR 64.2010 and 52.37 in two eCFR versions, NIST SP 800-63B "
+          f"2017 and -4); {rr['questions']} questions with gold citations, {rr['current_only_questions']} where the versions differ.\n")
+        w("| | hit@1 | hit@3 | superseded cited first | superseded in top 3 |\n|---|---:|---:|---:|---:|")
+        for k, lab in (("bm25_version_filter", "with version filter"), ("bm25_no_filter", "without")):
+            r = rr[k]
+            w(f"| {lab} | {r['hit_at_1_pct']}% | {r['hit_at_3_pct']}% | {r['superseded_cited_first_pct_of_versioned_q']}% | {r['superseded_in_top3_pct_of_versioned_q']}% |")
+        w("")
+    if ro:
+        w("## Real store orders through the pipeline\n")
+        w("| | |\n|---|---:|")
+        for k in ("real_orders", "named_customers", "attack_chains_injected", "throughput_per_s",
+                  "real_false_hold_rate_pct", "real_orders_held", "real_holds_that_were_first_orders",
+                  "real_held_value_usd_median", "chain_recall_pct", "injected_actions_matching_policy_label_pct"):
+            w(f"| {k.replace('_', ' ')} | {ro[k]} |")
+        w(f"\nAttacks caught by kind: " + ", ".join(f"{k} {v}" for k, v in ro["chains_caught_by_type"].items()) + ".")
+        w(f"Every real hold came from R_ORD. {ro.get('sampling_note', '')}\n")
+    if pr:
+        w("## Real payment fraud (IEEE-CIS)\n")
+        w(f"{pr['transactions']:,} transactions, {pr['fraud']:,} fraud; {pr['split']}.\n")
+        w("| model | ROC AUC | PR AUC | recall at 1% review | precision at 1% | recall at 5% |\n|---|---:|---:|---:|---:|---:|")
+        for k in ("model", "model_without_linkage", "baseline_amount_and_card_type"):
+            m = pr[k]
+            w(f"| {k} | {m['roc_auc']} | {m['pr_auc']} | {m['review_1pct']['fraud_recall_pct']}% | "
+              f"{m['review_1pct']['precision_pct']}% | {m['review_5pct']['fraud_recall_pct']}% |")
+        w("\nFraud rate by linked-group size: " + ", ".join(
+            f"{k}: {v['fraud_rate_pct']}%" for k, v in pr["linkage_fraud_rate_by_component_size"].items()) + ".\n")
 
 
 if __name__ == "__main__":

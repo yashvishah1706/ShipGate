@@ -48,6 +48,7 @@ export interface SessionResult {
   threshold_source: string | null;
   untrusted_in_top3: boolean;
   citations: Citation[];
+  regulatory_basis?: RegBasis;
 }
 
 export interface ReviewBody {
@@ -86,3 +87,41 @@ export interface Investigation {
   awaiting_approval: boolean;
   thread_id: string;
 }
+
+// ---- real-data side ----
+export interface Reference { citation: string; quote: string; source: string }
+export interface RegBasis {
+  rules: Array<{ rule: string; why: string; references: Reference[]; federal_rule: boolean }>;
+  obligations: Array<{ citation: string; requirement: string }>;
+  compliance_dates: Record<string, string>;
+}
+export interface ReplayItem {
+  key: string;
+  kind: string;
+  action_type: string;
+  day: number;
+  minute: number;
+  account_id: number;
+  value_usd: number | null;
+  decision: Decision;
+  fired: string[];
+  citations: string[];
+  online_features: Record<string, number> | null;
+  agent_ms: number | null;
+}
+export interface ReplayCase extends ReplayItem { regulatory_basis: RegBasis }
+export interface RegHit {
+  citation: string; doc_id: string; status: string; version?: string; heading: string;
+  quote: string; text: string; source: string; score: number;
+}
+export interface PayRow {
+  id: number; day: number; hour: number; amount_usd: number; product: string; card_network: string;
+  card_type: string; email_domain: string; device: string; linked_holders: number; score: number;
+  is_fraud: number; reasons: Array<{ feature: string; push: number }>;
+}
+export interface Ring {
+  id: number; holders: number; fraud_transactions: number; transactions: number;
+  nodes: Array<{ id: number; tx: number; fraud: number; amount: number; network: string; email: string }>;
+  edges: Array<{ a: number; b: number; via: string }>;
+}
+export type Json = Record<string, unknown>;

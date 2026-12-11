@@ -1,0 +1,594 @@
+{
+ "source": "https://opendata.fcc.gov/Consumer/CGB-Consumer-Complaints-Data/3xyp-aqkj",
+ "rows": 173590,
+ "first": "2014-10-31",
+ "last": "2026-12-10",
+ "by_issue": {
+  "Number portability": 77724,
+  "Privacy": 50028,
+  "Cramming": 39733,
+  "Slamming": 6105
+ },
+ "wireless_share_pct": 69.4,
+ "yearly": {
+  "2014": {
+   "Cramming": 558,
+   "Number portability": 380,
+   "Privacy": 946,
+   "Slamming": 38
+  },
+  "2015": {
+   "Cramming": 4040,
+   "Number portability": 7227,
+   "Privacy": 6114,
+   "Slamming": 414
+  },
+  "2016": {
+   "Cramming": 3007,
+   "Number portability": 5786,
+   "Privacy": 6704,
+   "Slamming": 395
+  },
+  "2017": {
+   "Cramming": 2406,
+   "Number portability": 4139,
+   "Privacy": 4364,
+   "Slamming": 312
+  },
+  "2018": {
+   "Cramming": 1876,
+   "Number portability": 3395,
+   "Privacy": 4453,
+   "Slamming": 251
+  },
+  "2019": {
+   "Cramming": 1666,
+   "Number portability": 3417,
+   "Privacy": 2392,
+   "Slamming": 183
+  },
+  "2020": {
+   "Cramming": 1560,
+   "Number portability": 3867,
+   "Privacy": 2715,
+   "Slamming": 169
+  },
+  "2021": {
+   "Cramming": 1686,
+   "Number portability": 4251,
+   "Privacy": 3194,
+   "Slamming": 304
+  },
+  "2022": {
+   "Cramming": 2365,
+   "Number portability": 6707,
+   "Privacy": 2995,
+   "Slamming": 492
+  },
+  "2023": {
+   "Cramming": 2776,
+   "Number portability": 7039,
+   "Privacy": 3760,
+   "Slamming": 631
+  },
+  "2024": {
+   "Cramming": 3512,
+   "Number portability": 7567,
+   "Privacy": 4146,
+   "Slamming": 780
+  },
+  "2025": {
+   "Cramming": 4150,
+   "Number portability": 8826,
+   "Privacy": 3646,
+   "Slamming": 842
+  },
+  "2026": {
+   "Cramming": 10131,
+   "Number portability": 15123,
+   "Privacy": 4599,
+   "Slamming": 1294
+  }
+ },
+ "monthly_since_2024": {
+  "2024-01": {
+   "Cramming": 259,
+   "Number portability": 522,
+   "Privacy": 298,
+   "Slamming": 74
+  },
+  "2024-02": {
+   "Cramming": 244,
+   "Number portability": 458,
+   "Privacy": 215,
+   "Slamming": 52
+  },
+  "2024-03": {
+   "Cramming": 252,
+   "Number portability": 374,
+   "Privacy": 246,
+   "Slamming": 48
+  },
+  "2024-04": {
+   "Cramming": 274,
+   "Number portability": 447,
+   "Privacy": 339,
+   "Slamming": 55
+  },
+  "2024-05": {
+   "Cramming": 327,
+   "Number portability": 553,
+   "Privacy": 346,
+   "Slamming": 75
+  },
+  "2024-06": {
+   "Cramming": 289,
+   "Number portability": 546,
+   "Privacy": 206,
+   "Slamming": 59
+  },
+  "2024-07": {
+   "Cramming": 261,
+   "Number portability": 601,
+   "Privacy": 985,
+   "Slamming": 59
+  },
+  "2024-08": {
+   "Cramming": 311,
+   "Number portability": 643,
+   "Privacy": 334,
+   "Slamming": 90
+  },
+  "2024-09": {
+   "Cramming": 307,
+   "Number portability": 708,
+   "Privacy": 290,
+   "Slamming": 56
+  },
+  "2024-10": {
+   "Cramming": 335,
+   "Number portability": 736,
+   "Privacy": 285,
+   "Slamming": 52
+  },
+  "2024-11": {
+   "Cramming": 289,
+   "Number portability": 727,
+   "Privacy": 301,
+   "Slamming": 87
+  },
+  "2024-12": {
+   "Cramming": 364,
+   "Number portability": 1252,
+   "Privacy": 301,
+   "Slamming": 73
+  },
+  "2025-01": {
+   "Cramming": 326,
+   "Number portability": 855,
+   "Privacy": 348,
+   "Slamming": 72
+  },
+  "2025-02": {
+   "Cramming": 327,
+   "Number portability": 690,
+   "Privacy": 319,
+   "Slamming": 67
+  },
+  "2025-03": {
+   "Cramming": 379,
+   "Number portability": 711,
+   "Privacy": 355,
+   "Slamming": 55
+  },
+  "2025-04": {
+   "Cramming": 366,
+   "Number portability": 740,
+   "Privacy": 336,
+   "Slamming": 69
+  },
+  "2025-05": {
+   "Cramming": 386,
+   "Number portability": 817,
+   "Privacy": 348,
+   "Slamming": 63
+  },
+  "2025-06": {
+   "Cramming": 374,
+   "Number portability": 778,
+   "Privacy": 344,
+   "Slamming": 80
+  },
+  "2025-07": {
+   "Cramming": 351,
+   "Number portability": 779,
+   "Privacy": 368,
+   "Slamming": 82
+  },
+  "2025-08": {
+   "Cramming": 381,
+   "Number portability": 883,
+   "Privacy": 342,
+   "Slamming": 90
+  },
+  "2025-09": {
+   "Cramming": 375,
+   "Number portability": 945,
+   "Privacy": 311,
+   "Slamming": 102
+  },
+  "2025-10": {
+   "Cramming": 10,
+   "Number portability": 15,
+   "Privacy": 9,
+   "Slamming": 1
+  },
+  "2025-11": {
+   "Cramming": 305,
+   "Number portability": 617,
+   "Privacy": 207,
+   "Slamming": 55
+  },
+  "2025-12": {
+   "Cramming": 570,
+   "Number portability": 996,
+   "Privacy": 359,
+   "Slamming": 106
+  },
+  "2026-01": {
+   "Cramming": 600,
+   "Number portability": 1028,
+   "Privacy": 319,
+   "Slamming": 91
+  },
+  "2026-02": {
+   "Cramming": 484,
+   "Number portability": 871,
+   "Privacy": 302,
+   "Slamming": 87
+  },
+  "2026-03": {
+   "Cramming": 560,
+   "Number portability": 997,
+   "Privacy": 376,
+   "Slamming": 94
+  },
+  "2026-04": {
+   "Cramming": 573,
+   "Number portability": 947,
+   "Privacy": 356,
+   "Slamming": 81
+  },
+  "2026-05": {
+   "Cramming": 630,
+   "Number portability": 1019,
+   "Privacy": 381,
+   "Slamming": 131
+  },
+  "2026-06": {
+   "Cramming": 734,
+   "Number portability": 1163,
+   "Privacy": 373,
+   "Slamming": 110
+  },
+  "2026-07": {
+   "Cramming": 1242,
+   "Number portability": 1463,
+   "Privacy": 431,
+   "Slamming": 170
+  },
+  "2026-08": {
+   "Cramming": 1036,
+   "Number portability": 1652,
+   "Privacy": 450,
+   "Slamming": 112
+  },
+  "2026-09": {
+   "Cramming": 1005,
+   "Number portability": 1656,
+   "Privacy": 435,
+   "Slamming": 110
+  },
+  "2026-10": {
+   "Cramming": 1227,
+   "Number portability": 1807,
+   "Privacy": 572,
+   "Slamming": 141
+  },
+  "2026-11": {
+   "Cramming": 1481,
+   "Number portability": 1843,
+   "Privacy": 469,
+   "Slamming": 128
+  },
+  "2026-12": {
+   "Cramming": 559,
+   "Number portability": 677,
+   "Privacy": 135,
+   "Slamming": 39
+  }
+ },
+ "states_wireless_since_2025": {
+  "AK": {
+   "Cramming": 11,
+   "Number portability": 50,
+   "Privacy": 19
+  },
+  "AL": {
+   "Cramming": 154,
+   "Number portability": 227,
+   "Privacy": 111
+  },
+  "AR": {
+   "Cramming": 110,
+   "Number portability": 142,
+   "Privacy": 65
+  },
+  "AS": {
+   "Cramming": 4,
+   "Number portability": 0,
+   "Privacy": 1
+  },
+  "AZ": {
+   "Cramming": 324,
+   "Number portability": 463,
+   "Privacy": 155
+  },
+  "CA": {
+   "Cramming": 1997,
+   "Number portability": 2342,
+   "Privacy": 892
+  },
+  "CO": {
+   "Cramming": 292,
+   "Number portability": 408,
+   "Privacy": 129
+  },
+  "CT": {
+   "Cramming": 160,
+   "Number portability": 183,
+   "Privacy": 54
+  },
+  "DC": {
+   "Cramming": 34,
+   "Number portability": 55,
+   "Privacy": 41
+  },
+  "DE": {
+   "Cramming": 42,
+   "Number portability": 92,
+   "Privacy": 36
+  },
+  "FL": {
+   "Cramming": 1114,
+   "Number portability": 1481,
+   "Privacy": 496
+  },
+  "GA": {
+   "Cramming": 572,
+   "Number portability": 766,
+   "Privacy": 254
+  },
+  "GU": {
+   "Cramming": 1,
+   "Number portability": 1,
+   "Privacy": 0
+  },
+  "HI": {
+   "Cramming": 40,
+   "Number portability": 56,
+   "Privacy": 20
+  },
+  "IA": {
+   "Cramming": 80,
+   "Number portability": 101,
+   "Privacy": 43
+  },
+  "ID": {
+   "Cramming": 72,
+   "Number portability": 88,
+   "Privacy": 22
+  },
+  "IL": {
+   "Cramming": 509,
+   "Number portability": 609,
+   "Privacy": 253
+  },
+  "IN": {
+   "Cramming": 189,
+   "Number portability": 366,
+   "Privacy": 113
+  },
+  "KS": {
+   "Cramming": 93,
+   "Number portability": 114,
+   "Privacy": 41
+  },
+  "KY": {
+   "Cramming": 108,
+   "Number portability": 185,
+   "Privacy": 69
+  },
+  "LA": {
+   "Cramming": 174,
+   "Number portability": 206,
+   "Privacy": 341
+  },
+  "MA": {
+   "Cramming": 253,
+   "Number portability": 373,
+   "Privacy": 112
+  },
+  "MD": {
+   "Cramming": 318,
+   "Number portability": 340,
+   "Privacy": 120
+  },
+  "ME": {
+   "Cramming": 31,
+   "Number portability": 57,
+   "Privacy": 22
+  },
+  "MI": {
+   "Cramming": 376,
+   "Number portability": 552,
+   "Privacy": 189
+  },
+  "MN": {
+   "Cramming": 148,
+   "Number portability": 282,
+   "Privacy": 95
+  },
+  "MO": {
+   "Cramming": 214,
+   "Number portability": 303,
+   "Privacy": 101
+  },
+  "MS": {
+   "Cramming": 109,
+   "Number portability": 116,
+   "Privacy": 50
+  },
+  "MT": {
+   "Cramming": 29,
+   "Number portability": 57,
+   "Privacy": 12
+  },
+  "NC": {
+   "Cramming": 390,
+   "Number portability": 549,
+   "Privacy": 269
+  },
+  "ND": {
+   "Cramming": 7,
+   "Number portability": 19,
+   "Privacy": 8
+  },
+  "NE": {
+   "Cramming": 40,
+   "Number portability": 77,
+   "Privacy": 28
+  },
+  "NH": {
+   "Cramming": 32,
+   "Number portability": 89,
+   "Privacy": 23
+  },
+  "NJ": {
+   "Cramming": 451,
+   "Number portability": 603,
+   "Privacy": 348
+  },
+  "NM": {
+   "Cramming": 56,
+   "Number portability": 98,
+   "Privacy": 31
+  },
+  "NV": {
+   "Cramming": 165,
+   "Number portability": 269,
+   "Privacy": 91
+  },
+  "NY": {
+   "Cramming": 755,
+   "Number portability": 1417,
+   "Privacy": 522
+  },
+  "OH": {
+   "Cramming": 343,
+   "Number portability": 528,
+   "Privacy": 203
+  },
+  "OK": {
+   "Cramming": 131,
+   "Number portability": 200,
+   "Privacy": 96
+  },
+  "OR": {
+   "Cramming": 183,
+   "Number portability": 371,
+   "Privacy": 76
+  },
+  "PA": {
+   "Cramming": 550,
+   "Number portability": 696,
+   "Privacy": 248
+  },
+  "PR": {
+   "Cramming": 27,
+   "Number portability": 54,
+   "Privacy": 9
+  },
+  "RI": {
+   "Cramming": 34,
+   "Number portability": 43,
+   "Privacy": 16
+  },
+  "SC": {
+   "Cramming": 180,
+   "Number portability": 269,
+   "Privacy": 107
+  },
+  "SD": {
+   "Cramming": 14,
+   "Number portability": 32,
+   "Privacy": 14
+  },
+  "TN": {
+   "Cramming": 235,
+   "Number portability": 363,
+   "Privacy": 117
+  },
+  "TX": {
+   "Cramming": 1252,
+   "Number portability": 1645,
+   "Privacy": 595
+  },
+  "UT": {
+   "Cramming": 117,
+   "Number portability": 186,
+   "Privacy": 40
+  },
+  "VA": {
+   "Cramming": 301,
+   "Number portability": 520,
+   "Privacy": 167
+  },
+  "VI": {
+   "Cramming": 4,
+   "Number portability": 9,
+   "Privacy": 1
+  },
+  "VT": {
+   "Cramming": 19,
+   "Number portability": 36,
+   "Privacy": 7
+  },
+  "WA": {
+   "Cramming": 321,
+   "Number portability": 509,
+   "Privacy": 172
+  },
+  "WI": {
+   "Cramming": 150,
+   "Number portability": 289,
+   "Privacy": 85
+  },
+  "WV": {
+   "Cramming": 50,
+   "Number portability": 136,
+   "Privacy": 42
+  },
+  "WY": {
+   "Cramming": 11,
+   "Number portability": 22,
+   "Privacy": 4
+  }
+ },
+ "number_portability_2026_vs_2025": {
+  "2025": 8826,
+  "2026_to_date": 15123,
+  "2026_to_date_through": "2026-12-10",
+  "2026_annualised_change_pct": 81.8
+ }
+}

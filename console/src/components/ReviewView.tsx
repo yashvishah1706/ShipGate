@@ -28,7 +28,7 @@ export function ReviewView({ onAttested }: { onAttested: () => void }) {
   }, [selected]);
 
   return (
-    <main>
+    <div className="review-grid">
       <div className="queue">
         {err && !items && <div className="empty">queue unavailable: {err}</div>}
         {!items && !err && <div className="empty">loading queue…</div>}
@@ -39,7 +39,7 @@ export function ReviewView({ onAttested }: { onAttested: () => void }) {
               <div className="act">{words(i.action_type)}{i.order_value_usd ? ` · ${usd(i.order_value_usd)}` : ""}</div>
               <div className="dim">#{i.session_id} · day {i.day} · {words(i.channel)}{i.has_transcript ? " · transcript" : ""}</div>
             </div>
-            <span className={`pill ${i.expected}`}>{i.expected}</span>
+            <span className={`pill ${i.expected}`}>{i.expected === "HOLD" ? "Hold" : i.expected === "ALLOW" ? "Release" : "Escalate"}</span>
           </button>
         ))}
       </div>
@@ -48,6 +48,6 @@ export function ReviewView({ onAttested }: { onAttested: () => void }) {
         {loading && <div className="empty">running the agent on #{selected}…</div>}
         {detail && <SessionDetail d={detail} onAttested={onAttested} />}
       </div>
-    </main>
+    </div>
   );
 }

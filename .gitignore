@@ -20,3 +20,7 @@ deploy/terraform/.terraform/
 console/node_modules/
 gateway/target/
 data/vectors/
+# IEEE-CIS (Kaggle) derived files: the competition licence does not allow redistribution
+data/real/payrisk_sample.json
+data/real/rings.json
+data/real/payrisk_lgbm.txt

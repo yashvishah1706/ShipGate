@@ -27,7 +27,24 @@ export const api = {
   session: (id: number) => j<SessionResult>(`/api/session/${id}`),
   review: (id: number, body: ReviewBody) => j<{ attested: boolean; seq: number; digest: string }>(`/api/review/${id}`, post(body)),
   attestation: (limit = 15) => j<Attestation>(`/api/attestation?limit=${limit}`),
+  investigateExamples: () => j<{ items: Array<{ account_id: number; note: string; action_type: string }> }>("/api/investigate/examples"),
   investigate: (accountId: number) => j<Investigation>(`/api/investigate/${accountId}`, post({})),
   approveInvestigation: (threadId: string, approve: boolean, reviewer: string) =>
     j<Investigation>(`/api/investigate/resume/${threadId}`, post({ approve, reviewer })),
+};
+
+import type { PayRow, RegHit, ReplayCase, ReplayItem, Ring, Json } from "./types";
+
+export const real = {
+  overview: () => j<Json>("/api/real/overview"),
+  replay: (offset: number, limit = 300) =>
+    j<{ total: number; items: ReplayItem[]; source?: string }>(`/api/real/replay?offset=${offset}&limit=${limit}`),
+  replayCase: (key: string) => j<ReplayCase>(`/api/real/replay/${encodeURIComponent(key)}`),
+  search: (q: string, currentOnly: boolean) =>
+    j<{ items: RegHit[] }>(`/api/real/regulation/search?q=${encodeURIComponent(q)}&current_only=${currentOnly}`),
+  changed: () => j<{ items: Array<{ citation: string; before: string | null; now: string | null }> }>("/api/real/regulation/changed"),
+  payrisk: () => j<{ available: boolean; items: PayRow[]; note?: string }>("/api/real/payrisk/sample"),
+  rings: () => j<{ available: boolean; items: Ring[]; note?: string }>("/api/real/rings"),
+  recordkeeping: () => j<Json>("/api/real/recordkeeping"),
+  proof: () => j<Json>("/api/proof"),
 };

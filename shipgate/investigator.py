@@ -392,7 +392,7 @@ def _report(app, cfg, account_id, model_name, live) -> dict:
         final = " ".join(p.get("text", "") for p in final if isinstance(p, dict))
     n, bad = check_claims(final, texts) if final else (0, [])
     return {"account_id": account_id, "model": model_name, "live_llm": live,
-            "tool_calls": calls, "summary": final or "(paused for approval)",
+            "tool_calls": calls, "summary": final or "Paused: the agent wants to place a hold and is waiting for your decision.",
             "claims_checked": n, "claims_unsupported": bad,
             "proposed_hold": pending, "awaiting_approval": pending is not None,
             "thread_id": cfg["configurable"]["thread_id"]}

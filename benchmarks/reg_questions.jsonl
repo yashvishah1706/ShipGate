@@ -1,0 +1,40 @@
+{"q": "Do wireless carriers have to let customers lock their account against SIM changes for free?", "gold": ["47 CFR 64.2010(h)(4)", "FCC 23-95 ¶41"], "current_only": true}
+{"q": "Can a carrier put a SIM change lock on an account itself when it thinks the customer is at high risk?", "gold": ["FCC 23-95 ¶43", "47 CFR 64.2010(h)(4)"], "current_only": true}
+{"q": "Can a carrier verify a SIM change request using the customer's billing address or recent payment details?", "gold": ["47 CFR 64.2010(h)(1)", "FCC 23-95 ¶29"], "current_only": true}
+{"q": "Did the FCC ban text-message codes for authenticating SIM changes?", "gold": ["FCC 23-95 ¶30"]}
+{"q": "What must a carrier do about failed authentication attempts on a SIM change request?", "gold": ["47 CFR 64.2010(h)(2)", "FCC 23-95 ¶31", "FCC 23-95 ¶32"], "current_only": true}
+{"q": "Must customers be told right away about multiple failed authentication attempts?", "gold": ["FCC 23-95 ¶33"]}
+{"q": "Is there a required 24 hour waiting period before a SIM change goes through?", "gold": ["FCC 23-95 ¶34", "FCC 23-95 ¶40"]}
+{"q": "Does the customer have to be notified before a SIM change is carried out?", "gold": ["47 CFR 64.2010(h)(3)", "FCC 23-95 ¶35"], "current_only": true}
+{"q": "How did the FCC respond to AT&T saying notifying customers of every SIM change is unnecessary?", "gold": ["FCC 23-95 ¶36", "FCC 23-95 ¶37"]}
+{"q": "Do prepaid customers also get the option of an account lock?", "gold": ["FCC 23-95 ¶44"]}
+{"q": "How long must records about SIM change requests be kept?", "gold": ["47 CFR 64.2010(h)(8)", "FCC 23-95 ¶46"], "current_only": true}
+{"q": "What numbers about SIM change requests and fraud must a carrier track?", "gold": ["47 CFR 64.2010(h)(8)", "FCC 23-95 ¶46"], "current_only": true}
+{"q": "Do carriers have to send regular SIM swap reports or audits to the FCC?", "gold": ["FCC 23-95 ¶49"]}
+{"q": "Can a customer service representative see account information before the caller has been authenticated?", "gold": ["47 CFR 64.2010(h)(1)", "FCC 23-95 ¶50"], "current_only": true}
+{"q": "Did the FCC require two employees to sign off on a SIM change?", "gold": ["FCC 23-95 ¶51"]}
+{"q": "Must a carrier authenticate the customer before completing a port-out request?", "gold": ["47 CFR 52.37(b)", "FCC 23-95 ¶54"]}
+{"q": "Must customers be notified when someone requests to port out their number?", "gold": ["47 CFR 52.37(c)", "FCC 23-95 ¶58"], "current_only": true}
+{"q": "Is a free lock against port-outs required?", "gold": ["47 CFR 52.37(d)", "FCC 23-95 ¶61"], "current_only": true}
+{"q": "Did the FCC make a porting passcode mandatory for all wireless-to-wireless ports?", "gold": ["FCC 23-95 ¶65"]}
+{"q": "What training must employees receive about fraudulent SIM changes?", "gold": ["47 CFR 64.2010(h)(7)", "FCC 23-95 ¶69", "FCC 23-95 ¶71"]}
+{"q": "What does a carrier have to do when a customer reports a fraudulent SIM change?", "gold": ["47 CFR 64.2010(h)(6)", "FCC 23-95 ¶72", "FCC 23-95 ¶73", "FCC 23-95 ¶74"], "current_only": true}
+{"q": "Must a carrier give a fraud victim documentation of the fraudulent SIM change?", "gold": ["47 CFR 64.2010(h)(6)(iii)", "FCC 23-95 ¶75"], "current_only": true}
+{"q": "Are carriers required to cover customers' financial losses from SIM swap fraud?", "gold": ["FCC 23-95 ¶79", "FCC 23-95 ¶80"]}
+{"q": "Is a carrier fully responsible for abuse by its own employees?", "gold": ["FCC 23-95 ¶81"]}
+{"q": "By what date must carriers comply with the SIM change rules?", "gold": ["47 CFR 64.2010(h)(9)", "FCC 23-95 ¶83"], "current_only": true}
+{"q": "By what date must carriers comply with the port-out protection rules?", "gold": ["47 CFR 52.37(h)", "FCC 23-95 ¶83"], "current_only": true}
+{"q": "How often must a carrier review and update its customer authentication methods?", "gold": ["47 CFR 64.2010(h)(1)", "FCC 23-95 ¶27"], "current_only": true}
+{"q": "Why did the FCC choose baseline rules instead of prescriptive requirements?", "gold": ["FCC 23-95 ¶20", "FCC 23-95 ¶21", "FCC 23-95 ¶22", "FCC 23-95 ¶23"]}
+{"q": "Do the SIM change rules apply to resellers of wireless service?", "gold": ["FCC 23-95 ¶25", "47 CFR 64.2010(h)"]}
+{"q": "How do bad actors carry out SIM swap fraud by impersonating a customer?", "gold": ["FCC 23-95 ¶5"]}
+{"q": "How does a fraudster use number porting to take over a phone number?", "gold": ["FCC 23-95 ¶6"]}
+{"q": "What harm follows once a criminal controls the victim's phone number?", "gold": ["FCC 23-95 ¶7", "FCC 23-95 ¶10"]}
+{"q": "What did the Princeton study find about how carriers authenticate SIM change requests?", "gold": ["FCC 23-95 ¶9", "FCC 23-95 ¶10"]}
+{"q": "Must carriers tell customers which account protection measures they offer?", "gold": ["47 CFR 64.2010(h)(5)", "FCC 23-95 ¶67"], "current_only": true}
+{"q": "Is an annual notice to customers about account protections required?", "gold": ["FCC 23-95 ¶68"]}
+{"q": "Is using the phone network to send a one-time code a restricted authenticator?", "gold": ["NIST SP 800-63B-4 §3.1.3.3"], "current_only": true}
+{"q": "Can a service require passwords to mix upper case letters, digits and symbols?", "gold": ["NIST SP 800-63B-4 §3.1.1.1"], "current_only": true}
+{"q": "Should a verifier consider a recent SIM change or number port before sending a code by phone?", "gold": ["NIST SP 800-63B-4 §3.1.3", "NIST SP 800-63B (2017) §5.1.3.3"]}
+{"q": "How should a verifier limit repeated failed authentication attempts?", "gold": ["NIST SP 800-63B-4 §3.2.2"], "current_only": true}
+{"q": "What makes an authenticator phishing resistant?", "gold": ["NIST SP 800-63B-4 §3.2.5"], "current_only": true}

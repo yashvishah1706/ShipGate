@@ -1,0 +1,21 @@
+{
+ "total_requests": 447722,
+ "successful": 386773,
+ "held_or_escalated": 60949,
+ "successful_fraudulent": 303,
+ "fraudulent_stopped": 3641,
+ "requests_using_knowledge_questions": 245958,
+ "first_day": 0,
+ "last_day": 119,
+ "average_time_to_remediate_fraudulent_change": "not available: needs a case-management system",
+ "complaints_about_fraudulent_sim_changes": "not available: needs complaint intake",
+ "authentication_measures": [
+  "knowledge questions (flagged: 64.2010(h)(1) bars readily available data)",
+  "one-time passcode",
+  "account lock check",
+  "signed-threshold policy (ShipGate)"
+ ],
+ "required_by": "47 CFR 64.2010(h)(8); compliance required by 2026-12-17",
+ "retention": "3 years",
+ "data": "test warehouse (synthetic accounts); the counting is what is being shown"
+}

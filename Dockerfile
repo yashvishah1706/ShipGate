@@ -12,6 +12,7 @@ RUN pip install --no-cache-dir -r requirements.txt
 COPY shipgate ./shipgate
 COPY static ./static
 COPY data/demo ./data/demo
+COPY data/real ./data/real
 # The signed threshold register. The service refuses to start without it.
 COPY data/policy_register.json ./data/policy_register.json
 COPY results ./results

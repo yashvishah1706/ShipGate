@@ -28,7 +28,12 @@ DEMO = DATA / "demo"
 STATIC = ROOT / "static"
 LOG_PATH = Path(os.environ.get("SHIPGATE_LOG", DATA / "attestation.jsonl"))
 
-app = FastAPI(title="ShipGate", version="1.0")
+app = FastAPI(title="ShipGate", version="4.0")
+from .real.regbasis import basis_for  # noqa: E402
+from .api_real import proof_router, router as real_router  # noqa: E402
+
+app.include_router(real_router)
+app.include_router(proof_router)
 _state: dict = {}
 
 
@@ -92,6 +97,7 @@ def _run_session(sid: int) -> dict:
             {**c, "text": next(h["text"] for h in out["retrieved"]
                                if h["chunk_id"] == c["chunk_id"])}
             for c in out["citations"]],
+        "regulatory_basis": basis_for(out["fired"], ev.get("action_type"), out.get("finding", "")),
         "ground_truth": {"label_decision": r.get("label_decision"),
                          "label_rules": r.get("label_rules"),
                          "is_fraud": bool(r.get("is_fraud")),
@@ -194,6 +200,20 @@ def _inv():
         from .investigator import Investigator
         _investigator = Investigator()
     return _investigator
+
+
+@app.get("/api/investigate/examples")
+def investigate_examples(n: int = 6):
+    """Accounts worth investigating: ones with a recent action the policy holds,
+    and a couple without, so the agent can be seen clearing an account too."""
+    df = _load()["df"]
+    held = df[df.label_decision == "HOLD"].drop_duplicates("account_id").head(n - 2)
+    clean = df[df.label_decision == "ALLOW"].drop_duplicates("account_id").head(2)
+    out = []
+    for r, kind in [(r, "has a held action") for _, r in held.iterrows()] + \
+                   [(r, "no held action") for _, r in clean.iterrows()]:
+        out.append({"account_id": int(r.account_id), "note": kind, "action_type": r.action_type})
+    return {"items": out}
 
 
 @app.post("/api/investigate/{account_id}")

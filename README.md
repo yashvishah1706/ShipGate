@@ -1,4 +1,4 @@
-# ShipGate (v3)
+# ShipGate (v4)
 
 A hold-and-attest control for SIM change, port-out and device-order fraud, built
 the way a carrier would run it: a gateway the store calls before it ships a phone
@@ -26,10 +26,53 @@ threshold register, linkage, drift monitor). **v3 builds the production path and
 measures every piece of it**; building it found three real defects, described
 below with before/after numbers.
 
-**All data in this project is synthetic.** There are no real customers,
-employees, orders, transcripts or carrier systems anywhere in it. The fraud
-chains and the mid-stream tactic shift are planted by the generator. Nothing is
-deployed against a real system.
+**What is real and what is not.** The regulations, the FCC complaints, the store
+orders and the card transactions are real public data (see REAL_DATA.md). Carrier
+customer accounts, SIM changes, call transcripts and employees are test data: no
+carrier publishes them, by law. The fraud chains and the mid-stream tactic shift
+are planted by the generator. Nothing is deployed against a real carrier system.
+
+
+## v4: real data, and a console to show it
+
+v4 tests ShipGate against public real data and replaces the console. Details and licences are in
+[REAL_DATA.md](REAL_DATA.md).
+
+**Real regulations as the knowledge base.** The FCC's 98-page SIM-swap order (124 paragraphs), the
+federal rules it wrote (47 CFR 64.2010 and 52.37) in their 2025 and 2026 eCFR versions, and NIST's
+identity guidance (2025 current, 2017 superseded). Every decision now quotes the paragraph of the law
+behind it, and lists what the law requires for that kind of action whatever the decision (notify
+the customer before a SIM change, keep the record three years). On 40 questions with gold citations,
+the right paragraph is first 55.0% of the time and in the top three
+87.5%. Without the version filter, out-of-date text reaches the top
+three on 25.0% of the questions where the versions
+differ; with it, 0.0%.
+
+**Real order traffic.** 40,077 real orders from a UK online store went through Kafka, Redis
+and the agent at 153/s with 800 attack chains mixed in.
+94.38% of the attacks were held. **5.07% of honest orders were
+held too**, all by one rule (an expensive order to an address added that day), almost all on a
+customer's first order: this store sells wholesale, and a threshold set for phone orders does not fit it.
+
+**Real payment fraud.** On 590,540 IEEE-CIS transactions (20,663 fraud), a LightGBM model
+trained on the first 75% of the timeline scores ROC AUC 0.9237 on the last 25%. Reviewing 1%
+of traffic catches 26.2% of fraud at 90.51%
+precision; reviewing 5% catches 64.33%. Real linked groups of more
+than 20 card holders carry 6.08% fraud against
+2.37% for a lone card, but adding group size
+to the model barely moves it (0.9224 to 0.9237).
+
+**Real complaints.** 173,590 FCC phone complaints, 2014 to 2026-12-10: number-portability complaints
+so far in 2026 are 15,123, against
+8,826 in all of 2025.
+
+**The console** (React + TypeScript): a live switchboard replaying the real-order run, the review queue
+with the law under each decision, the investigator, "ask the rules" with the 2025-vs-2026 changes side
+by side and a countdown to the Dec 17 compliance date, a 3D view of real linked card holders, the
+real-data results, and the proof page.
+
+**Run it on a Mac:** `./run_mac.sh` (console and API), or `./run_mac.sh --full` for the whole stack
+with Docker Desktop.
 
 ---
 
@@ -366,8 +409,9 @@ log and paused investigations reset on redeploy.
 
 ## Limits, stated plainly
 
-- **Everything is synthetic.** No real customer, employee, order, transcript or
-  carrier system. Policy bodies are restatements written for this project; the
+- **Carrier accounts are synthetic.** No real carrier customer, employee or
+  transcript; the real data is regulations, complaints, retail orders and card
+  transactions, each with its own gaps (REAL_DATA.md). Policy bodies are restatements written for this project; the
   citation identifiers are real so a reader can check them. Detection figures
   describe this generator, not the world.
 - **No live LLM call has been measured.** No API key was available in the build

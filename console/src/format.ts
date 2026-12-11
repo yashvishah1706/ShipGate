@@ -5,7 +5,9 @@ export const words = (s: string) => s.replace(/_/g, " ");
 export const usd = (v: unknown) =>
   typeof v === "number" ? "$" + Math.round(v).toLocaleString("en-US") : "—";
 
-const or = (v: unknown, unit = "") => (v === null || v === undefined ? "—" : `${String(v)}${unit}`);
+const or = (v: unknown, unit = "") =>
+  v === null || v === undefined ? "—"
+    : `${typeof v === "number" && !Number.isInteger(v) ? Number(v.toFixed(1)) : String(v)}${unit}`;
 
 /** The evidence rows a reviewer reads, in the order they reason about them. */
 export function evidenceRows(ev: Evidence, recoveredMarkers: number): Array<[string, string]> {

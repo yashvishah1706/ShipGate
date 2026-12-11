@@ -1,0 +1,101 @@
+{
+  "chunks": 520,
+  "questions": 40,
+  "current_only_questions": 20,
+  "bm25_version_filter": {
+    "hit_at_1_pct": 55.0,
+    "hit_at_3_pct": 87.5,
+    "superseded_cited_first_pct_of_versioned_q": 0.0,
+    "superseded_in_top3_pct_of_versioned_q": 0.0,
+    "misses": [
+      {
+        "q": "Did the FCC ban text-message codes for authenticating SIM changes?",
+        "got": [
+          "NIST SP 800-63B-4 §4.2.1.2 part 1",
+          "FCC 23-95 ¶34",
+          "FCC 23-95 ¶4"
+        ]
+      },
+      {
+        "q": "How long must records about SIM change requests be kept?",
+        "got": [
+          "FCC 23-95 ¶39",
+          "FCC 23-95 ¶89",
+          "NIST SP 800-63B-4 §2.4.2"
+        ]
+      },
+      {
+        "q": "Must customers be notified when someone requests to port out their number?",
+        "got": [
+          "47 CFR 52.37(d) [2026-11-18]",
+          "FCC 23-95 ¶19",
+          "FCC 23-95 ¶53"
+        ]
+      },
+      {
+        "q": "What does a carrier have to do when a customer reports a fraudulent SIM change?",
+        "got": [
+          "47 CFR 64.2010(h)(8) [2026-11-18]",
+          "47 CFR 64.2010(h)(7) [2026-11-18]",
+          "FCC 23-95 ¶46"
+        ]
+      },
+      {
+        "q": "Can a service require passwords to mix upper case letters, digits and symbols?",
+        "got": [
+          "NIST SP 800-63B-4 §3.1.1.2 part 3",
+          "NIST SP 800-63B-4 §3.1.1.2 part 1",
+          "NIST SP 800-63B-4 §8.1.2.1 part 2"
+        ]
+      }
+    ]
+  },
+  "bm25_no_filter": {
+    "hit_at_1_pct": 55.0,
+    "hit_at_3_pct": 87.5,
+    "superseded_cited_first_pct_of_versioned_q": 5.0,
+    "superseded_in_top3_pct_of_versioned_q": 25.0,
+    "misses": [
+      {
+        "q": "Did the FCC ban text-message codes for authenticating SIM changes?",
+        "got": [
+          "FCC 23-95 ¶34",
+          "NIST SP 800-63B-4 §4.2.1.2 part 1",
+          "FCC 23-95 ¶4"
+        ]
+      },
+      {
+        "q": "How long must records about SIM change requests be kept?",
+        "got": [
+          "FCC 23-95 ¶39",
+          "FCC 23-95 ¶89",
+          "FCC 23-95 ¶18"
+        ]
+      },
+      {
+        "q": "Must customers be notified when someone requests to port out their number?",
+        "got": [
+          "47 CFR 52.37(d) [2026-11-18]",
+          "FCC 23-95 ¶19",
+          "FCC 23-95 ¶53"
+        ]
+      },
+      {
+        "q": "What does a carrier have to do when a customer reports a fraudulent SIM change?",
+        "got": [
+          "47 CFR 64.2010(h)(8) [2026-11-18]",
+          "47 CFR 64.2010(h)(7) [2026-11-18]",
+          "47 CFR 64.2010(h)(7) [2025-06-01]"
+        ]
+      },
+      {
+        "q": "Can a service require passwords to mix upper case letters, digits and symbols?",
+        "got": [
+          "NIST SP 800-63B-4 §3.1.1.2 part 3",
+          "NIST SP 800-63B-4 §3.1.1.2 part 1",
+          "NIST SP 800-63B-4 §8.1.2.1 part 2"
+        ]
+      }
+    ]
+  }
+}

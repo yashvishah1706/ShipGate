@@ -1,0 +1,36 @@
+{
+  "real_orders": 40077,
+  "named_customers": 5878,
+  "real_period": [
+    "2009-12-01",
+    "2011-12-09"
+  ],
+  "real_order_value_usd_median": 386.47,
+  "real_order_value_usd_max": 213956.39,
+  "attack_chains_injected": 800,
+  "attack_actions_injected": 1158,
+  "actions_total": 41235,
+  "decided": 41235,
+  "consumers": 2,
+  "wall_s": 268.9,
+  "throughput_per_s": 153.4,
+  "real_orders_held": 2032,
+  "real_false_hold_rate_pct": 5.07,
+  "real_holds_by_rule": {
+    "R_ORD": 2032
+  },
+  "real_holds_that_were_first_orders": 1956,
+  "real_held_value_usd_median": 1660.57,
+  "chains_caught_by_type": {
+    "lock_bypass": "123/123",
+    "identity_takeover": "273/273",
+    "insider": "191/191",
+    "social_engineering": "139/184",
+    "reshipping": "29/29"
+  },
+  "chain_recall_pct": 94.38,
+  "injected_actions_matching_policy_label_pct": 99.91,
+  "ungrounded": 2,
+  "note": "real orders are assumed legitimate (the source has no fraud labels); addresses and attacks are added",
+  "sampling_note": "The 800 chains are a random sample; an earlier run drew a different sample (unsorted chain list) and caught 96.12%. Chain order is now sorted so the sample is reproducible."
+}

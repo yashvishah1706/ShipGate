@@ -387,3 +387,48 @@ Exact FAISS search over the same vectors: 3.17 ms/query. Recall plateaus near 74
 
 The abstention threshold is chosen on odd-numbered questions and scored on even ones. bm25_code was built after reading tfidf_v0's failures on this same question set (generic changes: split identifiers, drop filler words, index what each chunk defines), so its lead is partly fitted. A paraphrased question finds the right file first about a quarter of the time: that is the gap a pretrained code embedding or an LLM query rewrite would have to close, and neither was available here.
 
+---
+
+# v4: real data
+
+Sources, licences and what was added: REAL_DATA.md.
+
+## Retrieval over the real regulations
+
+520 paragraph chunks (FCC 23-95, 47 CFR 64.2010 and 52.37 in two eCFR versions, NIST SP 800-63B 2017 and -4); 40 questions with gold citations, 20 where the versions differ.
+
+| | hit@1 | hit@3 | superseded cited first | superseded in top 3 |
+|---|---:|---:|---:|---:|
+| with version filter | 55.0% | 87.5% | 0.0% | 0.0% |
+| without | 55.0% | 87.5% | 5.0% | 25.0% |
+
+## Real store orders through the pipeline
+
+| | |
+|---|---:|
+| real orders | 40077 |
+| named customers | 5878 |
+| attack chains injected | 800 |
+| throughput per s | 153.4 |
+| real false hold rate pct | 5.07 |
+| real orders held | 2032 |
+| real holds that were first orders | 1956 |
+| real held value usd median | 1660.57 |
+| chain recall pct | 94.38 |
+| injected actions matching policy label pct | 99.91 |
+
+Attacks caught by kind: lock_bypass 123/123, identity_takeover 273/273, insider 191/191, social_engineering 139/184, reshipping 29/29.
+Every real hold came from R_ORD. The 800 chains are a random sample; an earlier run drew a different sample (unsorted chain list) and caught 96.12%. Chain order is now sorted so the sample is reproducible.
+
+## Real payment fraud (IEEE-CIS)
+
+590,540 transactions, 20,663 fraud; out of time: first 75% train, last 25% test.
+
+| model | ROC AUC | PR AUC | recall at 1% review | precision at 1% | recall at 5% |
+|---|---:|---:|---:|---:|---:|
+| model | 0.9237 | 0.5998 | 26.2% | 90.51% | 64.33% |
+| model_without_linkage | 0.9224 | 0.5962 | 26.04% | 89.97% | 64.9% |
+| baseline_amount_and_card_type | 0.7624 | 0.1315 | 7.43% | 25.68% | 24.69% |
+
+Fraud rate by linked-group size: 1: 2.37%, 2: 3.16%, 3-4: 2.44%, 5-9: 3.38%, 10-20: 2.7%, >20: 6.08%.
+
