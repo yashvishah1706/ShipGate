@@ -13,13 +13,22 @@ export const STAGES = [
   "Check the quote",
 ];
 const EXITS = { ALLOW: "Released", HOLD: "Held for review", ABSTAIN: "Escalated" } as const;
-const COLOR = { ALLOW: "#6fd39a", HOLD: "#ffb547", ABSTAIN: "#b9a3ff" } as const;
+// Colours come from the theme so the canvas follows light and dark mode.
+function palette() {
+  const cs = getComputedStyle(document.documentElement);
+  const v = (n: string, f: string) => cs.getPropertyValue(n).trim() || f;
+  return {
+    ALLOW: v("--allow", "#34d399"), HOLD: v("--hold", "#fbbf24"), ABSTAIN: v("--esc", "#a78bfa"),
+    fg: v("--foreground", "#eee"), mute: v("--muted-foreground", "#999"), line: v("--border", "#333"),
+  };
+}
 
 interface Dot { item: ReplayItem; x: number; y: number; lane: number; born: number; done: boolean }
 
-export function FlowCanvas({ feed, paused, onExit, onPick }: {
+export function FlowCanvas({ feed, paused, speed = 1, onExit, onPick }: {
   feed: () => ReplayItem | null;
   paused: boolean;
+  speed?: number;
   onExit: (i: ReplayItem) => void;
   onPick: (i: ReplayItem) => void;
 }) {
@@ -27,6 +36,8 @@ export function FlowCanvas({ feed, paused, onExit, onPick }: {
   const dots = useRef<Dot[]>([]);
   const pausedRef = useRef(paused);
   pausedRef.current = paused;
+  const speedRef = useRef(speed);
+  speedRef.current = speed;
 
   useEffect(() => {
     const cv = ref.current;
@@ -52,8 +63,11 @@ export function FlowCanvas({ feed, paused, onExit, onPick }: {
     const laneY = (d: string) => (d === "ALLOW" ? h * 0.30 : d === "HOLD" ? h * 0.66 : h * 0.86);
     const midY = () => h * 0.48;
 
+    let COLOR = palette();
+    const mo = new MutationObserver(() => { COLOR = palette(); });
+    mo.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
     const draw = (now: number) => {
-      const dt = Math.min(64, now - last); last = now;
+      const dt = Math.min(64, now - last) * speedRef.current; last = now;
       if (!pausedRef.current) {
         spawnAcc += dt;
         const every = reduce ? 600 : 140;
@@ -66,25 +80,27 @@ export function FlowCanvas({ feed, paused, onExit, onPick }: {
       }
       ctx.clearRect(0, 0, w, h);
       // stage columns
-      ctx.font = "500 12px 'IBM Plex Sans Condensed', sans-serif";
+      ctx.font = "500 12px 'Geist Variable', sans-serif";
       ctx.textAlign = "center";
       STAGES.forEach((s, i) => {
         const x = stageX(i);
-        ctx.strokeStyle = i === 5 ? "#5f8187" : "#24505a";
+        ctx.strokeStyle = i === 5 ? COLOR.mute : COLOR.line;
         ctx.lineWidth = i === 5 ? 2 : 1;
         ctx.beginPath(); ctx.moveTo(x, h * .14); ctx.lineTo(x, h * .82); ctx.stroke();
-        ctx.fillStyle = i === 5 ? "#e4ecea" : "#93aeb1";
+        ctx.fillStyle = i === 5 ? COLOR.fg : COLOR.mute;
         ctx.fillText(s, x, h * .08);
       });
       // exits
       ctx.textAlign = "left";
       (Object.keys(EXITS) as Array<keyof typeof EXITS>).forEach((d) => {
         ctx.fillStyle = COLOR[d];
-        ctx.font = "600 13px 'IBM Plex Sans Condensed', sans-serif";
+        ctx.font = "600 13px 'Geist Variable', sans-serif";
         ctx.fillText(EXITS[d], right() + 14, laneY(d) + 4);
-        ctx.strokeStyle = COLOR[d] + "55";
+        ctx.strokeStyle = COLOR[d];
+        ctx.globalAlpha = 0.35;
         ctx.lineWidth = 1;
         ctx.beginPath(); ctx.moveTo(gate(), midY()); ctx.bezierCurveTo(gate() + 60, midY(), right() - 60, laneY(d), right(), laneY(d)); ctx.stroke();
+        ctx.globalAlpha = 1;
       });
       // dots
       const speed = (gate() - left) / 2600;  // ms to cross the checks
@@ -99,7 +115,7 @@ export function FlowCanvas({ feed, paused, onExit, onPick }: {
           y = d.y + (ty - d.y) * e;
         }
         const decided = d.x >= stageX(5);
-        const col = decided ? COLOR[d.item.decision] : "#e4ecea";
+        const col = decided ? COLOR[d.item.decision] : COLOR.fg;
         const r = d.item.decision === "HOLD" && decided ? 4.2 : 2.6;
         ctx.globalAlpha = d.item.kind === "real" ? 0.75 : 1;
         ctx.fillStyle = col;
@@ -127,11 +143,11 @@ export function FlowCanvas({ feed, paused, onExit, onPick }: {
       if (best) onPick(best.item);
     };
     cv.addEventListener("click", click);
-    return () => { cancelAnimationFrame(raf); ro.disconnect(); cv.removeEventListener("click", click); };
+    return () => { cancelAnimationFrame(raf); ro.disconnect(); mo.disconnect(); cv.removeEventListener("click", click); };
   }, [feed, onExit, onPick]);
 
   return (
-    <canvas ref={ref} style={{ width: "100%", height: 380, display: "block", cursor: "crosshair" }}
+    <canvas ref={ref} style={{ width: "100%", height: 360, display: "block", cursor: "crosshair" }}
             role="img" aria-label="Actions flowing through ShipGate's checks and leaving released, held or escalated" />
   );
 }
