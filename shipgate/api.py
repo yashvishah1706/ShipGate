@@ -12,7 +12,6 @@ import math
 import os
 from pathlib import Path
 
-import pandas as pd
 from fastapi import FastAPI, HTTPException
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
@@ -22,7 +21,7 @@ from .agent import build_graph, clean_evidence
 from .attest import AttestationLog
 from .config import DATA, RESULTS, ROOT
 from .register import load as load_register
-from .retrieval import PolicyIndex
+from .frozen_index import load_policy_index
 
 DEMO = DATA / "demo"
 STATIC = ROOT / "static"
@@ -49,13 +48,15 @@ def _load():
     if _state:
         return _state
     chunks_path = DEMO / "chunks.jsonl"
-    sessions_path = DEMO / "sessions.parquet"
+    # Plain JSON, not parquet: loading pandas/pyarrow costs ~150 MB of memory,
+    # which a 512 MB host cannot spare. Written by shipgate.demo_bundle.
+    sessions_path = DEMO / "sessions.json"
     if not chunks_path.exists() or not sessions_path.exists():
         raise RuntimeError(
             "demo bundle missing: run `python -m shipgate.demo_bundle` first")
     chunks = [json.loads(l) for l in open(chunks_path)]
-    index = PolicyIndex(chunks)
-    df = pd.read_parquet(sessions_path)
+    index = load_policy_index(chunks)
+    df = json.loads(sessions_path.read_text())
     _state["index"] = index
     _state["allowed"] = {c["chunk_id"] for c in chunks}
     reg = load_register()
@@ -72,10 +73,9 @@ def _load():
 
 def _run_session(sid: int) -> dict:
     st = _load()
-    row = st["df"][st["df"]["session_id"] == sid]
-    if row.empty:
+    r = next((x for x in st["df"] if x["session_id"] == sid), None)
+    if r is None:
         raise HTTPException(404, f"session {sid} not in the demo bundle")
-    r = {k: _clean(v) for k, v in row.iloc[0].to_dict().items()}
     ev = clean_evidence(r)
     out = st["app"].invoke({"evidence": ev, "transcript": r.get("transcript")})
     return {
@@ -120,21 +120,20 @@ def health():
 @app.get("/api/queue")
 def queue(limit: int = 40, only: str = "flagged"):
     st = _load()
-    df = st["df"]
+    rows = st["df"]
     if only == "flagged":
-        df = df[df["label_decision"] != "ALLOW"]
+        rows = [r for r in rows if r["label_decision"] != "ALLOW"]
     # Holds first: an escalated partner transfer is a real queue item but it is
     # not what a reviewer opens the console to look at.
     order = {"HOLD": 0, "ABSTAIN": 1, "ALLOW": 2}
-    df = df.assign(_o=df["label_decision"].map(order)).sort_values(
-        ["_o", "day"], ascending=[True, False]).drop(columns="_o").head(limit)
-    return {"count": int(len(df)), "items": [
-        {"session_id": int(r.session_id), "day": int(r.day), "channel": r.channel,
-         "action_type": r.action_type,
-         "order_value_usd": _clean(r.order_value_usd),
-         "has_transcript": r.transcript is not None and r.transcript == r.transcript,
-         "expected": r.label_decision}
-        for r in df.itertuples()]}
+    rows = sorted(rows, key=lambda r: (order.get(r["label_decision"], 3), -r["day"]))[:limit]
+    return {"count": len(rows), "items": [
+        {"session_id": int(r["session_id"]), "day": int(r["day"]), "channel": r["channel"],
+         "action_type": r["action_type"],
+         "order_value_usd": _clean(r.get("order_value_usd")),
+         "has_transcript": bool(r.get("transcript")),
+         "expected": r["label_decision"]}
+        for r in rows]}
 
 
 @app.get("/api/session/{sid}")
@@ -206,13 +205,20 @@ def _inv():
 def investigate_examples(n: int = 6):
     """Accounts worth investigating: ones with a recent action the policy holds,
     and a couple without, so the agent can be seen clearing an account too."""
-    df = _load()["df"]
-    held = df[df.label_decision == "HOLD"].drop_duplicates("account_id").head(n - 2)
-    clean = df[df.label_decision == "ALLOW"].drop_duplicates("account_id").head(2)
+    rows = _load()["df"]
+
+    def first_per_account(label, k):
+        seen, out = set(), []
+        for r in rows:
+            if r["label_decision"] == label and r["account_id"] not in seen:
+                seen.add(r["account_id"]); out.append(r)
+                if len(out) == k:
+                    break
+        return out
     out = []
-    for r, kind in [(r, "has a held action") for _, r in held.iterrows()] + \
-                   [(r, "no held action") for _, r in clean.iterrows()]:
-        out.append({"account_id": int(r.account_id), "note": kind, "action_type": r.action_type})
+    for r, kind in [(r, "has a held action") for r in first_per_account("HOLD", n - 2)] + \
+                   [(r, "no held action") for r in first_per_account("ALLOW", 2)]:
+        out.append({"account_id": int(r["account_id"]), "note": kind, "action_type": r["action_type"]})
     return {"items": out}
 
 

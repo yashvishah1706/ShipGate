@@ -41,6 +41,9 @@ CODE_GLOBS = ["shipgate/**/*.py", "experiments/*.py", "benchmarks/*.py", "mutate
               "gateway/src/main/**/*.java", "console/src/**/*.ts", "console/src/**/*.tsx"]
 DOC_GLOBS = ["README.md", "RESULTS.md", "docs/**/*.md"]
 EXCLUDE_PARTS = {"node_modules", "__pycache__", "dist", "target", ".git", "data"}
+# Generated library code (shadcn/ui components, copied in by its CLI): not ours,
+# and its icon names made the code search answer unrelated questions.
+EXCLUDE_PREFIXES = ("console/src/components/ui/",)
 
 _LANG = {".py": Language.PYTHON, ".tf": None, ".yml": None, ".java": Language.JAVA, ".ts": Language.TS,
          ".tsx": Language.TS, ".md": Language.MARKDOWN}
@@ -67,7 +70,9 @@ class CodeDocsLoader(BaseLoader):
         out = []
         for g in CODE_GLOBS + DOC_GLOBS:
             for p in sorted(self.root.glob(g)):
-                if p.is_file() and not (set(p.relative_to(self.root).parts) & EXCLUDE_PARTS):
+                rel = p.relative_to(self.root)
+                if (p.is_file() and not (set(rel.parts) & EXCLUDE_PARTS)
+                        and not rel.as_posix().startswith(EXCLUDE_PREFIXES)):
                     out.append(p)
         seen, uniq = set(), []
         for p in out:

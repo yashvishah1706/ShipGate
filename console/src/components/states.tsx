@@ -1,5 +1,5 @@
 import { Component, type ReactNode } from "react";
-import { AlertTriangle, RotateCw } from "lucide-react";
+import { AlertTriangle, RefreshCw } from "lucide-react";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -11,7 +11,7 @@ export function ErrorState({ title = "This section could not load", message, onR
       <AlertTitle>{title}</AlertTitle>
       <AlertDescription>
         <p>{message}</p>
-        {onRetry && <Button variant="outline" size="sm" className="mt-2" onClick={onRetry}><RotateCw /> Try again</Button>}
+        {onRetry && <Button variant="outline" size="sm" className="mt-2" onClick={onRetry}><RefreshCw /> Try again</Button>}
       </AlertDescription>
     </Alert>
   );

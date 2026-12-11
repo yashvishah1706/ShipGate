@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
-import { Network, RotateCcw } from "lucide-react";
+import { Network, RefreshCcw } from "lucide-react";
 import { real } from "@/api";
 import type { Ring } from "@/types";
 import { useApi } from "@/lib/useApi";
@@ -179,7 +179,7 @@ export function Rings() {
                     <ToggleGroupItem value="device"><span className="mr-1 size-2 rounded-full bg-esc" />Device</ToggleGroupItem>
                     <ToggleGroupItem value="email+zip"><span className="mr-1 size-2 rounded-full bg-allow" />Email + zip</ToggleGroupItem>
                   </ToggleGroup>
-                  <Button variant="ghost" size="icon" aria-label="Reset view" onClick={() => setReset((x) => x + 1)}><RotateCcw /></Button>
+                  <Button variant="ghost" size="icon" aria-label="Reset view" onClick={() => setReset((x) => x + 1)}><RefreshCcw /></Button>
                 </div>
               </CardHeader>
               <CardContent className="p-0"><Scene ring={ring} via={via} onPick={setNode} resetKey={reset} /></CardContent>

@@ -73,9 +73,14 @@ class AccountData:
             self.con.execute(f"CREATE VIEW sessions AS SELECT * FROM read_parquet('{DATA / 'demo' / 'sessions.parquet'}')")
             self.full = False
 
+    def rows(self, sql: str, params) -> list[dict]:
+        # fetchall, not fetchdf: keeps pandas out of the web server's memory.
+        cur = self.con.execute(sql, list(params))
+        cols = [d[0] for d in cur.description]
+        return [dict(zip(cols, t)) for t in cur.fetchall()]
+
     def q(self, sql: str, *params) -> list[dict]:
-        df = self.con.execute(sql, list(params)).fetchdf()
-        rows = df.to_dict("records")
+        rows = self.rows(sql, params)
         out = []
         for r in rows:
             clean = {}
@@ -98,14 +103,20 @@ def data() -> AccountData:
 
 @lru_cache(maxsize=1)
 def _decider():
-    from .online.service import build_agent
-    return build_agent()
+    # Reuse the web server's decision graph when it is running, so a second
+    # copy of the index is never built (and Kafka's client is never imported).
+    try:
+        from . import api
+        return api._load()["app"]
+    except Exception:
+        from .online.service import build_agent
+        return build_agent()
 
 
 @lru_cache(maxsize=1)
 def _policy_index():
-    from .retrieval import PolicyIndex
-    return PolicyIndex([json.loads(l) for l in open(DATA / "demo" / "chunks.jsonl")])
+    from .frozen_index import load_policy_index
+    return load_policy_index([json.loads(l) for l in open(DATA / "demo" / "chunks.jsonl")])
 
 
 # ------------------------------------------------------------------ tools
@@ -181,10 +192,10 @@ def evaluate_action(session_id: int) -> str:
     and the policy sections cited."""
     from .agent import clean_evidence
     d = data()
-    rows = d.con.execute("SELECT * FROM sessions WHERE session_id = ?", [session_id]).fetchdf()
-    if rows.empty:
+    rows = d.rows("SELECT * FROM sessions WHERE session_id = ?", [session_id])
+    if not rows:
         return json.dumps({"error": f"no session {session_id}"})
-    r = rows.to_dict("records")[0]
+    r = rows[0]
     tr = None
     if d.full:
         t = d.con.execute("SELECT text FROM transcripts WHERE session_id = ?", [session_id]).fetchall()

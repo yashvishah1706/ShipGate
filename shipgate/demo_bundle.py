@@ -48,6 +48,11 @@ def build() -> dict:
         LIMIT {N_SESSIONS}
     """).fetchdf()
     df.to_parquet(DEMO / "sessions.parquet", index=False)
+    # The web server reads this JSON copy so it never has to load pandas.
+    import math
+    rows = [{k: (None if isinstance(v, float) and math.isnan(v) else (v.item() if hasattr(v, "item") else v))
+             for k, v in r.items()} for r in df.to_dict("records")]
+    (DEMO / "sessions.json").write_text(json.dumps(rows, separators=(",", ":")))
 
     stats = {
         "chunks": len(out_chunks),

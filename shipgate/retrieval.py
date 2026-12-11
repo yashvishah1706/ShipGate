@@ -12,8 +12,6 @@ import json
 import re
 import numpy as np
 import scipy.sparse as sp
-from sklearn.feature_extraction.text import CountVectorizer, TfidfVectorizer
-from sklearn.decomposition import TruncatedSVD
 
 from .config import CORPUS_DIR
 
@@ -75,6 +73,10 @@ def parse_thresholds(texts: list[str]) -> dict:
 
 class PolicyIndex:
     def __init__(self, chunks: list[dict], svd_dim: int = 160, seed: int = 0):
+        # scikit-learn is imported here, not at module load, so the web server
+        # (which uses the prebuilt FrozenIndex) never pays for it.
+        from sklearn.decomposition import TruncatedSVD
+        from sklearn.feature_extraction.text import CountVectorizer, TfidfVectorizer
         self.chunks = chunks
         self.texts = [c["text"] for c in chunks]
         self.cv = CountVectorizer(lowercase=True, token_pattern=_TOKEN,

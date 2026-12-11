@@ -47,10 +47,10 @@ SERVED_ONLINE = ("addr_orders_30d", "addr_accounts_30d", "linked_component_accou
 def build_agent():
     from ..agent import build_graph
     from ..register import load as load_register
-    from ..retrieval import PolicyIndex
+    from ..frozen_index import load_policy_index
     from ..config import DATA
     chunks = [json.loads(l) for l in open(DATA / "demo" / "chunks.jsonl")]
-    index = PolicyIndex(chunks)
+    index = load_policy_index(chunks)
     return build_graph(index, allowed_chunk_ids={c["chunk_id"] for c in chunks},
                        register=load_register())
 
