@@ -251,7 +251,8 @@ def root():
     f = STATIC / "index.html"
     if not f.exists():
         raise HTTPException(404, "console not built")
-    return FileResponse(f)
+    # Never cache the page itself: after a deploy it must point at the new files.
+    return FileResponse(f, headers={"Cache-Control": "no-cache"})
 
 
 if STATIC.exists():

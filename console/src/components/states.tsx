@@ -25,6 +25,16 @@ export function LoadingBlock({ rows = 3, height = "h-24" }: { rows?: number; hei
 export class ErrorBoundary extends Component<{ children: ReactNode; resetKey?: string }, { err: Error | null }> {
   state = { err: null as Error | null };
   static getDerivedStateFromError(err: Error) { return { err }; }
+  componentDidCatch(err: Error) {
+    // A tab left open across a deploy asks for a file the new build renamed.
+    // Reload once to pick up the new version instead of showing an error.
+    if (/dynamically imported module|Importing a module script failed/i.test(err.message)) {
+      try {
+        const last = Number(sessionStorage.getItem("sg-reload") ?? 0);
+        if (Date.now() - last > 15000) { sessionStorage.setItem("sg-reload", String(Date.now())); window.location.reload(); }
+      } catch { /* storage blocked: leave the error with its retry button */ }
+    }
+  }
   componentDidUpdate(prev: { resetKey?: string }) {
     if (prev.resetKey !== this.props.resetKey && this.state.err) this.setState({ err: null });
   }
