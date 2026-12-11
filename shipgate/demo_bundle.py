@@ -53,6 +53,16 @@ def build() -> dict:
     rows = [{k: (None if isinstance(v, float) and math.isnan(v) else (v.item() if hasattr(v, "item") else v))
              for k, v in r.items()} for r in df.to_dict("records")]
     (DEMO / "sessions.json").write_text(json.dumps(rows, separators=(",", ":")))
+    # Profiles, linkage groups and events for these accounts, so the investigator
+    # works on the deployed demo without the full warehouse.
+    (DEMO / "mini").mkdir(exist_ok=True)
+    con.execute("CREATE TEMP TABLE demo_ids AS SELECT DISTINCT account_id FROM read_parquet(?)",
+                [str(DEMO / "sessions.parquet")])
+    con.execute(f"""COPY (SELECT * FROM accounts WHERE component_id IN
+        (SELECT component_id FROM accounts WHERE account_id IN (SELECT account_id FROM demo_ids)))
+        TO '{DEMO / "mini" / "accounts.parquet"}' (FORMAT parquet, COMPRESSION zstd)""")
+    con.execute(f"""COPY (SELECT * FROM events WHERE account_id IN (SELECT account_id FROM demo_ids))
+        TO '{DEMO / "mini" / "events.parquet"}' (FORMAT parquet, COMPRESSION zstd)""")
 
     stats = {
         "chunks": len(out_chunks),

@@ -69,9 +69,17 @@ class AccountData:
             from .features import connect
             self.con = connect()
             self.full = True
+            self.profile = True
         else:
             self.con.execute(f"CREATE VIEW sessions AS SELECT * FROM read_parquet('{DATA / 'demo' / 'sessions.parquet'}')")
             self.full = False
+            # The deployed demo carries the profiles, linkage groups and event history
+            # of its own accounts (data/demo/mini), so every tool still has data.
+            mini = DATA / "demo" / "mini"
+            self.profile = (mini / "accounts.parquet").exists() and (mini / "events.parquet").exists()
+            if self.profile:
+                for t in ("accounts", "events"):
+                    self.con.execute(f"CREATE VIEW {t} AS SELECT * FROM read_parquet('{mini / (t + '.parquet')}')")
 
     def rows(self, sql: str, params) -> list[dict]:
         # fetchall, not fetchdf: keeps pandas out of the web server's memory.
@@ -125,7 +133,7 @@ def get_account(account_id: int) -> str:
     """Account profile: tenure, whether Wireless Account Lock is enabled, whether the
     identity appears in a known breach set, and the size of its linkage component."""
     d = data()
-    if not d.full:
+    if not d.profile:
         return json.dumps({"account_id": account_id, "note": "profile table not in demo bundle"})
     r = d.q("SELECT account_id, tenure_days, lock_enabled, identity_in_exposed_set, "
             "component_accounts FROM accounts WHERE account_id = ?", account_id)
@@ -149,7 +157,7 @@ def get_account_events(account_id: int, days_back: int = 30) -> str:
     """Account events in the last days_back days before its latest activity: SIM
     changes, port-outs, lock changes, address changes, logins."""
     d = data()
-    if not d.full:
+    if not d.profile:
         return json.dumps({"note": "event log not in demo bundle"})
     rows = d.q("""SELECT day, minute_of_day, event_type, session_id FROM events
                   WHERE account_id = ? AND day >= (SELECT max(day) FROM events WHERE account_id = ?) - ?
@@ -174,7 +182,7 @@ def get_address_activity(ship_addr_id: int) -> str:
 def get_linked_accounts(account_id: int, limit: int = 15) -> str:
     """Accounts that share a payment instrument or device fingerprint with this one."""
     d = data()
-    if not d.full:
+    if not d.profile:
         return json.dumps({"note": "linkage table not in demo bundle"})
     rows = d.q("""SELECT b.account_id, b.tenure_days,
                          (b.payment_instrument_id = a.payment_instrument_id) AS shares_payment,
