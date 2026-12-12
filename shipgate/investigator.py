@@ -339,7 +339,8 @@ def make_model():
     if os.environ.get("ANTHROPIC_API_KEY"):
         from langchain_anthropic import ChatAnthropic
         name = os.environ.get("SHIPGATE_LLM_MODEL", "claude-sonnet-5-5")
-        return ChatAnthropic(model=name, max_tokens=1500)  # newer models refuse a non-default temperature, name, True
+        # No temperature: newer Claude models refuse a non-default value.
+        return ChatAnthropic(model=name, max_tokens=1500), name, True
     return RecordedPlanner(), "recorded-planner", False
 
 
