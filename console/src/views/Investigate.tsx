@@ -42,6 +42,13 @@ function summarise(tool: string, raw: string): string {
   if (tool === "get_linked_accounts") return `${grab("component_accounts") ?? 0} account(s) in its linked group`;
   if (tool === "get_address_activity") return `${grab("orders")} orders from ${grab("accounts")} account(s) to this address${grab("known_forwarder") === "true" ? " · known parcel forwarder" : ""}`;
   if (tool === "search_policy") return `Found ${list("doc_id").length ? list("doc_id").join(", ") : (raw.match(/"doc_id": "([^"]+)"/)?.[1] ?? "a section")}`;
+  if (tool === "get_account_events") {
+    const ev = [...raw.matchAll(/"event_type": "(\w+)"/g)].map((m) => m[1]!.replace(/_/g, " "));
+    if (!ev.length) return "No recent events";
+    const counts = Object.entries(ev.reduce<Record<string, number>>((a, e) => ({ ...a, [e]: (a[e] ?? 0) + 1 }), {}));
+    const days = [...raw.matchAll(/"day": (\d+)/g)].map((m) => +m[1]!);
+    return `${ev.length}${raw.endsWith("…") ? "+" : ""} events${days.length ? ` (latest on day ${Math.max(...days)})` : ""}: ${counts.map(([e, n]) => `${n} ${e}`).join(", ")}`;
+  }
   if (tool === "place_hold") return grab("held") === "true" ? `Hold placed, approved by ${grab("approved_by")}` : grab("held") === "false" ? "Declined: nothing held" : "Waiting for your approval";
   return raw.length > 140 ? raw.slice(0, 140) + "…" : raw;
 }
