@@ -417,6 +417,24 @@ def _report(app, cfg, account_id, model_name, live) -> dict:
             "thread_id": cfg["configurable"]["thread_id"]}
 
 
+def llm_error_text(e: Exception) -> str:
+    """A short, plain reason the live model failed. Never includes the key."""
+    name = type(e).__name__
+    raw = str(e)
+    low = (name + " " + raw).lower()
+    if "authentication" in low or "invalid x-api-key" in low or "401" in raw:
+        why = "the API key was rejected. Check that ANTHROPIC_API_KEY in Render is the full key, with no spaces."
+    elif "credit" in low or "billing" in low:
+        why = "the Anthropic account has no credit left. Add credit under Settings → Billing in the Anthropic console."
+    elif "not_found" in low or "model" in low and "404" in raw:
+        why = "the model name was not found. Set SHIPGATE_LLM_MODEL in Render to a model your key can use."
+    elif "rate" in low and "limit" in low or "429" in raw or "overloaded" in low:
+        why = "Claude is busy or rate-limited right now. Try again in a minute."
+    else:
+        why = f"{name}: {raw[:180]}"
+    return "Claude could not run, so this used the recorded plan: " + why
+
+
 class Investigator:
     """Holds one compiled graph and its checkpointer so a paused thread can resume."""
 
@@ -426,16 +444,41 @@ class Investigator:
         else:
             self.model_name, self.live = getattr(model, "_llm_type", "custom"), False
         self.app = build_investigator(model)
+        self._fallback = None
+        self.threads: dict[str, str] = {}   # thread id -> "live" | "fallback"
+
+    def _recorded(self):
+        if self._fallback is None:
+            self._fallback = build_investigator(RecordedPlanner())
+        return self._fallback
 
     def start(self, account_id: int) -> dict:
         cfg = {"configurable": {"thread_id": uuid.uuid4().hex}, "recursion_limit": 60}
-        self.app.invoke({"messages": [HumanMessage(f"Investigate account {account_id}.")]}, cfg)
+        msg = {"messages": [HumanMessage(f"Investigate account {account_id}.")]}
+        try:
+            self.app.invoke(msg, cfg)
+        except Exception as e:  # noqa: BLE001
+            if not self.live:
+                raise
+            # The live model failed (bad key, no credit, rate limit, model error).
+            # Run the recorded plan instead so the page still works, and say why.
+            cfg = {"configurable": {"thread_id": uuid.uuid4().hex}, "recursion_limit": 60}
+            self._recorded().invoke(msg, cfg)
+            self.threads[cfg["configurable"]["thread_id"]] = "fallback"
+            out = _report(self._recorded(), cfg, account_id, "recorded-planner", False)
+            out["llm_error"] = llm_error_text(e)
+            return out
+        self.threads[cfg["configurable"]["thread_id"]] = "live"
         return _report(self.app, cfg, account_id, self.model_name, self.live)
 
     def resume(self, thread_id: str, approve: bool, reviewer: str) -> dict:
         from langgraph.types import Command
         cfg = {"configurable": {"thread_id": thread_id}, "recursion_limit": 60}
-        first = self.app.get_state(cfg).values["messages"][0].content
+        fallback = self.threads.get(thread_id) == "fallback"
+        app = self._recorded() if fallback else self.app
+        first = app.get_state(cfg).values["messages"][0].content
         acct = int(re.search(r"account (\d+)", first).group(1))
-        self.app.invoke(Command(resume={"approve": approve, "reviewer": reviewer}), cfg)
-        return _report(self.app, cfg, acct, self.model_name, self.live)
+        app.invoke(Command(resume={"approve": approve, "reviewer": reviewer}), cfg)
+        if fallback:
+            return _report(app, cfg, acct, "recorded-planner", False)
+        return _report(app, cfg, acct, self.model_name, self.live)

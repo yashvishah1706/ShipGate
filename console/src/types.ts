@@ -79,6 +79,7 @@ export interface Investigation {
   account_id: number;
   model: string;
   live_llm: boolean;
+  llm_error?: string;
   tool_calls: ToolCall[];
   summary: string;
   claims_checked: number;

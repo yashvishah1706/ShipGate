@@ -10,7 +10,7 @@ async function j<T>(url: string, init?: RequestInit): Promise<T> {
   const r = await fetch(url, init);
   if (!r.ok) {
     const body = (await r.json().catch(() => ({}))) as { detail?: string };
-    throw new ApiError(r.status, body.detail ?? r.statusText);
+    throw new ApiError(r.status, body.detail || `The server returned an error (${r.status}${r.statusText ? " " + r.statusText : ""}). Try again in a moment.`);
   }
   return (await r.json()) as T;
 }

@@ -114,7 +114,8 @@ export function Investigate() {
         <div className="grid gap-4 lg:grid-cols-[1fr_380px]">
           <Card>
             <CardHeader><CardTitle>What the agent did</CardTitle>
-              <CardDescription>{inv.live_llm ? `Driven by ${inv.model}` : "Driven by the recorded planner (no live LLM in this environment)"}</CardDescription></CardHeader>
+              <CardDescription>{inv.live_llm ? `Driven by ${inv.model}` : inv.llm_error ? "Driven by the recorded planner" : "Driven by the recorded planner (no live LLM in this environment)"}</CardDescription>
+              {inv.llm_error && <p className="mt-2 rounded-md border border-hold/40 bg-hold/10 px-3 py-2 text-sm text-foreground">{inv.llm_error}</p>}</CardHeader>
             <CardContent>
               <ol className="relative grid gap-0 border-l pl-6">
                 {inv.tool_calls.slice(0, shown).map((t, i) => (

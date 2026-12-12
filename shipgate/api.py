@@ -225,7 +225,11 @@ def investigate_examples(n: int = 6):
 @app.post("/api/investigate/{account_id}")
 def investigate(account_id: int):
     """Run the tool-calling investigator. A proposed hold pauses for approval."""
-    return _inv().start(account_id)
+    try:
+        return _inv().start(account_id)
+    except Exception as e:  # noqa: BLE001
+        from .investigator import llm_error_text
+        raise HTTPException(502, "The investigator failed: " + llm_error_text(e).split(": ", 1)[-1]) from e
 
 
 class Approval(BaseModel):
