@@ -240,13 +240,20 @@ def place_hold(session_id: int, rule: str, reason: str) -> str:
         rec = {"session_id": session_id, "rule": rule, "reason": reason,
                "approved_by": answer.get("reviewer", "unnamed")}
         _HOLDS.append(rec)
-        from .attest import AttestationLog
-        AttestationLog(os.environ.get("SHIPGATE_LOG", DATA / "attestation.jsonl")).append(
-            {"session_id": session_id, "reviewer": rec["approved_by"], "action": "approve_hold",
-             "reason": f"investigator: {reason}", "cited_rule": rule, "source": "investigator"})
+        _log_decision({"session_id": session_id, "reviewer": rec["approved_by"], "action": "approve_hold",
+                       "reason": reason, "cited_rule": rule, "source": "investigator"})
         return json.dumps({"held": True, **rec})
-    return json.dumps({"held": False, "session_id": session_id,
-                       "declined_by": (answer or {}).get("reviewer", "unnamed")})
+    who = (answer or {}).get("reviewer", "unnamed")
+    _log_decision({"session_id": session_id, "reviewer": who, "action": "decline_hold",
+                   "reason": reason, "cited_rule": rule, "source": "investigator"})
+    return json.dumps({"held": False, "session_id": session_id, "declined_by": who})
+
+
+def _log_decision(payload: dict) -> None:
+    from datetime import datetime, timezone
+    from .attest import shared_log
+    payload["at"] = datetime.now(timezone.utc).isoformat(timespec="seconds")
+    shared_log(os.environ.get("SHIPGATE_LOG", DATA / "attestation.jsonl")).append(payload)
 
 
 TOOLS = [get_account, get_recent_actions, get_account_events, get_address_activity,

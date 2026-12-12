@@ -1,4 +1,4 @@
-import type { Attestation, Health, Investigation, QueueItem, ReviewBody, SessionResult } from "./types";
+import type { Attestation, Decisions, Health, Investigation, QueueItem, ReviewBody, SessionResult } from "./types";
 
 export class ApiError extends Error {
   constructor(public status: number, message: string) {
@@ -26,6 +26,7 @@ export const api = {
   queue: (limit = 60) => j<{ count: number; items: QueueItem[] }>(`/api/queue?limit=${limit}`),
   session: (id: number) => j<SessionResult>(`/api/session/${id}`),
   review: (id: number, body: ReviewBody) => j<{ attested: boolean; seq: number; digest: string }>(`/api/review/${id}`, post(body)),
+  decisions: () => j<Decisions>("/api/decisions"),
   attestation: (limit = 15) => j<Attestation>(`/api/attestation?limit=${limit}`),
   investigateExamples: () => j<{ items: Array<{ account_id: number; note: string; action_type: string }> }>("/api/investigate/examples"),
   investigate: (accountId: number) => j<Investigation>(`/api/investigate/${accountId}`, post({})),

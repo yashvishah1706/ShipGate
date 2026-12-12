@@ -17,6 +17,7 @@ import { Review } from "@/views/Review";
 import { Investigate } from "@/views/Investigate";
 import { Law } from "@/views/Law";
 import { Proof } from "@/views/Proof";
+import { Decisions } from "@/views/Decisions";
 import { Overview } from "@/views/Overview";
 
 // The 3D and chart libraries are large: load them only when those pages open.
@@ -104,6 +105,7 @@ export function App() {
                 {view === "rings" && <Rings />}
                 {view === "real" && <RealData />}
                 {view === "proof" && <Proof />}
+                {view === "decisions" && <Decisions />}
                 </Suspense>
               </ErrorBoundary>
             </div>

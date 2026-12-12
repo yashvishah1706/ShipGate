@@ -18,7 +18,7 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
 from .agent import build_graph, clean_evidence
-from .attest import AttestationLog
+from .attest import AttestationLog, shared_log
 from .config import DATA, RESULTS, ROOT
 from .register import load as load_register
 from .frozen_index import load_policy_index
@@ -67,7 +67,7 @@ def _load():
     _state["app"] = build_graph(index, allowed_chunk_ids=_state["allowed"],
                                 register=reg)
     _state["df"] = df
-    _state["log"] = AttestationLog(LOG_PATH)
+    _state["log"] = shared_log(LOG_PATH)
     return _state
 
 
@@ -127,12 +127,14 @@ def queue(limit: int = 40, only: str = "flagged"):
     # not what a reviewer opens the console to look at.
     order = {"HOLD": 0, "ABSTAIN": 1, "ALLOW": 2}
     rows = sorted(rows, key=lambda r: (order.get(r["label_decision"], 3), -r["day"]))[:limit]
+    done = _decisions()
     return {"count": len(rows), "items": [
         {"session_id": int(r["session_id"]), "day": int(r["day"]), "channel": r["channel"],
          "action_type": r["action_type"],
          "order_value_usd": _clean(r.get("order_value_usd")),
          "has_transcript": bool(r.get("transcript")),
-         "expected": r["label_decision"]}
+         "expected": r["label_decision"],
+         "review": done.get(int(r["session_id"]))}
         for r in rows]}
 
 
@@ -158,8 +160,10 @@ def review(sid: int, body: Review):
         raise HTTPException(400, "a release must cite the section relied upon")
     st = _load()
     res = _run_session(sid)
+    from datetime import datetime, timezone
     rec = st["log"].append({
         "session_id": sid, "reviewer": body.reviewer, "action": body.action,
+        "at": datetime.now(timezone.utc).isoformat(timespec="seconds"), "source": "review queue",
         "reason": body.reason, "cited_doc_id": body.cited_doc_id,
         "agent_decision": res["decision"], "agent_rules": res["fired"],
         "agent_citations": [c["chunk_id"] for c in res["citations"]],
@@ -167,6 +171,39 @@ def review(sid: int, body: Review):
         "threshold_source": res.get("threshold_source"),
     })
     return {"attested": True, "seq": rec["seq"], "digest": rec["digest"]}
+
+
+def _decisions() -> dict[int, dict]:
+    """Latest human decision per session, from the log."""
+    out: dict[int, dict] = {}
+    for r in _load()["log"].records():
+        rec = r["record"]
+        if "session_id" in rec and "action" in rec:
+            out[int(rec["session_id"])] = {"action": rec["action"], "reviewer": rec.get("reviewer"),
+                                           "at": rec.get("at"), "seq": r["seq"]}
+    return out
+
+
+@app.get("/api/decisions")
+def decisions(limit: int = 200):
+    """Every decision a person made, newest first, with the tamper check."""
+    log = _load()["log"]
+    recs = log.records()
+    intact, n = log.verify() if recs else (True, 0)
+    items = []
+    for r in reversed(recs[-limit:]):
+        rec = r["record"]
+        items.append({"seq": r["seq"], "digest": r["digest"], "prev": r["prev"],
+                      "session_id": rec.get("session_id"), "action": rec.get("action"),
+                      "reviewer": rec.get("reviewer"), "reason": rec.get("reason"),
+                      "cited": rec.get("cited_doc_id") or rec.get("cited_rule"),
+                      "agent_decision": rec.get("agent_decision"), "agent_rules": rec.get("agent_rules"),
+                      "source": rec.get("source", "review queue"), "at": rec.get("at")})
+    counts = {"held": sum(1 for i in items if i["action"] == "approve_hold"),
+              "released": sum(1 for i in items if i["action"] == "reject_hold"),
+              "declined": sum(1 for i in items if i["action"] == "decline_hold")}
+    return {"chain_intact": intact, "records_checked": n, "counts": counts, "items": items,
+            "storage": "temporary" if str(LOG_PATH).startswith("/tmp") else "file"}
 
 
 @app.get("/api/attestation")

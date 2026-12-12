@@ -1,4 +1,4 @@
-import { Activity, Sparkles, BookOpenText, ClipboardCheck, Database, Network, SearchCheck, ShieldCheck } from "lucide-react";
+import { Activity, ScrollText, Sparkles, BookOpenText, ClipboardCheck, Database, Network, SearchCheck, ShieldCheck } from "lucide-react";
 import {
   Sidebar, SidebarContent, SidebarFooter, SidebarGroup, SidebarGroupContent, SidebarGroupLabel, SidebarHeader,
   SidebarMenu, SidebarMenuButton, SidebarMenuItem, SidebarRail,
@@ -12,6 +12,7 @@ export const NAV = [
     { id: "live", name: "Live decisions", icon: Activity },
     { id: "review", name: "Review queue", icon: ClipboardCheck },
     { id: "investigate", name: "Investigate", icon: SearchCheck },
+    { id: "decisions", name: "Decisions", icon: ScrollText },
   ] },
   { group: "Evidence", items: [
     { id: "law", name: "The rules", icon: BookOpenText },

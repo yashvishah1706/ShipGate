@@ -20,6 +20,20 @@ export interface QueueItem {
   order_value_usd: number | null;
   has_transcript: boolean;
   expected: Decision;
+  review?: { action: "approve_hold" | "reject_hold" | "decline_hold"; reviewer: string | null; at: string | null; seq: number } | null;
+}
+
+export interface DecisionRecord {
+  seq: number; digest: string; prev: string;
+  session_id: number | null; action: "approve_hold" | "reject_hold" | "decline_hold" | string;
+  reviewer: string | null; reason: string | null; cited: string | null;
+  agent_decision: Decision | null; agent_rules: string[] | null;
+  source: string; at: string | null;
+}
+export interface Decisions {
+  chain_intact: boolean; records_checked: number;
+  counts: { held: number; released: number; declined: number };
+  items: DecisionRecord[]; storage: "temporary" | "file";
 }
 
 export interface Citation {

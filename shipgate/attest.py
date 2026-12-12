@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import threading
 from pathlib import Path
 
 GENESIS = "0" * 64
@@ -31,14 +32,25 @@ class AttestationLog:
                     self.prev = rec["digest"]
                     self.n += 1
 
+    _lock = threading.Lock()
+
     def append(self, payload: dict) -> dict:
-        d = _digest(self.prev, payload)
-        rec = {"seq": self.n, "prev": self.prev, "digest": d, "record": payload}
-        with open(self.path, "a") as f:
-            f.write(json.dumps(rec, separators=(",", ":"), default=str) + "\n")
-        self.prev = d
-        self.n += 1
-        return rec
+        # One writer at a time: two appends racing would both chain onto the
+        # same previous digest and break the chain.
+        with self._lock:
+            d = _digest(self.prev, payload)
+            rec = {"seq": self.n, "prev": self.prev, "digest": d, "record": payload}
+            with open(self.path, "a") as f:
+                f.write(json.dumps(rec, separators=(",", ":"), default=str) + "\n")
+            self.prev = d
+            self.n += 1
+            return rec
+
+    def records(self) -> list[dict]:
+        if not self.path.exists():
+            return []
+        with open(self.path) as f:
+            return [json.loads(l) for l in f if l.strip()]
 
     def verify(self) -> tuple[bool, int]:
         """Return (intact, records_checked)."""
@@ -52,3 +64,17 @@ class AttestationLog:
                 prev = rec["digest"]
                 n += 1
         return True, n
+
+
+_SHARED: dict[str, AttestationLog] = {}
+_SHARED_LOCK = threading.Lock()
+
+
+def shared_log(path) -> AttestationLog:
+    """The one log object for a file. Every writer in the process must use it:
+    a second object would keep its own idea of the last digest and fork the chain."""
+    key = str(Path(path).resolve())
+    with _SHARED_LOCK:
+        if key not in _SHARED:
+            _SHARED[key] = AttestationLog(Path(path))
+        return _SHARED[key]

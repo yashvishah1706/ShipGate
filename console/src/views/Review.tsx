@@ -2,7 +2,7 @@ import { useMemo, useState } from "react";
 import { toast } from "sonner";
 import { Check, ClipboardCheck, Search, ShieldOff } from "lucide-react";
 import { api } from "@/api";
-import type { SessionResult } from "@/types";
+import type { QueueItem, SessionResult } from "@/types";
 import { useApi } from "@/lib/useApi";
 import { evidenceRows, reviewError, words } from "@/format";
 import { ACTION_WORDS, RULE_WORDS, usd } from "@/lib/words";
@@ -24,9 +24,11 @@ export function Review() {
   const q = useApi(() => api.queue(80));
   const [sel, setSel] = useState<number | null>(null);
   const [text, setText] = useState("");
-  const [only, setOnly] = useState("all");
+  const [only, setOnly] = useState("todo");
+  const status = (i: QueueItem) => i.review?.action === "approve_hold" ? "held" : i.review?.action === "reject_hold" ? "released" : i.review ? "declined" : "todo";
+  const n = (k: string) => (q.data?.items ?? []).filter((i) => status(i) === k).length;
   const items = useMemo(() => (q.data?.items ?? []).filter((i) =>
-    (only === "all" || i.expected === only) &&
+    (only === "all" || status(i) === only) &&
     (!text || `${i.session_id} ${i.action_type} ${i.channel}`.toLowerCase().includes(text.toLowerCase()))), [q.data, text, only]);
 
   return (
@@ -43,7 +45,7 @@ export function Review() {
               <Input className="pl-8" placeholder="Search session, action, channel" value={text} onChange={(e) => setText(e.target.value)} />
             </div>
             <Tabs value={only} onValueChange={(v) => setOnly(String(v))}>
-              <TabsList className="w-full"><TabsTrigger value="all">All</TabsTrigger><TabsTrigger value="HOLD">Hold</TabsTrigger><TabsTrigger value="ALLOW">Release</TabsTrigger><TabsTrigger value="ABSTAIN">Escalate</TabsTrigger></TabsList>
+              <TabsList className="w-full"><TabsTrigger value="todo">To review {q.data ? n("todo") : ""}</TabsTrigger><TabsTrigger value="held">You held {q.data ? n("held") : ""}</TabsTrigger><TabsTrigger value="released">You released {q.data ? n("released") : ""}</TabsTrigger><TabsTrigger value="all">All</TabsTrigger></TabsList>
             </Tabs>
           </CardHeader>
           <CardContent className="px-2">
@@ -58,10 +60,12 @@ export function Review() {
                     <div className="truncate text-sm font-medium">{ACTION_WORDS[i.action_type] ?? words(i.action_type)}{i.order_value_usd ? ` · ${usd(i.order_value_usd)}` : ""}</div>
                     <div className="truncate text-xs text-muted-foreground">#{i.session_id} · day {i.day} · {words(i.channel)}{i.has_transcript ? " · call transcript" : ""}</div>
                   </div>
-                  <DecisionBadge d={i.expected} />
+                  {i.review?.action === "approve_hold" ? <Badge className="border-transparent bg-hold text-primary-foreground"><Check /> Held{i.review.reviewer ? ` · ${i.review.reviewer}` : ""}</Badge>
+                    : i.review?.action === "reject_hold" ? <Badge className="border-allow/40 bg-allow/15 text-allow" variant="outline">Released{i.review.reviewer ? ` · ${i.review.reviewer}` : ""}</Badge>
+                    : <Badge variant="outline" className="text-muted-foreground">Agent: {i.expected === "HOLD" ? "hold" : i.expected === "ABSTAIN" ? "escalate" : "release"}</Badge>}
                 </button>
               ))}
-              {q.data && items.length === 0 && <p className="p-6 text-center text-sm text-muted-foreground">Nothing matches that filter.</p>}
+              {q.data && items.length === 0 && <p className="p-6 text-center text-sm text-muted-foreground">{only === "held" ? "You haven't approved any holds yet. Pick an action under To review and press Approve hold." : only === "released" ? "You haven't released anything yet." : only === "todo" ? "Nothing left to review." : "Nothing matches."}</p>}
             </ScrollArea>
           </CardContent>
         </Card>
@@ -70,20 +74,20 @@ export function Review() {
               <EmptyTitle>Pick an action from the queue</EmptyTitle>
               <EmptyDescription>The agent runs live on it: evidence, the company policy it cites, the federal rule behind it, and a grounding check.</EmptyDescription>
             </EmptyHeader></Empty></CardContent></Card>
-          : <Detail id={sel} />}
+          : <Detail id={sel} onDecided={() => q.retry()} />}
       </div>
     </>
   );
 }
 
-function Detail({ id }: { id: number }) {
+function Detail({ id, onDecided }: { id: number; onDecided: () => void }) {
   const s = useApi(() => api.session(id), [id]);
   if (s.loading) return <div className="grid gap-4"><LoadingBlock rows={1} height="h-32" /><LoadingBlock rows={1} height="h-72" /></div>;
   if (s.error || !s.data) return <ErrorState message={s.error ?? "No result"} onRetry={s.retry} />;
-  return <DetailBody d={s.data} />;
+  return <DetailBody d={s.data} onDecided={onDecided} />;
 }
 
-function DetailBody({ d }: { d: SessionResult }) {
+function DetailBody({ d, onDecided }: { d: SessionResult; onDecided: () => void }) {
   return (
     <div className="grid gap-4">
       <Card>
@@ -128,12 +132,12 @@ function DetailBody({ d }: { d: SessionResult }) {
           </Tabs>
         </CardContent>
       </Card>
-      <ReviewForm id={d.session_id} />
+      <ReviewForm id={d.session_id} onDecided={onDecided} />
     </div>
   );
 }
 
-function ReviewForm({ id }: { id: number }) {
+function ReviewForm({ id, onDecided }: { id: number; onDecided: () => void }) {
   const [who, setWho] = useState(""), [why, setWhy] = useState(""), [doc, setDoc] = useState("");
   const [busy, setBusy] = useState(false);
   const go = async (action: "approve_hold" | "reject_hold") => {
@@ -142,8 +146,10 @@ function ReviewForm({ id }: { id: number }) {
     setBusy(true);
     try {
       const r = await api.review(id, { reviewer: who || "unnamed", action, reason: why, cited_doc_id: doc || null });
-      toast.success(action === "approve_hold" ? "Hold approved and recorded" : "Released and recorded", { description: `Log entry ${r.seq} · ${r.digest.slice(0, 12)}…` });
-      setWhy(""); setDoc("");
+      toast.success(action === "approve_hold" ? "Hold approved and recorded" : "Released and recorded", {
+        description: `Log entry ${r.seq} · ${r.digest.slice(0, 12)}…`,
+        action: { label: "See all decisions", onClick: () => { window.location.hash = "decisions"; } } });
+      setWhy(""); setDoc(""); onDecided();
     } catch (err) { toast.error((err as Error).message); }
     setBusy(false);
   };
