@@ -83,7 +83,11 @@ class AccountData:
 
     def rows(self, sql: str, params) -> list[dict]:
         # fetchall, not fetchdf: keeps pandas out of the web server's memory.
-        cur = self.con.execute(sql, list(params))
+        # Claude often asks for several lookups at once and LangGraph runs them in
+        # parallel threads. One DuckDB connection refuses a second query while
+        # busy, so each query gets its own cursor (a separate connection to the
+        # same database, which also sees the views).
+        cur = self.con.cursor().execute(sql, list(params))
         cols = [d[0] for d in cur.description]
         return [dict(zip(cols, t)) for t in cur.fetchall()]
 
@@ -206,7 +210,7 @@ def evaluate_action(session_id: int) -> str:
     r = rows[0]
     tr = None
     if d.full:
-        t = d.con.execute("SELECT text FROM transcripts WHERE session_id = ?", [session_id]).fetchall()
+        t = d.con.cursor().execute("SELECT text FROM transcripts WHERE session_id = ?", [session_id]).fetchall()
         tr = t[0][0] if t else None
     else:
         tr = r.get("transcript")

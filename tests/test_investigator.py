@@ -60,3 +60,17 @@ def test_data_layer_strips_labels_even_from_select_star():
     row = I.data().q("SELECT * FROM sessions LIMIT 1")[0]
     assert not (set(row) & I.HIDDEN)
     assert "session_id" in row
+
+
+def test_tools_survive_parallel_calls():
+    """Claude asks for several lookups at once; one shared DuckDB connection
+    used to refuse the second ("connection is busy"). Each query now has its own cursor."""
+    from concurrent.futures import ThreadPoolExecutor
+    from shipgate import investigator as I
+    calls = [lambda: I.get_account.invoke({"account_id": 274314}),
+             lambda: I.get_recent_actions.invoke({"account_id": 274314}),
+             lambda: I.get_account_events.invoke({"account_id": 274314}),
+             lambda: I.get_linked_accounts.invoke({"account_id": 274314})] * 6
+    with ThreadPoolExecutor(8) as ex:
+        out = list(ex.map(lambda f: f(), calls))
+    assert len(out) == 24 and all(isinstance(o, str) and o for o in out)
