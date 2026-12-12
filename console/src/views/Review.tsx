@@ -132,24 +132,33 @@ function DetailBody({ d, onDecided }: { d: SessionResult; onDecided: () => void 
           </Tabs>
         </CardContent>
       </Card>
-      <ReviewForm id={d.session_id} onDecided={onDecided} />
+      <ReviewForm id={d.session_id} cited={d.citations} onDecided={onDecided} />
     </div>
   );
 }
 
-function ReviewForm({ id, onDecided }: { id: number; onDecided: () => void }) {
-  const [who, setWho] = useState(""), [why, setWhy] = useState(""), [doc, setDoc] = useState("");
+function ReviewForm({ id, cited, onDecided }: { id: number; cited: SessionResult["citations"]; onDecided: () => void }) {
+  // The policy sections the agent quoted for this action: releasing means saying
+  // which of them you relied on, so offer exactly those instead of a blank box.
+  const sections = useMemo(() => {
+    const seen = new Map<string, string>();
+    for (const c of cited ?? []) if (c.doc_id && !seen.has(c.doc_id)) seen.set(c.doc_id, c.citation || c.doc_id);
+    return [...seen.entries()];
+  }, [cited]);
+  const [who, setWho] = useState(() => { try { return localStorage.getItem("sg-reviewer") ?? ""; } catch { return ""; } });
+  const [why, setWhy] = useState(""), [doc, setDoc] = useState(sections[0]?.[0] ?? "");
   const [busy, setBusy] = useState(false);
   const go = async (action: "approve_hold" | "reject_hold") => {
     const e = reviewError(action, why, doc);
     if (e) { toast.error(e); return; }
     setBusy(true);
     try {
-      const r = await api.review(id, { reviewer: who || "unnamed", action, reason: why, cited_doc_id: doc || null });
+      try { localStorage.setItem("sg-reviewer", who); } catch { /* storage blocked */ }
+      const r = await api.review(id, { reviewer: who || "unnamed", action, reason: why, cited_doc_id: action === "reject_hold" ? doc || null : null });
       toast.success(action === "approve_hold" ? "Hold approved and recorded" : "Released and recorded", {
         description: `Log entry ${r.seq} · ${r.digest.slice(0, 12)}…`,
         action: { label: "See all decisions", onClick: () => { window.location.hash = "decisions"; } } });
-      setWhy(""); setDoc(""); onDecided();
+      setWhy(""); onDecided();
     } catch (err) { toast.error((err as Error).message); }
     setBusy(false);
   };
@@ -160,8 +169,14 @@ function ReviewForm({ id, onDecided }: { id: number; onDecided: () => void }) {
         <FieldGroup className="grid gap-4 md:grid-cols-3">
           <Field><FieldLabel htmlFor="who">Reviewer</FieldLabel><Input id="who" value={who} onChange={(e) => setWho(e.target.value)} placeholder="Your name" /></Field>
           <Field><FieldLabel htmlFor="why">Reason</FieldLabel><Input id="why" value={why} onChange={(e) => setWhy(e.target.value)} placeholder="Required" /></Field>
-          <Field><FieldLabel htmlFor="doc">Section relied on</FieldLabel><Input id="doc" value={doc} onChange={(e) => setDoc(e.target.value)} placeholder="e.g. POL-ORD-v3" />
-            <FieldDescription>Needed to release</FieldDescription></Field>
+          <Field><FieldLabel htmlFor="doc">Section relied on</FieldLabel>
+            {sections.length ? (
+              <select id="doc" value={doc} onChange={(e) => setDoc(e.target.value)}
+                className="h-9 w-full rounded-md border border-input bg-transparent px-3 text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 dark:bg-input/30">
+                {sections.map(([id, label]) => <option key={id} value={id} className="bg-popover">{label === id ? id : `${id} · ${label}`}</option>)}
+              </select>
+            ) : <Input id="doc" value={doc} onChange={(e) => setDoc(e.target.value)} placeholder="e.g. POL-ORD-v3" />}
+            <FieldDescription>Only needed to release: which policy section makes it safe</FieldDescription></Field>
         </FieldGroup>
         <div className="mt-4 flex flex-wrap gap-2">
           <Button disabled={busy} onClick={() => void go("approve_hold")}><Check /> Approve hold</Button>
