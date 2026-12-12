@@ -45,7 +45,7 @@ def ask(question: str, k: int = 4) -> dict:
     if os.environ.get("ANTHROPIC_API_KEY"):
         from langchain_anthropic import ChatAnthropic
         llm = ChatAnthropic(model=os.environ.get("SHIPGATE_LLM_MODEL", "claude-sonnet-5-5"),
-                            temperature=0, max_tokens=600)
+                            max_tokens=600)  # newer models refuse a non-default temperature
         ctx = "\n\n".join(f"[{h.id}]\n{h.page_content}" for h in hits)
         msg = llm.invoke(
             "Answer the question using only the excerpts. Cite excerpts by their [path:lines] "
