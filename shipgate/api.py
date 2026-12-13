@@ -286,6 +286,20 @@ from prometheus_client import make_asgi_app  # noqa: E402
 
 app.mount("/metrics", make_asgi_app())
 
+# The 3D presentation (presentation/), served at /presentation/ so it can be
+# shared as a plain link.
+PRESENTATION = Path(__file__).resolve().parent.parent / "presentation"
+
+
+@app.get("/presentation", include_in_schema=False)
+def presentation_slash():
+    from fastapi.responses import RedirectResponse
+    return RedirectResponse("/presentation/")
+
+
+if PRESENTATION.exists():
+    app.mount("/presentation", StaticFiles(directory=PRESENTATION, html=True), name="presentation")
+
 
 @app.get("/")
 def root():

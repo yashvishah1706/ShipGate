@@ -16,6 +16,7 @@ COPY data/real ./data/real
 # The signed threshold register. The service refuses to start without it.
 COPY data/policy_register.json ./data/policy_register.json
 COPY results ./results
+COPY presentation ./presentation
 
 # The attestation log is append-only. On a host with an ephemeral filesystem it
 # resets on redeploy, which is fine for a demo and must not be claimed otherwise.

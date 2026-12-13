@@ -52,6 +52,7 @@ export function Overview() {
           <div className="mt-10 flex flex-wrap justify-center gap-3">
             <Button size="lg" className="h-12 rounded-full px-6 text-base" onClick={() => go("live")}>Watch it decide live <ArrowRight /></Button>
             <Button size="lg" variant="outline" className="h-12 rounded-full border-white/20 bg-white/5 px-6 text-base text-white backdrop-blur hover:bg-white/10 hover:text-white" onClick={() => go("law")}>Ask the FCC rules</Button>
+            <Button size="lg" variant="outline" className="h-12 rounded-full border-white/20 bg-white/5 px-6 text-base text-white backdrop-blur hover:bg-white/10 hover:text-white" render={<a href="/presentation/" />}>Take the 3D tour</Button>
           </div>
           <p className="mt-6 text-xs text-white/55 [text-shadow:0_1px_8px_rgb(0_0_0/0.9)]">Each point that flares amber and sinks is an action being held.</p>
         </div>

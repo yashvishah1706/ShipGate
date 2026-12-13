@@ -76,6 +76,10 @@ with Docker Desktop.
 
 ---
 
+## 3D presentation
+
+An interactive 3D tour of the project lives in [`presentation/`](presentation/). The running site serves it at **`/presentation/`** (live: https://shipgate-339k.onrender.com/presentation/). Arrow keys or scroll move between the 10 chapters; drag to spin the scene.
+
 ## The stack, and what each piece does here
 
 Every technology below is load-bearing: remove it and a measured property in

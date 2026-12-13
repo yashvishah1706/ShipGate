@@ -1,0 +1,707 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ShipGate in 3D</title>
+<meta name="claude:search" content="An interactive 3D presentation of ShipGate, a system that stops SIM-swap and phone-order fraud before it happens. Visitors page through ten chapters with arrow keys or scrolling while a glowing particle scene changes shape, and can send test orders through the checks, ask the FCC rules, run the investigator, spin a fraud ring and explore real complaint data. Dark night background with amber, violet and green light; like a product keynote or explainer site.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300..800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#07080d;--ink:#eef0f7;--dim:#a3a9bd;--line:rgba(255,255,255,.1);--glass:rgba(13,15,24,.72);--amber:#ffb020;--violet:#9b8cff;--green:#3ecf8e;--ice:#bcd0ff}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:radial-gradient(ellipse at 65% 45%,#1a1733 0,#0b0c16 45%,var(--bg) 80%);color:var(--ink);font:16px/1.55 Geist,system-ui,-apple-system,"Segoe UI",sans-serif;overflow:hidden;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;cursor:pointer}
+a{color:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#gl{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+#gl:active{cursor:grabbing}
+.top{position:fixed;top:0;left:0;right:0;display:flex;align-items:center;gap:14px;padding:18px 28px;z-index:5;pointer-events:none}
+.top>*{pointer-events:auto}
+.brand{display:flex;align-items:center;gap:10px;font-weight:650;letter-spacing:-.01em;text-decoration:none}
+.brand i{width:30px;height:30px;border-radius:9px;background:var(--amber);display:grid;place-items:center;box-shadow:0 0 24px rgba(255,176,32,.45)}
+.brand small{display:block;font-weight:400;color:var(--dim);font-size:13px;line-height:1.1}
+.top .sp{flex:1}
+.pill{border:1px solid var(--line);background:rgba(255,255,255,.04);backdrop-filter:blur(10px);padding:8px 14px;border-radius:999px;font-size:14px;text-decoration:none;white-space:nowrap}
+.pill.hot{background:var(--amber);color:#1a1205;border-color:transparent;font-weight:600}
+.count{color:var(--amber);font-size:14px}
+@media(max-width:700px){.top{padding:12px 14px}.count,.top .pill:not(.hot),.brand small{display:none}.pill.hot{padding:8px 12px}}
+</style>
+<header class="top">
+  <a class="brand" href="#intro"><i><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1a1205" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg></i><span>ShipGate<small>SIM-swap and order fraud, explained</small></span></a>
+  <span class="sp"></span>
+  <span class="count" id="cd"></span>
+  <a class="pill" href="https://github.com/yashvishah1706/ShipGate" target="_blank" rel="noopener">GitHub</a>
+  <a class="pill hot" href="https://shipgate-339k.onrender.com" target="_blank" rel="noopener">Open the live site</a>
+</header>
+
+<style>
+.rail{position:fixed;right:22px;top:50%;transform:translateY(-50%);z-index:5;display:flex;flex-direction:column;gap:6px}
+.rail button{display:flex;align-items:center;justify-content:flex-end;gap:10px;background:none;border:0;padding:6px 0;color:var(--dim);font-size:13px}
+.rail button span{opacity:0;transform:translateX(6px);transition:.25s;white-space:nowrap}
+.rail:hover button span,.rail button.on span{opacity:1;transform:none}
+.rail button b{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.25);transition:.25s;flex:none}
+.rail button.on{color:var(--ink)}
+.rail button.on b{background:var(--amber);box-shadow:0 0 12px var(--amber);height:22px;border-radius:5px}
+.rail button:focus-visible{outline:2px solid var(--amber);outline-offset:4px;border-radius:4px}
+.nav{position:fixed;left:28px;bottom:24px;z-index:5;display:flex;gap:8px;align-items:center;color:var(--dim);font-size:14px}
+.nav button{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--glass);backdrop-filter:blur(10px);display:grid;place-items:center}
+.nav button:disabled{opacity:.3;cursor:default}
+.nav button:focus-visible{outline:2px solid var(--amber)}
+.bar{position:fixed;left:0;top:0;height:2px;background:linear-gradient(90deg,var(--violet),var(--amber));z-index:6;transition:width .6s}
+@media(max-width:700px){.rail{display:none}.nav{left:auto;right:14px;bottom:14px}.nav #pos{display:none}}
+</style>
+<div class="bar" id="bar"></div>
+<nav class="rail" id="rail" aria-label="Chapters"></nav>
+<div class="nav"><button id="prev" aria-label="Previous chapter"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m15 18-6-6 6-6"/></svg></button><button id="next" aria-label="Next chapter"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg></button><span id="pos"></span></div>
+
+<style>
+.ch{position:fixed;left:56px;top:50%;width:min(500px,calc(100vw - 112px));transform:translateY(-46%);z-index:4;opacity:0;visibility:hidden;transition:opacity .6s,transform .7s cubic-bezier(.2,.7,.2,1),visibility 0s .6s;max-height:calc(100vh - 150px);overflow:auto;scrollbar-width:none}
+.ch.on{opacity:1;visibility:visible;transform:translateY(-50%);transition:opacity .7s .15s,transform .8s .1s cubic-bezier(.2,.7,.2,1),visibility 0s}
+.ch.wide{width:min(980px,calc(100vw - 112px));left:50%;transform:translate(-50%,-46%)}
+.ch.wide.on{transform:translate(-50%,-50%)}
+.k{color:var(--amber);font-size:14px;font-weight:550;margin:0 0 10px}
+h1,h2{font-weight:650;letter-spacing:-.035em;line-height:1.02;margin:0 0 18px;text-wrap:balance}
+h1{font-size:clamp(44px,6vw,80px)}
+h1 em,h2 em{font-style:normal;background:linear-gradient(90deg,#ffd27a,var(--amber) 40%,var(--violet));-webkit-background-clip:text;background-clip:text;color:transparent}
+h2{font-size:clamp(32px,4.2vw,52px)}
+.lead{font-size:clamp(17px,1.5vw,20px);color:#cfd3e2;margin:0 0 22px;max-width:46ch}
+.card{background:var(--glass);border:1px solid var(--line);border-radius:18px;padding:18px 20px;backdrop-filter:blur(14px)}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.btn{border:1px solid var(--line);background:rgba(255,255,255,.05);border-radius:12px;padding:11px 16px;font-size:15px;min-height:44px;transition:background .2s,border-color .2s}
+.btn:hover{background:rgba(255,255,255,.1)}
+.btn.on{border-color:var(--amber);background:rgba(255,176,32,.12)}
+.btn.amber{background:var(--amber);color:#1a1205;border-color:transparent;font-weight:600}
+.btn.green{background:rgba(62,207,142,.14);border-color:rgba(62,207,142,.5)}
+.btn:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+.tech{font-size:13.5px;color:var(--dim);margin-top:16px;border-top:1px solid var(--line);padding-top:12px}
+.tech b{color:var(--ice);font-weight:550}
+.big{font-size:clamp(34px,4vw,48px);font-weight:650;letter-spacing:-.03em;line-height:1}
+.big.a{color:var(--amber)}
+.sm{font-size:14px;color:var(--dim)}
+.hint{margin-top:26px;color:var(--dim);font-size:14px;display:flex;gap:8px;align-items:center}
+kbd{border:1px solid var(--line);border-bottom-width:2px;border-radius:6px;padding:1px 7px;font:13px Geist,sans-serif;color:var(--ink)}
+@media(max-width:700px){
+ .ch,.ch.wide{left:12px;right:12px;width:auto;top:auto;bottom:70px;transform:translateY(12px);max-height:50vh;padding:16px;border-radius:18px;background:rgba(8,9,15,.82);backdrop-filter:blur(14px);border:1px solid var(--line)}
+ .ch .card{background:rgba(255,255,255,.04)}
+ h1{margin-bottom:12px}
+ .ch.on,.ch.wide.on{transform:none}
+ h1{font-size:38px}h2{font-size:28px}
+ .lead{font-size:16px}
+}
+</style>
+
+<main id="chapters">
+
+<section class="ch" data-id="intro" data-name="Start">
+  <p class="k">A project by Yashvi Shah</p>
+  <h1>Stop the SIM swap <em>before the phone ships.</em></h1>
+  <p class="lead">ShipGate checks every SIM change, number transfer and phone order in milliseconds, holds the risky ones for a person, and shows the exact government rule behind every hold.</p>
+  <div class="row"><button class="btn amber" data-go="1">Start the tour</button><a class="btn" href="https://shipgate-339k.onrender.com" target="_blank" rel="noopener" style="text-decoration:none">See the real site</a></div>
+  <p class="hint"><kbd>→</kbd> or scroll to move on. Drag the glowing ball to spin it.</p>
+</section>
+
+<section class="ch" data-id="problem" data-name="The problem">
+  <p class="k">The problem</p>
+  <h2>Your phone number is the key to your bank.</h2>
+  <p class="lead">Press each step to see how the scam works.</p>
+  <div class="row" id="story"></div>
+  <div class="card" style="margin-top:14px" id="storyText"></div>
+  <div class="row" style="margin-top:14px;gap:26px">
+    <div><div class="big a" data-count="15123">0</div><div class="sm">number-theft complaints to the FCC in 2026 so far</div></div>
+    <div><div class="big" data-count="8826">0</div><div class="sm">in all of 2025</div></div>
+  </div>
+</section>
+
+<section class="ch" data-id="how" data-name="How it works">
+  <p class="k">How it works</p>
+  <h2>Four checks, faster than a page loads.</h2>
+  <p class="lead">Every dot is one request flowing through ShipGate. Send one yourself.</p>
+  <div class="row"><button class="btn green" id="sendOk">Send an honest order</button><button class="btn amber" id="sendBad">Send a SIM-swap attack</button></div>
+  <div class="card" style="margin-top:14px;min-height:70px" id="flowMsg" aria-live="polite">Pick one above and watch where it ends up.</div>
+  <div id="steps" style="margin-top:14px;display:grid;gap:8px"></div>
+</section>
+
+<section class="ch" data-id="rules" data-name="The rules">
+  <p class="k">The rules</p>
+  <h2>Ask the law. Get its exact words.</h2>
+  <p class="lead">ShipGate reads the real FCC order and rules, paragraph by paragraph. It quotes them and never rewords them.</p>
+  <div class="row" id="qs"></div>
+  <div class="card" style="margin-top:14px" id="ans" aria-live="polite"></div>
+  <div class="tech"><b>Tech:</b> 520 real paragraphs searched with <b>BM25</b> keyword ranking and a <b>version filter</b> that never quotes outdated text. Out-of-date quotes went from 25% to 0%.</div>
+</section>
+
+<section class="ch" data-id="agent" data-name="The investigator">
+  <p class="k">The investigator</p>
+  <h2>An AI agent that asks before it acts.</h2>
+  <p class="lead">It works through a whole account like a fraud analyst. It can only look things up, so the one step that changes anything waits for you.</p>
+  <button class="btn amber" id="runAgent">Investigate account 73420</button>
+  <ol id="agentSteps" style="list-style:none;padding:0;margin:14px 0 0;display:grid;gap:6px"></ol>
+  <div class="card" id="approve" style="margin-top:12px;display:none;border-color:rgba(255,176,32,.5)">
+    <b>The agent wants to hold session #1035958.</b><div class="sm" style="margin:4px 0 10px">Nothing is held unless you approve.</div>
+    <div class="row"><button class="btn amber" id="ok">Approve hold</button><button class="btn" id="no">Decline</button></div>
+  </div>
+  <div class="tech"><b>Tech:</b> <b>LangGraph</b> runs the steps, its tools read the data with <b>DuckDB</b>, and an <b>interrupt</b> pauses before the hold. With a key, <b>Claude</b> picks the steps through <b>LangChain</b>.</div>
+</section>
+
+<section class="ch" data-id="rings" data-name="Fraud rings">
+  <p class="k">Fraud rings</p>
+  <h2>Fraud travels in groups.</h2>
+  <p class="lead">These nine test accounts share one payment card and one phone. Drag to spin them, point at a sphere for its story.</p>
+  <div class="card" id="ringInfo" style="min-height:76px">Point at a sphere.</div>
+  <div class="row sm" style="margin-top:12px;gap:18px"><span><b style="color:var(--green)">—</b> same payment card</span><span><b style="color:var(--violet)">—</b> same phone</span><span><b style="color:var(--amber)">●</b> fraud</span></div>
+  <div class="tech"><b>Tech:</b> groups found by <b>linking</b> accounts that share a card or device, drawn in <b>three.js</b>. On real card data, groups of over 20 people were <b>2.6×</b> as likely to be fraud.</div>
+</section>
+
+<section class="ch" data-id="data" data-name="Real data">
+  <p class="k">Real data</p>
+  <h2>Number theft is climbing fast.</h2>
+  <p class="lead">Real FCC complaints per year. Pick a kind of complaint, point at a bar for its number.</p>
+  <div class="row" id="issues"></div>
+  <div class="card" style="margin-top:14px" id="barInfo">Point at a bar.</div>
+  <div class="row" style="margin-top:14px;gap:26px">
+    <div><div class="big" data-count="173590">0</div><div class="sm">real FCC complaints</div></div>
+    <div><div class="big" data-count="40077">0</div><div class="sm">real store orders replayed</div></div>
+    <div><div class="big" data-count="590540">0</div><div class="sm">real card payments scored</div></div>
+  </div>
+</section>
+
+<section class="ch" data-id="proof" data-name="Proof">
+  <p class="k">Proof</p>
+  <h2>Measured, not promised.</h2>
+  <div id="proofs" style="display:grid;gap:6px"></div>
+</section>
+
+<section class="ch" data-id="tech" data-name="The tech">
+  <p class="k">The tech</p>
+  <h2>Every part, and what it does.</h2>
+  <p class="lead">Each glowing star is one technology. Click one, or pick from the list.</p>
+  <div class="card" id="techInfo" style="min-height:120px"></div>
+  <div class="row" id="techList" style="margin-top:12px;gap:6px"></div>
+</section>
+
+<style>
+.gal{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:10px;scrollbar-width:thin}
+.gal figure{flex:0 0 min(760px,84vw);margin:0;scroll-snap-align:center;background:var(--glass);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.gal img{width:100%;aspect-ratio:16/10;object-fit:cover;object-position:top left;display:block;background:#0d0f18}
+.gal figcaption{padding:12px 16px;font-size:15px}
+.gal figcaption b{display:block;font-weight:600}
+.gal figcaption span{color:var(--dim);font-size:14px}
+</style>
+<section class="ch wide" data-id="live" data-name="See it live">
+  <p class="k">See it live</p>
+  <h2>The real thing, page by page.</h2>
+  <div class="gal" id="gal" tabindex="0" aria-label="Screenshots of ShipGate"></div>
+  <div class="row" style="margin-top:12px;justify-content:space-between;align-items:center">
+    <div class="row"><button class="btn" id="gp" aria-label="Previous screenshot">←</button><button class="btn" id="gn" aria-label="Next screenshot">→</button></div>
+    <div class="row"><a class="btn amber" href="https://shipgate-339k.onrender.com" target="_blank" rel="noopener" style="text-decoration:none">Open shipgate-339k.onrender.com</a><a class="btn" href="https://github.com/yashvishah1706/ShipGate" target="_blank" rel="noopener" style="text-decoration:none">Code on GitHub</a></div>
+  </div>
+</section>
+
+</main>
+
+<style>
+#tip{position:fixed;z-index:7;pointer-events:none;background:rgba(10,11,18,.92);border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:14px;opacity:0;transition:opacity .15s;max-width:260px}
+.lbl{position:fixed;z-index:3;font-size:13px;color:var(--ink);pointer-events:none;cursor:pointer;transform:translate(-50%,-150%);white-space:nowrap;padding:3px 9px;border-radius:999px;background:rgba(10,11,18,.6);border:1px solid var(--line);transition:opacity .4s;opacity:0}
+.lbl.on{opacity:1;pointer-events:auto}
+.lbl.sel{border-color:var(--amber);color:var(--amber)}
+.gate{position:fixed;z-index:3;font-size:13px;color:var(--dim);transform:translate(-50%,0);white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .4s}
+.gate.on{opacity:1}
+.gate.hi{color:var(--amber)}
+</style>
+<div id="tip"></div>
+<div id="labels"></div>
+
+<canvas id="gl" aria-label="Animated 3D scene that changes with each chapter"></canvas>
+
+<script type="importmap">{"imports":{"three":"./vendor/three-bundle.js"}}</script>
+<script type="module">
+{
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let scene3d = null;
+const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const mobile = () => innerWidth < 700;
+
+// ---------- content ----------
+const DATA = {"years":["2015","2016","2017","2018","2019","2020","2021","2022","2023","2024","2025","2026"],"issues":["Number portability","Privacy","Cramming","Slamming"],"counts":{"Number portability":[7227,5786,4139,3395,3417,3867,4251,6707,7039,7567,8826,15123],"Privacy":[6114,6704,4364,4453,2392,2715,3194,2995,3760,4146,3646,4599],"Cramming":[4040,3007,2406,1876,1666,1560,1686,2365,2776,3512,4150,10131],"Slamming":[414,395,312,251,183,169,304,492,631,780,842,1294]},"ring":{"nodes":[{"id":6597,"fraud":1,"held":1,"tx":3,"days":3111,"type":"reshipping"},{"id":69631,"fraud":1,"held":1,"tx":2,"days":3750,"type":"reshipping"},{"id":77849,"fraud":3,"held":3,"tx":4,"days":2031,"type":"social engineering"},{"id":122928,"fraud":1,"held":1,"tx":2,"days":70,"type":"reshipping"},{"id":130697,"fraud":1,"held":2,"tx":4,"days":1004,"type":"reshipping"},{"id":240923,"fraud":1,"held":2,"tx":4,"days":144,"type":"reshipping"},{"id":299904,"fraud":1,"held":2,"tx":4,"days":2585,"type":"reshipping"},{"id":349156,"fraud":1,"held":2,"tx":7,"days":1783,"type":"reshipping"},{"id":467302,"fraud":1,"held":1,"tx":1,"days":2080,"type":"reshipping"}],"edges":[[6597,69631,"payment"],[6597,77849,"payment"],[6597,122928,"payment"],[6597,130697,"payment"],[6597,240923,"payment"],[6597,299904,"payment"],[6597,349156,"payment"],[6597,467302,"payment"],[467302,349156,"device"],[467302,299904,"device"],[467302,240923,"device"],[467302,130697,"device"],[467302,122928,"device"],[467302,77849,"device"],[467302,69631,"device"],[467302,6597,"device"]]}};
+
+const STORY = [
+  ["1. They pretend to be you", "A criminal calls the phone company or walks into a store with your name, address and a few leaked details, and asks for a new SIM card for “your” number."],
+  ["2. Your number moves", "If nobody checks properly, your number moves to their SIM. Your own phone suddenly shows “No service”."],
+  ["3. They empty your accounts", "Every bank login code sent by text now goes to them. They reset your passwords and drain your money, often within an hour."],
+  ["4. ShipGate stops step 2", "Before any SIM change, number transfer or phone order goes through, ShipGate checks it. Risky ones wait for a person, and the customer is told first."],
+];
+const STEPS = [
+  ["Count what's happening", "Orders to this address, accounts sharing a card, failed logins, counted live.", "Redis"],
+  ["Find the rule", "Looks up the company policy and the FCC rule that apply, and uses only limits that carry a valid signature.", "BM25 search, signed rulebook"],
+  ["Decide", "Fixed rules decide hold or release. The AI only explains; it never makes the call.", "LangGraph"],
+  ["Check the quote", "Confirms the rule it quotes really says what it claims. If ShipGate can't answer in 2 seconds, it holds.", "grounding check, Spring Boot gateway"],
+];
+const QA = [
+  ["Must carriers offer a free SIM lock?", "47 CFR 64.2010(h)(4)", "A CMRS provider shall offer customers, at no cost, the option to lock their accounts to prohibit the CMRS provider from processing requests to change the customer's SIM."],
+  ["Must the customer be told first?", "47 CFR 64.2010(h)(3)", "Upon receiving a SIM change request, and before effectuating the request, a CMRS provider shall provide immediate notification to the customer that a SIM change request associated with the customer's account was made…"],
+  ["Can they check ID with my address?", "47 CFR 64.2010(h)(1)", "Authentication methods shall not rely on readily available biographical information, account information…"],
+  ["How long are records kept?", "47 CFR 64.2010(h)(8)", "A CMRS provider shall establish processes to reasonably track, and maintain for a minimum of three years, the total number of SIM change requests it received…"],
+  ["When is this mandatory?", "47 CFR 64.2010(h)(9)", "Compliance with this paragraph (h) is required by December 17, 2026."],
+];
+const AGENT = [
+  ["Looked up the account", "Customer for 1,736 days · account lock off · identity in a known breach: yes"],
+  ["Listed recent SIM changes and orders", "1 recent action: a SIM change"],
+  ["Ran ShipGate on that action", "Held: the request matched a social-engineering pattern"],
+  ["Found accounts sharing a card or phone", "1 account in its linked group"],
+  ["Looked up the company policy", "Found the staff-safeguards policy and its FCC rule"],
+  ["Proposed a hold", "Waiting for your approval"],
+];
+const PROOF = [
+  ["99.972%","decisions match the written policy","49,928 cases"],
+  ["100%","agree with a separately written checker","500 cases"],
+  ["100%","fraud still held when someone edits the policy files","29.75% without signed limits"],
+  ["100%","live counts match the full data","503,239 orders"],
+  ["0","conflicting decisions after crashing a server mid-work","back in 9.6 seconds"],
+  ["105/s","requests through the whole system","all 76 held while the decider was down"],
+  ["0%","out-of-date rule text quoted","25% without the version filter"],
+  ["58/58","planted bugs caught by the tests","each a one-line change"],
+];
+const TECH = [
+  // layer, name, what, where
+  [0,"React + TypeScript","Builds every screen you click on.","The whole website"],
+  [0,"shadcn/ui + Tailwind","Gives it a clean, consistent look: buttons, cards, menus, light and dark mode.","Every page"],
+  [0,"three.js","Draws 3D in the browser: the glowing sphere, the dot map, the spinning rings and this presentation.","Overview, Fraud rings"],
+  [0,"recharts + d3","Draws the charts and the map of the United States.","Real data"],
+  [1,"FastAPI","The Python web server that answers every page and runs the agent on request.","Behind every page"],
+  [1,"Spring Boot","A Java front door for the phone company's systems. If ShipGate doesn't answer in 2 seconds, it holds.","Gateway"],
+  [2,"LangGraph","Runs the decision agent and the investigator as clear steps, with a pause before any hold.","Review queue, Investigate"],
+  [2,"LangChain + Claude","Lets Claude explain decisions and choose investigation steps when a key is added.","Investigate"],
+  [2,"Signed rulebook","Every limit carries a digital signature, so editing the documents can't change the numbers.","Every decision"],
+  [2,"BM25 search","Finds the exact rule paragraph for any question, and skips outdated versions.","The rules"],
+  [3,"Kafka","A conveyor belt that carries every request to the decider without losing one, even in a crash.","Live decisions"],
+  [3,"Redis","Memory that counts things instantly, like orders to one address this month.","Live decisions"],
+  [3,"DuckDB","A small, fast database the investigator uses to look up accounts.","Investigate"],
+  [3,"PostgreSQL + pgvector","Stores the code so you can ask how ShipGate works and get exact lines back.","Code search"],
+  [3,"LightGBM","A machine-learning model that ranks real card payments by fraud risk.","Real data"],
+  [4,"Prometheus","Watches the system and raises an alarm if anything slows down or fails.","Monitoring"],
+  [4,"Docker + Terraform","Packs everything so it runs the same anywhere, and rebuilds the cloud setup from a recipe.","Setup"],
+  [4,"pytest","137 automatic tests that check everything still works after each change.","Every change"],
+  [4,"GitHub + Render","Stores the code and hosts the website, rebuilding it after every update.","Live site"],
+];
+const LAYERS = ["What you see","Server","The brain","Data","Running it"];
+const SNAPS = [
+  ["overview","Overview","A glowing ball of 60,000 points; amber flares are held actions"],
+  ["live","Live decisions","Real store orders and 800 attacks flowing through the checks"],
+  ["case","Why it was held","Click any decision for its reason, evidence and law"],
+  ["review","Review queue","The agent runs live, quotes the rule, and a person decides"],
+  ["investigate","Investigate","The AI agent works an account, then waits for approval"],
+  ["rules","The rules","Ask a question, get the FCC's exact words"],
+  ["rings","Fraud rings","Card holders tied together, spinning in 3D"],
+  ["realdata","Real data","173,590 FCC complaints, by year and by state"],
+  ["map","Complaints map","Each state rises by its number-theft complaints"],
+  ["cards","Card fraud","590,540 real payments, 0.9237 ranking quality"],
+  ["proof","Proof","Eight measured checks behind every claim"],
+];
+
+// ---------- chapters & navigation ----------
+const chs = [...document.querySelectorAll('.ch')];
+const ids = chs.map(c => c.dataset.id);
+let cur = -1;
+const rail = $('#rail');
+rail.innerHTML = chs.map((c, i) => `<button data-i="${i}" aria-label="${esc(c.dataset.name)}"><span>${esc(c.dataset.name)}</span><b></b></button>`).join('');
+rail.onclick = e => { const b = e.target.closest('button'); if (b) go(+b.dataset.i); };
+$('#prev').onclick = () => go(cur - 1);
+$('#next').onclick = () => go(cur + 1);
+document.addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (b) go(+b.dataset.go); });
+
+const counted = new Set();
+function countUp(el) {
+  if (counted.has(el)) return; counted.add(el);
+  const to = +el.dataset.count, t0 = performance.now(), d = RM ? 0 : 1300;
+  const step = t => { const k = d ? Math.min(1, (t - t0) / d) : 1; el.textContent = Math.round(to * (1 - (1 - k) ** 3)).toLocaleString('en-US'); if (k < 1) requestAnimationFrame(step); };
+  requestAnimationFrame(step);
+}
+function go(i, fromHash) {
+  i = Math.max(0, Math.min(chs.length - 1, i));
+  if (i === cur) return;
+  cur = i;
+  chs.forEach((c, j) => c.classList.toggle('on', j === i));
+  [...rail.children].forEach((b, j) => b.classList.toggle('on', j === i));
+  $('#prev').disabled = i === 0; $('#next').disabled = i === chs.length - 1;
+  $('#pos').textContent = `${i + 1} / ${chs.length}`;
+  $('#bar').style.width = `${(i + 1) / chs.length * 100}%`;
+  chs[i].querySelectorAll('[data-count]').forEach(countUp);
+  if (!fromHash) history.replaceState(null, '', '#' + ids[i]);
+  scene3d && scene3d.setChapter(ids[i]);
+  if (ids[i] === 'proof') showProofs();
+}
+let lock = 0;
+addEventListener('wheel', e => {
+  const pnl = e.target.closest('.ch');
+  if (pnl && pnl.scrollHeight > pnl.clientHeight + 4) { const atEnd = e.deltaY > 0 ? pnl.scrollTop + pnl.clientHeight >= pnl.scrollHeight - 2 : pnl.scrollTop <= 0; if (!atEnd) return; }
+  if (e.target.closest('.gal') && Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+  const now = performance.now(); if (now < lock || Math.abs(e.deltaY) < 12) return;
+  lock = now + 900; go(cur + (e.deltaY > 0 ? 1 : -1));
+}, { passive: true });
+addEventListener('keydown', e => {
+  if (e.target.matches('input,textarea')) return;
+  if (['ArrowRight','ArrowDown','PageDown',' '].includes(e.key) && !e.target.closest('.gal')) { e.preventDefault(); go(cur + 1); }
+  if (['ArrowLeft','ArrowUp','PageUp'].includes(e.key) && !e.target.closest('.gal')) { e.preventDefault(); go(cur - 1); }
+  if (e.key === 'Home') go(0); if (e.key === 'End') go(chs.length - 1);
+});
+let ty = null;
+addEventListener('touchstart', e => { ty = e.target.closest('.ch,.gal') ? null : e.touches[0].clientY; }, { passive: true });
+addEventListener('touchend', e => { if (ty === null) return; const d = ty - e.changedTouches[0].clientY; if (Math.abs(d) > 60) go(cur + (d > 0 ? 1 : -1)); ty = null; });
+addEventListener('hashchange', () => { const i = ids.indexOf(location.hash.slice(1)); if (i >= 0) go(i, true); });
+
+// countdown
+{
+  const now = new Date(), due = new Date(2026, 11, 17);
+  const days = Math.ceil((due - new Date(now.getFullYear(), now.getMonth(), now.getDate())) / 864e5);
+  $('#cd').textContent = days > 0 ? `FCC rules mandatory in ${days} day${days === 1 ? '' : 's'}` : days === 0 ? 'FCC rules mandatory today' : 'FCC rules now in force';
+}
+
+// story
+$('#story').innerHTML = STORY.map((s, i) => `<button class="btn${i ? '' : ' on'}" data-s="${i}">${esc(s[0].split('. ')[0])}</button>`).join('');
+const setStory = i => { [...$('#story').children].forEach((b, j) => b.classList.toggle('on', j === i)); $('#storyText').innerHTML = `<b>${esc(STORY[i][0])}</b><div style="color:#cfd3e2;margin-top:4px">${esc(STORY[i][1])}</div>`; scene3d && scene3d.story(i); };
+$('#story').onclick = e => { const b = e.target.closest('button'); if (b) setStory(+b.dataset.s); };
+setStory(0);
+
+// steps
+$('#steps').innerHTML = STEPS.map((s, i) => `<button class="btn" data-st="${i}" style="text-align:left;display:block"><b>${i + 1}. ${esc(s[0])}</b><div class="sm">${esc(s[1])} <span style="color:var(--ice)">· ${esc(s[2])}</span></div></button>`).join('');
+$('#steps').onclick = e => { const b = e.target.closest('button'); if (!b) return; [...$('#steps').children].forEach(x => x.classList.toggle('on', x === b)); scene3d && scene3d.highlightGate(+b.dataset.st); };
+$('#sendOk').onclick = () => { $('#flowMsg').innerHTML = 'An honest order is passing the four checks…'; scene3d && scene3d.send(false, () => $('#flowMsg').innerHTML = '<b style="color:var(--green)">Released.</b> Nothing unusual: a long-time customer, a known address. It went straight through.'); };
+$('#sendBad').onclick = () => { $('#flowMsg').innerHTML = 'A SIM-change request is passing the four checks…'; scene3d && scene3d.send(true, () => $('#flowMsg').innerHTML = '<b style="color:var(--amber)">Held for review.</b> A new SIM asked for minutes after a failed login, on an identity found in a breach. The customer is told, and a person must approve.'); };
+
+// rules Q&A
+$('#qs').innerHTML = QA.map((q, i) => `<button class="btn${i ? '' : ' on'}" data-q="${i}">${esc(q[0])}</button>`).join('');
+const setQ = i => { [...$('#qs').children].forEach((b, j) => b.classList.toggle('on', j === i)); const q = QA[i]; $('#ans').innerHTML = `<div class="row" style="justify-content:space-between;align-items:center;margin-bottom:8px"><b style="color:var(--amber)">${esc(q[1])}</b><span class="sm" style="color:var(--green)">● In force</span></div><div style="font-family:Georgia,serif;font-size:17px;line-height:1.55;color:#e9ebf3">“${esc(q[2])}”</div>`; scene3d && scene3d.pulse(); };
+$('#qs').onclick = e => { const b = e.target.closest('button'); if (b) setQ(+b.dataset.q); };
+setQ(0);
+
+// agent
+let agentRun = 0;
+$('#runAgent').onclick = () => {
+  const run = ++agentRun; const ol = $('#agentSteps'); ol.innerHTML = ''; $('#approve').style.display = 'none';
+  AGENT.forEach((s, i) => setTimeout(() => {
+    if (run !== agentRun) return;
+    ol.insertAdjacentHTML('beforeend', `<li class="card" style="padding:10px 14px;${i === AGENT.length - 1 ? 'border-color:rgba(255,176,32,.5)' : ''}"><b>${esc(s[0])}</b><div class="sm">${esc(s[1])}</div></li>`);
+    scene3d && scene3d.agentStep(i);
+    if (i === AGENT.length - 1) $('#approve').style.display = 'block';
+  }, RM ? 0 : i * 650));
+};
+$('#ok').onclick = () => { $('#approve').innerHTML = '<b style="color:var(--amber)">Hold approved.</b><div class="sm">Session #1035958 is held, and your decision is written to the tamper-proof log.</div>'; };
+$('#no').onclick = () => { $('#approve').innerHTML = '<b>Declined.</b><div class="sm">Nothing was held. The agent only proposed it; you made the call.</div>'; };
+
+// issues
+let issue = 0;
+$('#issues').innerHTML = DATA.issues.map((s, i) => `<button class="btn${i ? '' : ' on'}" data-is="${i}">${esc(s)}</button>`).join('');
+$('#issues').onclick = e => { const b = e.target.closest('button'); if (!b) return; issue = +b.dataset.is; [...$('#issues').children].forEach((x, j) => x.classList.toggle('on', j === issue)); scene3d && scene3d.bars(issue); $('#barInfo').textContent = 'Point at a bar.'; };
+
+// proof
+$('#proofs').innerHTML = PROOF.map(p => `<div class="card" style="display:grid;grid-template-columns:120px 1fr;gap:14px;align-items:center;padding:12px 16px;opacity:0;transform:translateX(-12px);transition:.5s"><div class="big a" style="font-size:30px">${esc(p[0])}</div><div><b style="font-weight:550">${esc(p[1])}</b><div class="sm">${esc(p[2])}</div></div></div>`).join('');
+function showProofs() { [...$('#proofs').children].forEach((c, i) => setTimeout(() => { c.style.opacity = 1; c.style.transform = 'none'; }, RM ? 0 : 120 + i * 90)); }
+
+// tech
+$('#techList').innerHTML = TECH.map((t, i) => `<button class="btn" data-t="${i}" style="padding:7px 11px;font-size:13.5px;min-height:36px">${esc(t[1])}</button>`).join('');
+const setTech = i => { const t = TECH[i]; [...$('#techList').children].forEach((b, j) => b.classList.toggle('on', j === i)); $('#techInfo').innerHTML = `<div class="sm" style="color:var(--violet)">${esc(LAYERS[t[0]])}</div><div style="font-size:22px;font-weight:600;margin:2px 0 6px">${esc(t[1])}</div><div style="color:#cfd3e2">${esc(t[2])}</div><div class="sm" style="margin-top:8px">Used in: <span style="color:var(--ice)">${esc(t[3])}</span></div>`; scene3d && scene3d.techSel(i); };
+$('#techList').onclick = e => { const b = e.target.closest('button'); if (b) setTech(+b.dataset.t); };
+
+// gallery
+$('#gal').innerHTML = SNAPS.map(s => `<figure><img src="snaps/${s[0]}.webp" alt="ShipGate ${esc(s[1])} page" loading="lazy"><figcaption><b>${esc(s[1])}</b><span>${esc(s[2])}</span></figcaption></figure>`).join('');
+const gal = $('#gal'); const gstep = d => { const f = gal.children[0]; gal.scrollBy({ left: d * (f.offsetWidth + 16), behavior: RM ? 'auto' : 'smooth' }); };
+$('#gp').onclick = () => gstep(-1); $('#gn').onclick = () => gstep(1);
+gal.addEventListener('keydown', e => { if (e.key === 'ArrowRight') { e.preventDefault(); gstep(1); } if (e.key === 'ArrowLeft') { e.preventDefault(); gstep(-1); } });
+
+// ---------- 3D ----------
+const startIdx = Math.max(0, ids.indexOf(location.hash.slice(1)));
+import('three').then(T => { try { scene3d = build(T); } catch (err) { console.warn('3D off:', err); } go(startIdx, true); setTech(0); })
+  .catch(err => { console.warn('3D library did not load:', err); go(startIdx, true); setTech(0); });
+
+function build(T) {
+  const canvas = $('#gl');
+  const renderer = new T.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
+  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 1.75));
+  renderer.setClearColor(0x000000, 0);
+  const scene = new T.Scene();
+  const camera = new T.PerspectiveCamera(42, 1, 0.1, 200);
+  camera.position.set(0, 0, 11);
+  const composer = new T.EffectComposer(renderer);
+  composer.addPass(new T.RenderPass(scene, camera));
+  const bloom = new T.UnrealBloomPass(new T.Vector2(1, 1), 0.85, 0.55, 0.0);
+  composer.addPass(bloom); composer.addPass(new T.OutputPass());
+
+  const root = new T.Group(); scene.add(root);           // drag rotates this
+  const world = new T.Group(); root.add(world);           // chapter content
+
+  const C = { amber: new T.Color('#ffb020'), violet: new T.Color('#9b8cff'), green: new T.Color('#3ecf8e'), ice: new T.Color('#bcd0ff'), white: new T.Color('#f4f2ff'), red: new T.Color('#ff5a4f'), dim: new T.Color('#3a3f66') };
+
+  // ---- particles ----
+  const N = mobile() ? 9000 : 22000;
+  const pos = new Float32Array(N * 3), col = new Float32Array(N * 3), tgt = new Float32Array(N * 3), tcol = new Float32Array(N * 3);
+  const seed = new Float32Array(N); for (let i = 0; i < N; i++) seed[i] = Math.random();
+  const g = new T.BufferGeometry();
+  g.setAttribute('position', new T.BufferAttribute(pos, 3));
+  g.setAttribute('color', new T.BufferAttribute(col, 3));
+  g.setAttribute('seed', new T.BufferAttribute(seed, 1));
+  const pm = new T.ShaderMaterial({
+    transparent: true, depthWrite: false, blending: T.AdditiveBlending,
+    uniforms: { uTime: { value: 0 }, uPix: { value: renderer.getPixelRatio() }, uWob: { value: 1 }, uSize: { value: 1 }, uAlpha: { value: 1 } },
+    vertexShader: `uniform float uTime,uPix,uWob,uSize;attribute float seed;attribute vec3 color;varying vec3 vC;varying float vA;
+      void main(){vec3 p=position;float t=uTime*.6+seed*40.;
+      p+=uWob*.06*vec3(sin(t+p.y*1.7),cos(t*1.1+p.x*1.3),sin(t*.9+p.z*1.5));
+      vec4 mv=modelViewMatrix*vec4(p,1.);gl_Position=projectionMatrix*mv;
+      float tw=.65+.35*sin(uTime*2.+seed*90.);
+      gl_PointSize=(1.1+seed*1.7)*uSize*uPix*(9./-mv.z);vC=color;vA=tw;}`,
+    fragmentShader: `uniform float uAlpha;varying vec3 vC;varying float vA;void main(){float d=length(gl_PointCoord-.5);float a=smoothstep(.5,0.,d);gl_FragColor=vec4(vC,a*vA*.55*uAlpha);}`,
+  });
+  const points = new T.Points(g, pm); world.add(points);
+
+  const rnd = (a = 1) => (Math.random() * 2 - 1) * a;
+  const setT = (i, x, y, z, c, k = 1) => { tgt[i*3] = x; tgt[i*3+1] = y; tgt[i*3+2] = z; tcol[i*3] = c.r*k; tcol[i*3+1] = c.g*k; tcol[i*3+2] = c.b*k; };
+  const mix = (a, b, t) => a.clone().lerp(b, t);
+
+  const SHAPES = {
+    sphere(r = 2.6) { const gold = Math.PI * (3 - Math.sqrt(5)); for (let i = 0; i < N; i++) { const y = 1 - (i / (N - 1)) * 2, rr = Math.sqrt(1 - y*y), th = gold * i; const flare = seed[i] > .992; setT(i, Math.cos(th)*rr*r, y*r, Math.sin(th)*rr*r, flare ? C.amber : mix(C.violet, C.ice, (y + 1) / 2 * .7), flare ? 1.6 : .9); } },
+    sim() { // a SIM card with its gold chip
+      const W = 2.4, H = 3.2, cut = .7;
+      for (let i = 0; i < N; i++) {
+        const s = seed[i]; let x, y, c = C.ice, k = .8;
+        if (s < .38) { // outline
+          const per = (s / .38) * 4; const side = Math.floor(per), f = per - side;
+          if (side === 0) { x = -W/2 + f*(W - cut); y = H/2; } else if (side === 1) { x = W/2 - cut + f*cut; y = H/2 - f*cut; if (f > .99) x = W/2; }
+          else if (side === 2) { x = W/2; y = H/2 - cut - f*(H - cut); } else { x = W/2 - f*W; y = -H/2; if (f > .5) { x = -W/2; y = -H/2 + (f - .5)*2*H; } }
+          k = 1.1;
+        } else if (s < .72) { x = rnd(W/2*.96); y = rnd(H/2*.96); if (x > W/2 - cut && y > H/2 - cut - (x - (W/2 - cut))) x -= cut; c = C.dim; k = .9; }
+        else { x = -.15 + rnd(.62); y = -.25 + rnd(.5); const gx = Math.abs(((x + .8) * 4) % 1 - .5) < .07, gy = Math.abs(((y + .8) * 3) % 1 - .5) < .07; c = (gx || gy) ? C.white : C.amber; k = 1.3; }
+        setT(i, x, y, rnd(.05), c, k);
+      }
+    },
+    pipe() { for (let i = 0; i < N; i++) setT(i, 0, 0, 0, C.ice, 1); },   // positions come from flow()
+    pages() { for (let i = 0; i < N; i++) { const p = Math.floor(seed[i] * 3); const x = rnd(1.5), yy = Math.random() * 4 - 2; const line = Math.abs((yy * 5) % 1) < .16 && Math.abs(x) < 1.25 && yy < 1.6; const z = -p * .5; setT(i, x + p*.35, yy - p*.25, z + rnd(.02), line ? (p === 0 ? C.white : C.violet) : C.dim, line ? 1.1 : .5); } },
+    loop() { for (let i = 0; i < N; i++) { const s = seed[i]; const n = Math.floor(s * 6), a = n / 6 * Math.PI * 2 - Math.PI/2; const r = 2.4; if (s * 6 % 1 < .55) { const cr = Math.random() * .35; const t = Math.random() * 6.28, u = Math.acos(rnd()); setT(i, Math.cos(a)*r + cr*Math.sin(u)*Math.cos(t), Math.sin(a)*r + cr*Math.sin(u)*Math.sin(t), cr*Math.cos(u), n === 5 ? C.amber : C.violet, 1.1); } else { const a2 = a + Math.random() * (Math.PI*2/6); setT(i, Math.cos(a2)*r + rnd(.04), Math.sin(a2)*r + rnd(.04), rnd(.04), C.dim, .8); } } },
+    halo() { for (let i = 0; i < N; i++) { const t = Math.random()*6.28, u = Math.acos(rnd()), r = 5 + Math.random()*3; setT(i, r*Math.sin(u)*Math.cos(t), r*Math.sin(u)*Math.sin(t), r*Math.cos(u), C.dim, .55); } },
+    floor() { const side = Math.round(Math.sqrt(N)); for (let i = 0; i < N; i++) { const gx = (i % side) / side - .5, gz = Math.floor(i / side) / side; setT(i, gx * 12, -2.05, -gz * 7 + 1.2, C.dim, .35); } },
+    shield() {
+      const top = x => 2.0 - .22 * (x / 1.9) ** 2, bot = x => -2.5 + 2.8 * Math.abs(x / 1.9) ** 1.5;   // sides run down to y = .3
+      const edge = u => { // u in 0..1 around the outline
+        if (u < .3) { const x = (u / .3 * 2 - 1) * 1.9; return [x, top(x)]; }
+        if (u < .4) { const k = (u - .3) / .1; return [1.9, top(1.9) + k * (.3 - top(1.9))]; }
+        if (u < .6) { const x = 1.9 - (u - .4) / .2 * 1.9; return [x, bot(x)]; }
+        if (u < .8) { const x = -(u - .6) / .2 * 1.9; return [x, bot(x)]; }
+        const k = (u - .8) / .2; return [-1.9, .3 + k * (top(-1.9) - .3)]; };
+      const chk = [[-.85, -.05], [-.25, -.75], [1.0, .85]];
+      for (let i = 0; i < N; i++) { const s = seed[i];
+        if (s < .4) { const [x, y] = edge(s / .4); setT(i, x + rnd(.03), y + rnd(.03), rnd(.04), C.green, 1.25); }
+        else if (s < .55) { const u = (s - .4) / .15 * 2; const a = chk[u < 1 ? 0 : 1], b = chk[u < 1 ? 1 : 2], f = u % 1; setT(i, a[0] + (b[0] - a[0]) * f + rnd(.045), a[1] + (b[1] - a[1]) * f + rnd(.045), rnd(.03), C.white, 1.3); }
+        else { const x = rnd(1.8); const y = bot(x) + .1 + Math.random() * (top(x) - bot(x) - .2); setT(i, x, y, rnd(.06), mix(C.green, C.dim, .7), .45); } } },
+    stars() { for (let i = 0; i < N; i++) { const t = Math.random()*6.28, u = Math.acos(rnd()), r = 6 + Math.random()*6; setT(i, r*Math.sin(u)*Math.cos(t), r*Math.sin(u)*Math.sin(t), r*Math.cos(u), seed[i] > .97 ? C.ice : C.dim, seed[i] > .97 ? 1 : .5); } },
+  };
+
+  // ---- chapter extras ----
+  // gates for the pipeline
+  const gates = new T.Group(); world.add(gates);
+  const GX = [-3.3, -1.1, 1.1, 3.3];
+  const gateMats = GX.map(() => new T.MeshBasicMaterial({ color: C.violet, transparent: true, opacity: .0 }));
+  GX.forEach((x, i) => { const m = new T.Mesh(new T.TorusGeometry(.75, .025, 12, 80), gateMats[i]); m.position.x = x; m.rotation.y = Math.PI / 2; gates.add(m); });
+  const exits = [['Released', C.green, 1.3], ['Held for review', C.amber, 0], ['Escalated', C.violet, -1.3]];
+  // tokens sent by the user
+  const tokens = [];
+  const tokGeo = new T.SphereGeometry(.13, 24, 24);
+
+  // ring graph
+  const ring = new T.Group(); world.add(ring);
+  const ringNodes = DATA.ring.nodes.map((n, i) => {
+    const hub = n.id === 6597 || n.id === 467302;
+    const a = i / DATA.ring.nodes.length * Math.PI * 2;
+    const p = n.id === 6597 ? new T.Vector3(-.9, .4, .2) : n.id === 467302 ? new T.Vector3(.9, -.3, -.2) : new T.Vector3(Math.cos(a) * 2.6, Math.sin(a) * 2.0, Math.sin(a * 2) * 1.2);
+    const m = new T.Mesh(new T.SphereGeometry(hub ? .2 : .12 + n.tx * .012, 32, 32), new T.MeshBasicMaterial({ color: (n.fraud ? C.amber : C.ice).clone().multiplyScalar(.75), transparent: true, opacity: 0 }));
+    m.position.copy(p); m.userData = n; ring.add(m); return m;
+  });
+  const byId = Object.fromEntries(ringNodes.map(m => [m.userData.id, m]));
+  const ringLines = DATA.ring.edges.map(([a, b, via]) => {
+    const pa = byId[a].position, pb = byId[b].position;
+    const mid = pa.clone().add(pb).multiplyScalar(.5); mid.z += via === 'device' ? .5 : -.5;
+    const curve = new T.QuadraticBezierCurve3(pa, mid, pb);
+    const ln = new T.Line(new T.BufferGeometry().setFromPoints(curve.getPoints(30)), new T.LineBasicMaterial({ color: via === 'device' ? C.violet : C.green, transparent: true, opacity: 0 }));
+    ring.add(ln); return ln;
+  });
+
+  // bars
+  const barsG = new T.Group(); world.add(barsG);
+  const barW = .45, gap = .25, nY = DATA.years.length;
+  const barMeshes = DATA.years.map((y, i) => {
+    const m = new T.Mesh(new T.BoxGeometry(barW, 1, barW), new T.MeshBasicMaterial({ color: C.violet, transparent: true, opacity: 0 }));
+    m.position.x = (i - (nY - 1) / 2) * (barW + gap); m.userData = { i, h: .01, th: .01 }; barsG.add(m);
+    const edge = new T.LineSegments(new T.EdgesGeometry(m.geometry), new T.LineBasicMaterial({ color: C.white, transparent: true, opacity: 0 })); m.add(edge); m.userData.edge = edge;
+    return m;
+  });
+  barsG.position.set(-.6, -2, 0);
+  let maxBar = 1;
+  function setBars(k) { const v = DATA.counts[DATA.issues[k]]; maxBar = Math.max(...DATA.counts['Number portability']); barMeshes.forEach((m, i) => { m.userData.th = Math.max(.05, v[i] / maxBar * 4.2); m.userData.val = v[i]; m.material.color.copy(k === 0 ? (i === nY - 1 ? C.amber : mix(C.violet, C.amber, i / nY * .5)) : C.ice).multiplyScalar(.55); }); }
+  setBars(0);
+
+  // tech constellation
+  const techG = new T.Group(); techG.position.x = -.4; world.add(techG);
+  const lblBox = $('#labels');
+  const techNodes = TECH.map((t, i) => {
+    const sameLayer = TECH.filter(x => x[0] === t[0]); const k = sameLayer.indexOf(t);
+    const y = 2.6 - t[0] * 1.3, span = sameLayer.length;
+    const x = (k - (span - 1) / 2) * 1.65 + (t[0] % 2 ? .4 : 0);
+    const m = new T.Mesh(new T.SphereGeometry(.12, 20, 20), new T.MeshBasicMaterial({ color: [C.ice, C.green, C.amber, C.violet, C.white][t[0]], transparent: true, opacity: 0 }));
+    m.position.set(x, y, Math.sin(i * 1.7) * .8); m.userData = { i }; techG.add(m);
+    const el = document.createElement('button'); el.className = 'lbl'; el.textContent = t[1]; el.onclick = () => setTech(i); lblBox.appendChild(el); m.userData.el = el;
+    return m;
+  });
+  const techLinks = []; // layer to layer
+  for (let a of techNodes) for (let b of techNodes) { const la = TECH[a.userData.i][0], lb = TECH[b.userData.i][0]; if (lb === la + 1 && Math.abs(a.position.x - b.position.x) < 2.3) { const ln = new T.Line(new T.BufferGeometry().setFromPoints([a.position, b.position]), new T.LineBasicMaterial({ color: C.dim, transparent: true, opacity: 0 })); techG.add(ln); techLinks.push(ln); } }
+  let techPick = -1;
+
+  // gate labels
+  const gateLbls = STEPS.map(s => { const el = document.createElement('div'); el.className = 'gate'; el.textContent = s[0]; lblBox.appendChild(el); return el; });
+  const exitLbls = exits.map(e => { const el = document.createElement('div'); el.className = 'gate'; el.textContent = e[0]; el.style.color = '#' + e[1].getHexString(); lblBox.appendChild(el); return el; });
+
+  // ---- per-chapter setup ----
+  const CH = {
+    intro: { shape: 'sphere', cam: [0, 0, 10.5], rot: .12, wob: 1, size: 1, bloom: .85 },
+    problem: { shape: 'sim', cam: [0, 0, 9], rot: 0, wob: .4, size: 1 },
+    how: { shape: 'pipe', cam: [0, 2.6, 12.5], rot: 0, wob: .2, size: .9, flow: true },
+    rules: { shape: 'pages', cam: [0, 0, 8.5], rot: 0, wob: .3, size: 1 },
+    agent: { shape: 'loop', cam: [0, 0, 9], rot: .05, wob: .5, size: 1 },
+    rings: { shape: 'halo', cam: [0, 0, 8.5], rot: .1, wob: .6, size: .8, bloom: .45 },
+    data: { shape: 'floor', cam: [0, 2.5, 11], rot: 0, wob: .1, size: .7, bloom: .3 },
+    proof: { shape: 'shield', cam: [0, 0, 9.5], rot: 0, wob: .35, size: 1, sway: 1 },
+    tech: { shape: 'stars', cam: [0, 0, 10], rot: 0, wob: .4, size: .8, bloom: .55 },
+    live: { shape: 'sphere', cam: [0, 0, 16], rot: .08, wob: 1, size: .9 },
+  };
+  let chap = 'intro', storyStep = 0, agentN = -1, hiGate = -1, pulseT = -9;
+  const camT = new T.Vector3(0, 0, 10.5), look = new T.Vector3();
+  const vis = { gates: 0, ring: 0, bars: 0, tech: 0 };
+
+  function setChapter(id) {
+    chap = id; const c = CH[id];
+    SHAPES[c.shape](); camT.set(...c.cam);
+    root.rotation.set(0, 0, 0); drag.vx = drag.vy = 0;
+    if (id === 'problem') story(storyStep);
+    if (id === 'data') setBars(issue);
+    if (RM) { pos.set(tgt); col.set(tcol); }
+  }
+  function story(i) {
+    storyStep = i; if (chap !== 'problem') return; SHAPES.sim();
+    if (i >= 1 && i <= 2) for (let j = 0; j < N; j++) if (seed[j] > .55) { tcol[j*3] = C.red.r; tcol[j*3+1] = C.red.g * .6; tcol[j*3+2] = C.red.b * .6; if (i === 2) { tgt[j*3] += 1.6 + seed[j] * 1.4; tgt[j*3+1] += rnd(1.2); tgt[j*3+2] += rnd(.8); } }
+    if (i === 3) for (let j = 0; j < N; j++) if (seed[j] < .38) { tcol[j*3] = C.green.r * 1.2; tcol[j*3+1] = C.green.g * 1.2; tcol[j*3+2] = C.green.b * 1.2; }
+  }
+  function send(bad, done) {
+    const m = new T.Mesh(tokGeo, new T.MeshBasicMaterial({ color: C.white }));
+    m.userData = { t: 0, bad, done }; world.add(m); tokens.push(m);
+  }
+  const lanePos = (t, lane, s) => { // t 0..1 along pipe, lane -1/0/1
+    const x = -5 + t * 10; let y = 0, z = 0;
+    if (x > 3.6) { const k = Math.min(1, (x - 3.6) / 1.4); y = lane * 1.3 * (k * k * (3 - 2 * k)); }
+    return [x, y, z];
+  };
+
+  // ---- pointer ----
+  const drag = { on: false, x: 0, y: 0, vx: 0, vy: 0 };
+  const mouse = new T.Vector2(9, 9), par = new T.Vector2();
+  canvas.addEventListener('pointerdown', e => { drag.on = true; drag.x = e.clientX; drag.y = e.clientY; canvas.setPointerCapture(e.pointerId); });
+  canvas.addEventListener('pointerup', e => { drag.on = false; });
+  addEventListener('pointermove', e => {
+    mouse.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1);
+    par.set(mouse.x, mouse.y);
+    if (drag.on) { drag.vy = (e.clientX - drag.x) * .006; drag.vx = (e.clientY - drag.y) * .004; root.rotation.y += drag.vy; root.rotation.x = Math.max(-.9, Math.min(.9, root.rotation.x + drag.vx)); drag.x = e.clientX; drag.y = e.clientY; }
+  });
+  canvas.addEventListener('click', () => { if (chap === 'tech' && techHover >= 0) setTech(techHover); });
+  const ray = new T.Raycaster(); const tip = $('#tip'); let techHover = -1;
+  function hover() {
+    tip.style.opacity = 0; techHover = -1; canvas.style.cursor = '';
+    if (mouse.x > 8) return;
+    ray.setFromCamera(mouse, camera);
+    let list = chap === 'rings' ? ringNodes : chap === 'data' ? barMeshes : chap === 'tech' ? techNodes : null;
+    if (!list) return;
+    const hit = ray.intersectObjects(list, false)[0]; if (!hit) return;
+    const o = hit.object; canvas.style.cursor = 'pointer';
+    if (chap === 'rings') { const n = o.userData; $('#ringInfo').innerHTML = `<b>Account ${n.id}</b><div class="sm" style="margin-top:4px">Customer for ${n.days.toLocaleString('en-US')} days · ${n.tx} SIM changes, transfers or orders · ${n.held} held by ShipGate · <span style="color:var(--amber)">${n.fraud} fraudulent (${esc(n.type)})</span></div>`; }
+    if (chap === 'data') { const i = o.userData.i; $('#barInfo').innerHTML = `<b>${DATA.years[i]}${i === nY - 1 ? ' (to Dec 10)' : ''}</b>: ${o.userData.val.toLocaleString('en-US')} ${esc(DATA.issues[issue].toLowerCase())} complaints`; }
+    if (chap === 'tech') techHover = o.userData.i;
+  }
+
+  // ---- resize ----
+  function resize() { const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); composer.setSize(w, h); bloom.setSize(w, h); camera.aspect = w / h; camera.updateProjectionMatrix(); }
+  resize(); addEventListener('resize', resize);
+
+  // ---- loop ----
+  const clock = new T.Clock(); console.info = () => {}; const v3 = new T.Vector3();
+  const showLbl = (el, obj, on) => { if (!on) { el.classList.remove('on'); return; } obj.getWorldPosition(v3); v3.project(camera); el.style.left = (v3.x * .5 + .5) * innerWidth + 'px'; el.style.top = (-v3.y * .5 + .5) * innerHeight + 'px'; el.classList.toggle('on', v3.z < 1); };
+  function frame() {
+    requestAnimationFrame(frame);
+    const dt = Math.min(clock.getDelta(), .05), t = clock.elapsedTime;
+    const c = CH[chap];
+    pm.uniforms.uTime.value = RM ? 0 : t;
+    pm.uniforms.uWob.value += (c.wob - pm.uniforms.uWob.value) * .05;
+    bloom.strength += ((c.bloom ?? .8) - bloom.strength) * .05;
+    pm.uniforms.uSize.value += (c.size - pm.uniforms.uSize.value) * .05;
+    // flow chapter: positions follow the pipe
+    if (c.flow) for (let i = 0; i < N; i++) {
+      const tt = (seed[i] * 7.3 + t * .05 * (.6 + seed[i] * .8)) % 1; const lane = seed[i] < .9 ? 1 : seed[i] < .975 ? 0 : -1;
+      const p = lanePos(tt, lane); const r = .38 * Math.sqrt((seed[i] * 97.1) % 1), a = seed[i] * 1000;
+      tgt[i*3] = p[0]; tgt[i*3+1] = p[1] + Math.cos(a) * r * (1 - Math.min(1, Math.max(0, p[0] - 3.6) / 1.4) * .6); tgt[i*3+2] = Math.sin(a) * r;
+      const cc = p[0] > 3.6 ? exits[[1, 0, -1].indexOf(lane) === -1 ? 0 : [1, 0, -1].indexOf(lane)][1] : C.ice;
+      tcol[i*3] = cc.r * .9; tcol[i*3+1] = cc.g * .9; tcol[i*3+2] = cc.b * .9;
+    }
+    const k = RM ? 1 : c.flow ? .25 : .055;
+    for (let i = 0; i < N * 3; i++) { pos[i] += (tgt[i] - pos[i]) * k; col[i] += (tcol[i] - col[i]) * .06; }
+    g.attributes.position.needsUpdate = true; g.attributes.color.needsUpdate = true;
+    // intro flares sink
+    if (chap === 'intro' || chap === 'live') for (let i = 0; i < N; i++) if (seed[i] > .992) { const ph = (t * .25 + seed[i] * 50) % 1; const s = 1 - .45 * Math.sin(Math.min(ph, .5) * Math.PI * 2) * (ph < .5 ? 1 : 0); pos[i*3] = tgt[i*3] * s; pos[i*3+1] = tgt[i*3+1] * s; pos[i*3+2] = tgt[i*3+2] * s; }
+    // visibility of extras
+    const fade = (key, on) => { vis[key] += ((on ? 1 : 0) - vis[key]) * .08; return vis[key]; };
+    const gv = fade('gates', chap === 'how');
+    gateMats.forEach((m, i) => { m.opacity = gv * (hiGate === i ? 1 : .45); m.color.copy(hiGate === i ? C.amber : C.violet); });
+    gateLbls.forEach((el, i) => { el.classList.toggle('hi', hiGate === i); showLbl(el, gates.children[i], gv > .5 && !mobile()); if (gv > .5) el.style.top = parseFloat(el.style.top) + 70 + 'px'; });
+    exitLbls.forEach((el, i) => { if (gv <= .5) { el.classList.remove('on'); return; } v3.set(5.4, exits[i][2], 0).applyMatrix4(world.matrixWorld).project(camera); el.style.left = (v3.x * .5 + .5) * innerWidth + 50 + 'px'; el.style.top = (-v3.y * .5 + .5) * innerHeight - 10 + 'px'; el.classList.add('on'); });
+    const rv = fade('ring', chap === 'rings');
+    ringNodes.forEach(m => m.material.opacity = rv); ringLines.forEach(l => l.material.opacity = rv * .8);
+    ring.rotation.y = t * .15; ring.visible = rv > .01;
+    const bv = fade('bars', chap === 'data');
+    barMeshes.forEach(m => { m.userData.h += (m.userData.th * (bv > .3 ? 1 : 0) - m.userData.h) * .07; const h = Math.max(.001, m.userData.h); m.scale.y = h; m.position.y = h / 2; m.material.opacity = bv * .8; m.userData.edge.material.opacity = bv * .5; });
+    barsG.visible = bv > .01; barsG.rotation.y = -.35 + par.x * .15;
+    const tv = fade('tech', chap === 'tech');
+    techNodes.forEach((m, i) => { m.material.opacity = tv; const s = (techPick === i ? 2.2 : 1) * (1 + .15 * Math.sin(t * 2 + i)); m.scale.setScalar(s); showLbl(m.userData.el, m, tv > .5); m.userData.el.classList.toggle('sel', techPick === i); });
+    techLinks.forEach(l => l.material.opacity = tv * .5); techG.visible = tv > .01;
+    // tokens
+    for (let j = tokens.length - 1; j >= 0; j--) { const m = tokens[j]; const u = m.userData; u.t += dt * .18; hiGate = u.t < 1 ? Math.max(-1, Math.min(3, Math.round((u.t * 10 - 1.7) / 2.2))) : hiGate;
+      const p = lanePos(Math.min(u.t, 1), u.bad ? 0 : 1); m.position.set(...p); m.material.color.copy(u.t * 10 - 5 > 3.6 ? (u.bad ? C.amber : C.green) : C.white); m.scale.setScalar(1 + .3 * Math.sin(t * 10));
+      if (u.t >= 1) { u.done && u.done(); u.done = null; if (u.t > 1.6) { world.remove(m); m.material.dispose(); tokens.splice(j, 1); hiGate = -1; } } }
+    if (chap !== 'how') { tokens.forEach(m => { world.remove(m); m.material.dispose(); }); tokens.length = 0; }
+    // agent glow
+    if (chap === 'agent' && agentN >= 0) for (let i = 0; i < N; i++) { const n = Math.floor(seed[i] * 6); if (n <= agentN && (seed[i] * 6) % 1 < .55) { const cc = n === 5 ? C.amber : C.green; col[i*3] = cc.r; col[i*3+1] = cc.g; col[i*3+2] = cc.b; } }
+    // rules pulse
+    if (chap === 'rules' || c.sway) points.rotation.y = Math.sin(t * .4) * .25; else points.rotation.y *= .95;
+    pm.uniforms.uAlpha.value = 1 + Math.max(0, .8 - (t - pulseT)) * 1.2;
+    // camera and motion
+    if (!drag.on && !RM) { root.rotation.y += c.rot * dt + drag.vy * .9; drag.vy *= .92; root.rotation.x *= .98; }
+    const off = mobile() ? 0 : (chap === 'live' ? 0 : -2.3);
+    camera.position.lerp(v3.set(camT.x + off + par.x * .4, camT.y + par.y * .3 + (mobile() ? -3.2 : 0), camT.z * (mobile() ? 1.6 : 1)), .05);
+    look.lerp(v3.set(off, mobile() ? -3.2 : 0, 0), .05); camera.lookAt(look);
+    hover();
+    composer.render();
+  }
+  frame();
+
+  return {
+    setChapter, story,
+    send, highlightGate(i) { hiGate = i; },
+    pulse() { pulseT = clock.elapsedTime; },
+    agentStep(i) { agentN = i; },
+    bars(k) { setBars(k); },
+    techSel(i) { techPick = i; },
+  };
+}
+}
+</script>
+</body>
+</html>
