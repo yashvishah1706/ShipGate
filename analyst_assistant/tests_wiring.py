@@ -17,7 +17,7 @@ class Fake:
             def invoke(self, p):
                 if schema is C.Topic: return C.Topic(topic="other" if "cricket" in p else "policy")
                 if schema is C.Grades: return C.Grades(relevant=outer.grade_rule(p) if outer.grade_rule else [1])
-                if schema is C.Grounded: return C.Grounded(grounded=outer.ground)
+                if schema is C.Grounded: return C.Grounded(unsupported=[] if outer.ground else ['a claim the chunks do not say'])
         return S()
 
 ret, n = C.build_retriever(DeterministicFakeEmbedding(size=32))
