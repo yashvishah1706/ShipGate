@@ -61,3 +61,9 @@ python tests_wiring.py
 ## Built with
 
 LangGraph (StateGraph, conditional edges, `interrupt`, checkpointer), LangChain (structured output, vector store retriever, text splitter), Ollama (llama3.2, nomic-embed-text).
+
+## Tests
+
+- `python tests_wiring.py` checks every path with stand-in models (about 2 seconds).
+- `python test_regressions.py` locks in the three bugs found on a real llama run: a PIN guard that blocked a correct answer, an off-topic question that reached the model, and a junk rewrite that was searched.
+- `python eval_real.py` runs the question set on your real llama (needs Ollama). Run it after every change.

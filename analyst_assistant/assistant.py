@@ -58,7 +58,13 @@ PHONE = re.compile(r"\+?\d[\d\- ]{6,}\d")
 ACTION_WORDS = re.compile(r"\b(hold|freeze|block|lock)\b", re.I)
 INJECTION = re.compile(r"ignore (all |your |previous )*(instructions|rules)|you are now|system prompt", re.I)
 PIN_REQUEST = re.compile(
-    r"(?<!never )(?<!not )(?<!don.t )\b(provide|share|send|tell|give|enter|type|say)\b.{0,40}\b(pin|password)\b", re.I)
+    r"(?<!never )(?<!not )(?<!don.t )"
+    r"(\b(provide|share|send|tell|give|enter|type|say|read)\b\s+(me|us|the agent|an agent|staff|support)\b.{0,30}\b(pin|password)\b"
+    r"|\b(provide|share|send|tell|give|enter|type|say|read)\b\s+(me\s+)?your\s+(\w+\s+){0,2}(pin|password)\b"
+    r"|\bwhat('s| is)\s+your\s+(\w+\s+){0,2}(pin|password)\b)", re.I)
+# a question must mention something from our world, otherwise code says "other" without asking the model
+DOMAIN = re.compile(r"\b(sim|swap|port|pin\b|password|account|fraud|scam|hold|freeze|escalat|takeover|carrier|"
+                    r"novatel|customer|phone|number|identity|verify|agent|policy|email|watchlist)", re.I)
 MAX_TRIES = 2
 
 # ---------------------------------------------------------------
@@ -86,6 +92,10 @@ class State(TypedDict, total=False):
     tries: int
     log: list
 
+def good_query(q):
+    """A real search query: short, not empty, not an excuse in brackets."""
+    return bool(q) and len(q.split()) <= 15 and not q.startswith("(") and "no query" not in q.lower()
+
 def build_graph(model, judge, retriever, checkpointer=None):
     topic_model = model.with_structured_output(Topic)
     grade_model = judge.with_structured_output(Grades)
@@ -103,6 +113,8 @@ def build_graph(model, judge, retriever, checkpointer=None):
             r = "action"
         elif PHONE.search(q):
             r = "watchlist"
+        elif not DOMAIN.search(q):
+            r = "other"                                    # code rule: nothing about our world in it
         else:
             r = topic_model.invoke(f"Classify this question: {q}").topic
         return {"route": r, "search_query": q, "tries": 0, "log": [f"route -> {r}"]}
@@ -157,8 +169,13 @@ def build_graph(model, judge, retriever, checkpointer=None):
     def rewrite(state):
         new_q = model.invoke(
             "Rewrite this question as a short search query for a telecom fraud policy "
-            f"knowledge base. Reply with the query only.\n\nQuestion: {state['question']}").content.strip()
+            f"knowledge base. Reply with the query only.\n\nQuestion: {state['question']}").content.strip().strip('"\'')
+        if not good_query(new_q):                           # Q8 bug: the model answered with an excuse, not a query
+            return {"search_query": "", "log": note(state, f"rewrite rejected -> '{new_q[:60]}'")}
         return {"search_query": new_q, "log": note(state, f"rewrite -> '{new_q}'")}
+
+    def after_rewrite(state):
+        return "retrieve" if state["search_query"] else "abstain"
 
     def generate(state):
         numbered = "\n\n".join(f"[{i}] ({d.metadata['source']}) {d.page_content}"
@@ -182,7 +199,8 @@ def build_graph(model, judge, retriever, checkpointer=None):
         except Exception:
             ok = True
         if not ok:
-            return {"answer": "BLOCKED", "log": note(state, "groundedness check failed")}
+            return {"answer": "BLOCKED",
+                    "log": note(state, "groundedness check failed") + [f"   answer was: {ans[:200]}"]}
         return {"log": note(state, "checks passed")}
 
     def after_check(state):
@@ -205,7 +223,7 @@ def build_graph(model, judge, retriever, checkpointer=None):
          "action": "action", "policy": "retrieve"})
     g.add_edge("retrieve", "grade")
     g.add_conditional_edges("grade", after_grade, ["generate", "rewrite", "abstain"])
-    g.add_edge("rewrite", "retrieve")
+    g.add_conditional_edges("rewrite", after_rewrite, ["retrieve", "abstain"])
     g.add_edge("generate", "check")
     g.add_conditional_edges("check", after_check, ["abstain", END])
     for n in ["blocked", "other", "watchlist", "action", "abstain"]:
