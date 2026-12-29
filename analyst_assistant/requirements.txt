@@ -1,0 +1,6 @@
+langchain>=1.5
+langchain-core>=1.9
+langgraph>=1.2
+langchain-ollama>=1.2
+langchain-text-splitters>=1.2
+numpy
