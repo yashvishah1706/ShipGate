@@ -49,7 +49,7 @@ class Fake:
                 n = schema.__name__
                 if n == "Topic": return schema(topic=outer.topic)
                 if n == "Grades": return schema(relevant=outer.grade if outer.grade is not None else [1])
-                return schema(grounded=outer.ground)
+                return schema(unsupported=[] if outer.ground else ['a claim the chunks do not say'])
         return S()
 
 ret, _ = C.build_retriever(DeterministicFakeEmbedding(size=32))

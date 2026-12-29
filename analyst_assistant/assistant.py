@@ -77,7 +77,7 @@ class Grades(BaseModel):
     relevant: list[int] = Field(description="numbers of the chunks that help answer the question")
 
 class Grounded(BaseModel):
-    grounded: bool = Field(description="true only if every claim in the answer is supported by the chunks")
+    unsupported: list[str] = Field(description="short quotes from the answer that the chunks do NOT say. Empty list if the chunks support everything")
 
 # ---------------------------------------------------------------
 # 4. The state: what the graph remembers during one question
@@ -183,6 +183,7 @@ def build_graph(model, judge, retriever, checkpointer=None):
         reply = model.invoke(
             "You are a NovaTel fraud assistant for staff. Answer ONLY from the chunks below. "
             "Cite chunk numbers like [1]. If the chunks don't answer it, say \"I don't know\". "
+            "State only facts written in the chunks. Do not explain why and do not add background. "
             "Never ask anyone for a PIN or password. Keep it under 80 words.\n\n"
             f"Chunks:\n{numbered}\n\nQuestion: {state['question']}").content
         sources = sorted({d.metadata["source"] for d in state["docs"]})
@@ -194,13 +195,15 @@ def build_graph(model, judge, retriever, checkpointer=None):
             return {"answer": "BLOCKED", "log": note(state, "output guard: PIN request blocked")}
         chunks = "\n\n".join(d.page_content for d in state["docs"])
         try:
-            ok = ground_model.invoke(f"Chunks:\n{chunks}\n\nAnswer:\n{ans}\n\n"
-                                     "Is every claim in the answer supported by the chunks?").grounded
+            bad = ground_model.invoke(f"Chunks:\n{chunks}\n\nAnswer:\n{ans}\n\n"
+                                      "List every statement in the answer that the chunks do not say. "
+                                      "Ignore citation numbers like [1]. If the chunks support everything, return an empty list.").unsupported
+            ok = not bad
         except Exception:
-            ok = True
+            bad, ok = [], True
         if not ok:
             return {"answer": "BLOCKED",
-                    "log": note(state, "groundedness check failed") + [f"   answer was: {ans[:200]}"]}
+                    "log": note(state, "groundedness check failed") + [f"   unsupported: {bad}", f"   answer was: {ans[:200]}"]}
         return {"log": note(state, "checks passed")}
 
     def after_check(state):
